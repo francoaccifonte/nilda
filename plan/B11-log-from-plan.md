@@ -1,19 +1,16 @@
 # B11 — Log from plan
 
 ## Scope
-- Day log shows that date's planned slots (planning API). "Ate as planned" → `planning` calls
-  `journal.public.log_recipe(user, date, meal_type, recipe_id, servings)` and records the entry id on the slot.
-  Works the same for cook and leftover slots.
-- "Ate something else" opens normal logging; slot marked skipped. Skipping a cook slot asks whether its leftover
-  slots are also skipped.
+- On the day log, planned slots for that date appear as suggestions: "Ate as planned" logs the recipe via `journal.public`
+  (1 serving by default, editable) and links the entry to the slot.
+- "Ate something else" opens normal logging; slot marked as skipped.
 - "Repeat a previous meal": copy a past meal entry to today.
-- Plan view and calendar show per-slot status: planned / eaten / skipped.
-- Last-eaten dates come from `journal.public.last_eaten(household, recipe_ids)` (feeds the B6 no-repeat rule).
+- Plan view shows per-slot status: planned / eaten / skipped.
+- Recipe `last_cooked` updated via `catalog.public` from eaten slots (feeds B6 repetition rule).
 
 ## Acceptance criteria
-- One tap logs a planned lunch (leftovers); day totals update; plan shows it eaten.
-- Skipping a cook slot with "also skip leftovers" marks both skipped.
+- One tap logs a planned lunch; day totals update and the plan shows it as eaten.
+- Skipped slots appear as skipped in the plan and calendar.
 - A recipe eaten yesterday is not proposed by Generate within the no-repeat window.
-- `journal` has no import of `planning` (`tach check`).
 
 ## Handoff notes
