@@ -1,7 +1,7 @@
 # B0B — Postgres
 
 ## Scope
-- `deploy/compose.yml` with postgres 18 for local development.
+- Postgres 18 via `mise.toml`; local cluster in `.pgdata/` started by `make db`.
 - Django connects via `DATABASE_URL`; pytest-django runs against Postgres.
 - `/healthz` checks DB.
 
