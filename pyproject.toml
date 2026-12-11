@@ -19,6 +19,7 @@ dev = [
     "pytest-django==4.14.0",
     "ruff==0.17.7",
     "tach==0.35.3",
+    "types-gunicorn==27.0.1.20261206",
 ]
 
 [tool.ruff]
