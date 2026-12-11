@@ -29,6 +29,7 @@ lint:
 	uv run tach check
 	mise exec -- pnpm --dir web lint
 	mise exec -- hadolint Dockerfile
+	mise exec -- actionlint
 
 test: db
 	uv run pytest
