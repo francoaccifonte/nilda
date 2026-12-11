@@ -116,7 +116,7 @@ Enforced by `tach.toml`.
 | Slice | Name | Status |
 |---|---|---|
 | B0A | Walking skeleton | done |
-| B0B | Postgres | todo |
+| B0B | Postgres | done |
 | B0C | Structured logging | todo |
 | B0D | App boundaries | todo |
 | B0E | React SPA | todo |

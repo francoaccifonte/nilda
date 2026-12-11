@@ -1,14 +1,20 @@
 SECRET_KEY ?= dev-insecure
 DEBUG ?= true
 ALLOWED_HOSTS ?= localhost,127.0.0.1
-export SECRET_KEY DEBUG ALLOWED_HOSTS
+DATABASE_URL ?= postgres://nilda@localhost:5432/nilda
+export SECRET_KEY DEBUG ALLOWED_HOSTS DATABASE_URL
 
-.PHONY: setup fmt lint test run shell
+.PHONY: setup db fmt lint test run shell
 
 setup:
 	mise trust
 	mise install
 	uv sync --locked
+
+db:
+	test -d .pgdata || mise exec -- initdb -D .pgdata -U nilda --auth=trust
+	mise exec -- pg_ctl -D .pgdata status >/dev/null || mise exec -- pg_ctl -D .pgdata -l .pgdata/server.log -o "-k $(CURDIR)/.pgdata" -w start
+	mise exec -- psql -h localhost -U nilda -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname='nilda'" | grep -q 1 || mise exec -- createdb -h localhost -U nilda nilda
 
 fmt:
 	uv run ruff format .
@@ -19,11 +25,11 @@ lint:
 	uv run ruff check .
 	uv run mypy .
 
-test:
+test: db
 	uv run pytest
 
-run:
+run: db
 	GIT_SHA=$$(git rev-parse --short HEAD) uv run python manage.py runserver
 
-shell:
+shell: db
 	uv run python manage.py shell

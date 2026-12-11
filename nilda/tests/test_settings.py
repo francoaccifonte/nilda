@@ -7,6 +7,8 @@ import pytest
 
 from nilda import settings
 
+DB_URL = "postgres://u:p@db.test:5433/n"
+
 
 @pytest.fixture(autouse=True)
 def restore_settings_module() -> Iterator[None]:
@@ -24,8 +26,25 @@ def test_secret_key_is_required() -> None:
         load({})
 
 
+def test_database_url_is_required() -> None:
+    with pytest.raises(KeyError):
+        load({"SECRET_KEY": "k"})
+
+
+def test_database_url_is_parsed() -> None:
+    load({"SECRET_KEY": "k", "DATABASE_URL": DB_URL})
+
+    db = settings.DATABASES["default"]
+    assert (db["NAME"], db["USER"], db["HOST"], db["PORT"]) == (
+        "n",
+        "u",
+        "db.test",
+        5433,
+    )
+
+
 def test_defaults() -> None:
-    load({"SECRET_KEY": "k"})
+    load({"SECRET_KEY": "k", "DATABASE_URL": DB_URL})
 
     assert settings.DEBUG is False
     assert settings.ALLOWED_HOSTS == []
@@ -34,7 +53,14 @@ def test_defaults() -> None:
 
 
 def test_parses_env() -> None:
-    load({"SECRET_KEY": "k", "DEBUG": "true", "ALLOWED_HOSTS": "a.test,b.test"})
+    load(
+        {
+            "SECRET_KEY": "k",
+            "DATABASE_URL": DB_URL,
+            "DEBUG": "true",
+            "ALLOWED_HOSTS": "a.test,b.test",
+        }
+    )
 
     assert settings.DEBUG is True
     assert settings.ALLOWED_HOSTS == ["a.test", "b.test"]

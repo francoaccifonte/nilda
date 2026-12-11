@@ -3,7 +3,9 @@ name = "nilda"
 version = "0.1.0"
 requires-python = "==3.14.*"
 dependencies = [
+    "dj-database-url==3.1.2",
     "django==5.2.20",
+    "psycopg[binary]==3.3.10",
 ]
 
 [dependency-groups]
