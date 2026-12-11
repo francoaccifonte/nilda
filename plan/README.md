@@ -117,7 +117,7 @@ Enforced by `tach.toml`.
 |---|---|---|
 | B0A | Walking skeleton | done |
 | B0B | Postgres | done |
-| B0C | Structured logging | todo |
+| B0C | Structured logging | done |
 | B0D | App boundaries | todo |
 | B0E | React SPA | todo |
 | B0F | i18n | todo |
