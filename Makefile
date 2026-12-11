@@ -3,7 +3,7 @@ DEBUG ?= true
 ALLOWED_HOSTS ?= localhost,127.0.0.1
 export SECRET_KEY DEBUG ALLOWED_HOSTS
 
-.PHONY: setup fmt lint test run
+.PHONY: setup fmt lint test run shell
 
 setup:
 	mise trust
@@ -24,3 +24,6 @@ test:
 
 run:
 	GIT_SHA=$$(git rev-parse --short HEAD) uv run python manage.py runserver
+
+shell:
+	uv run python manage.py shell
