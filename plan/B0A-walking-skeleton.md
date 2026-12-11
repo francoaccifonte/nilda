@@ -12,3 +12,6 @@
 - After `make run`, `/healthz` returns `{"status":"ok","version":"<sha>"}`.
 
 ## Handoff notes
+- `GIT_SHA` env var feeds `/healthz` `version` (default `unknown`); `make run` sets it from git. The image build (B0G) must set it.
+- `DATABASES = {}` in `nilda/settings.py`; B0B adds it from `DATABASE_URL`.
+- `SECRET_KEY` is required; the Makefile exports dev defaults for `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`.

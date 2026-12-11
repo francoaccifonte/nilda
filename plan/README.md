@@ -115,7 +115,7 @@ Enforced by `tach.toml`.
 ## Status
 | Slice | Name | Status |
 |---|---|---|
-| B0A | Walking skeleton | todo |
+| B0A | Walking skeleton | done |
 | B0B | Postgres | todo |
 | B0C | Structured logging | todo |
 | B0D | App boundaries | todo |
