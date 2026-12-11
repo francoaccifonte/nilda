@@ -3,6 +3,8 @@ from pathlib import Path
 
 import dj_database_url
 
+from nilda import logging as nilda_logging
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.environ["SECRET_KEY"]
@@ -13,7 +15,10 @@ GIT_SHA = os.environ.get("GIT_SHA", "unknown")
 DATABASES = {"default": dj_database_url.parse(os.environ["DATABASE_URL"])}
 
 INSTALLED_APPS: list[str] = []
-MIDDLEWARE: list[str] = []
+MIDDLEWARE = ["nilda.middleware.RequestIdMiddleware"]
+
+LOGGING = nilda_logging.LOGGING
+nilda_logging.configure()
 
 ROOT_URLCONF = "nilda.urls"
 WSGI_APPLICATION = "nilda.wsgi.application"
