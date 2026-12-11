@@ -121,7 +121,7 @@ Enforced by `tach.toml`.
 | B0D | App boundaries | done |
 | B0E | React SPA | done |
 | B0F | i18n | done |
-| B0G | Container image | todo |
+| B0G | Container image | done |
 | B0H | CI | todo |
 | B0I | Homelab environment | todo |
 | B0J | AWS environment | todo |
