@@ -120,7 +120,7 @@ Enforced by `tach.toml`.
 | B0C | Structured logging | done |
 | B0D | App boundaries | done |
 | B0E | React SPA | done |
-| B0F | i18n | todo |
+| B0F | i18n | done |
 | B0G | Container image | todo |
 | B0H | CI | todo |
 | B0I | Homelab environment | todo |
