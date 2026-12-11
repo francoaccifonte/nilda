@@ -99,7 +99,7 @@ Enforced by `tach.toml`.
   Volume → grams uses Food density/portion; if not convertible the line is flagged, never guessed.
 - Metric-first; dates in household time zone (default `America/Argentina/Buenos_Aires`).
 - Money is out of scope.
-- i18n: every UI string and email in `en` and `es-AR` from B0; user content (recipe/meal names) is not translated.
+- i18n: every UI string and email in `en` and `es-AR` from B0; user content (recipe/meal names) is not translated. No language prefix in URLs.
 
 ### Routes (SPA; data from the JSON API under `/api/v1/`)
 `/healthz` · `/accounts/…` · `/foods/` · `/log/<date>/` · `/recipes/` · `/plans/` · `/plans/<id>/` ·
