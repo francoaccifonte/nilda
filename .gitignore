@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+staticfiles/
+*.mo
+
+# Web
+web/node_modules/
+web/dist/
+web/coverage/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+infra/aws/terraform.tfvars
+
+# Local env / secrets
+.env
+.env.*
+
+# Local Postgres (make db)
+.pgdata/
