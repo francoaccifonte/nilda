@@ -1,0 +1,8 @@
+{
+  "app": { "name": "Nilda" },
+  "home": {
+    "title": "Planificá las comidas de tu hogar",
+    "tagline": "Planificá, comprá y seguí tu nutrición en un solo lugar."
+  },
+  "language": { "label": "Idioma" }
+}
