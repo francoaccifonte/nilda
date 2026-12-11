@@ -3,7 +3,7 @@
 ## Scope
 - Ninja JSON API at `/api/v1/`.
 - Design system components: button, card.
-- allauth headless (SPA) email sign-up with verification, login, logout, password reset. Emails in the user's language. Email via `EMAIL_URL` (SES on AWS, SMTP homelab).
+- allauth headless (SPA) email sign-up with verification, login, logout, password reset. Emails in the user's language. Django gettext (`LocaleMiddleware`, `locale/`, `compilemessages`). Email via `EMAIL_URL` (SES on AWS, SMTP homelab).
 - Sign-up creates a Household; user is its owner. Owner invites members by email; invitee joins the household.
 - User setting: language.
 - Household settings: name, time zone, plan start weekday (default Sunday), plan length in days (default 7),

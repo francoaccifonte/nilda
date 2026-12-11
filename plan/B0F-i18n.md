@@ -1,7 +1,7 @@
 # B0F — i18n
 
 ## Scope
-- i18n: `react-i18next` (`en`, `es-AR`) and Django gettext; lint fails on literal UI strings.
+- i18n: `react-i18next` (`en`, `es-AR`); lint fails on literal UI strings. Django gettext moved to B1.
 - Language switch on the home page.
 
 ## Acceptance criteria
