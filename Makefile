@@ -10,6 +10,7 @@ setup:
 	mise trust
 	mise install
 	uv sync --locked
+	mise exec -- pnpm --dir web install --frozen-lockfile
 
 db:
 	test -d .pgdata || mise exec -- initdb -D .pgdata -U nilda --auth=trust
@@ -19,17 +20,21 @@ db:
 fmt:
 	uv run ruff format .
 	uv run ruff check --fix .
+	mise exec -- pnpm --dir web fmt
 
 lint:
 	uv run ruff format --check .
 	uv run ruff check .
 	uv run mypy .
 	uv run tach check
+	mise exec -- pnpm --dir web lint
 
 test: db
 	uv run pytest
+	mise exec -- pnpm --dir web test
 
 run: db
+	mise exec -- pnpm --dir web build
 	GIT_SHA=$$(git rev-parse --short HEAD) uv run python manage.py runserver
 
 shell: db

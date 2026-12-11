@@ -119,7 +119,7 @@ Enforced by `tach.toml`.
 | B0B | Postgres | done |
 | B0C | Structured logging | done |
 | B0D | App boundaries | done |
-| B0E | React SPA | todo |
+| B0E | React SPA | done |
 | B0F | i18n | todo |
 | B0G | Container image | todo |
 | B0H | CI | todo |
