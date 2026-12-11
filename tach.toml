@@ -1,0 +1,14 @@
+source_roots = ["."]
+exclude = ["**/tests", ".venv", "web", "infra"]
+
+[[modules]]
+path = "nilda"
+depends_on = ["apps.accounts"]
+
+[[modules]]
+path = "apps.accounts"
+depends_on = []
+
+[[interfaces]]
+expose = ["public.*", "public"]
+from = ["apps.accounts"]
