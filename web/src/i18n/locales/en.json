@@ -1,0 +1,8 @@
+{
+  "app": { "name": "Nilda" },
+  "home": {
+    "title": "Plan your household's meals",
+    "tagline": "Plan, shop and track nutrition in one place."
+  },
+  "language": { "label": "Language" }
+}
