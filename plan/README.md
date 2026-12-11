@@ -136,5 +136,9 @@ Enforced by `tach.toml`.
 | B9 | Targets and nutrition reports | todo |
 | B10 | Calendar | todo |
 | B11 | Log from plan | todo |
+| B11A | AWS logs | todo |
+| B11B | Health alarm | todo |
 | B12 | Scheduled weekly planning | todo |
+| B12A | Backups | todo |
+| B12B | Budget alert | todo |
 | B13 | Portfolio demo | todo |
