@@ -24,6 +24,7 @@ lint:
 	uv run ruff format --check .
 	uv run ruff check .
 	uv run mypy .
+	uv run tach check
 
 test: db
 	uv run pytest

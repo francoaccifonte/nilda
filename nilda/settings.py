@@ -14,7 +14,7 @@ TIME_ZONE = os.environ.get("TIME_ZONE", "America/Argentina/Buenos_Aires")
 GIT_SHA = os.environ.get("GIT_SHA", "unknown")
 DATABASES = {"default": dj_database_url.parse(os.environ["DATABASE_URL"])}
 
-INSTALLED_APPS: list[str] = []
+INSTALLED_APPS = ["apps.accounts"]
 MIDDLEWARE = ["nilda.middleware.RequestIdMiddleware"]
 
 LOGGING = nilda_logging.LOGGING
