@@ -4,7 +4,7 @@ ALLOWED_HOSTS ?= localhost,127.0.0.1
 DATABASE_URL ?= postgres://nilda@localhost:5432/nilda
 export SECRET_KEY DEBUG ALLOWED_HOSTS DATABASE_URL
 
-.PHONY: setup db fmt lint test run shell
+.PHONY: setup db fmt lint test run shell build
 
 setup:
 	mise trust
@@ -28,6 +28,7 @@ lint:
 	uv run mypy .
 	uv run tach check
 	mise exec -- pnpm --dir web lint
+	mise exec -- hadolint Dockerfile
 
 test: db
 	uv run pytest
@@ -39,3 +40,6 @@ run: db
 
 shell: db
 	uv run python manage.py shell
+
+build:
+	SHA=$$(git rev-parse --short HEAD); docker build --build-arg GIT_SHA=$$SHA -t nilda:$$SHA -t nilda:local .
