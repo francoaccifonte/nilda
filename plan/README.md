@@ -115,7 +115,16 @@ Enforced by `tach.toml`.
 ## Status
 | Slice | Name | Status |
 |---|---|---|
-| B0 | Walking skeleton | todo |
+| B0A | Walking skeleton | todo |
+| B0B | Postgres | todo |
+| B0C | Structured logging | todo |
+| B0D | App boundaries | todo |
+| B0E | React SPA | todo |
+| B0F | i18n | todo |
+| B0G | Container image | todo |
+| B0H | CI | todo |
+| B0I | Homelab environment | todo |
+| B0J | AWS environment | todo |
 | B1 | Accounts and households | todo |
 | B2 | Food catalog (USDA + custom) | todo |
 | B3 | Daily meal log | todo |
