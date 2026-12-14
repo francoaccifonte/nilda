@@ -8,7 +8,7 @@ from ninja import Router, Schema, Status
 from ninja.decorators import decorate_view
 from ninja.errors import HttpError
 from ninja.security import django_auth
-from pydantic import StringConstraints
+from pydantic import AfterValidator, StringConstraints
 
 from apps.accounts import services
 from apps.accounts.public.households import household_of, members
@@ -20,14 +20,23 @@ router = Router(auth=django_auth)
 csrf_checked = decorate_view(csrf_protect)
 
 
+def no_nul(value: str) -> str:
+    # Postgres text cannot hold NUL.
+    if "\x00" in value:
+        raise ValueError("must not contain NUL characters")
+    return value
+
+
 class Credentials(Schema):
-    email: Annotated[str, StringConstraints(max_length=254)]
+    email: Annotated[str, StringConstraints(max_length=254), AfterValidator(no_nul)]
     password: str
 
 
 class SignUp(Credentials):
     household_name: Annotated[
-        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)
+        str,
+        StringConstraints(strip_whitespace=True, min_length=1, max_length=100),
+        AfterValidator(no_nul),
     ]
 
 
