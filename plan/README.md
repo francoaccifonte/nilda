@@ -35,7 +35,7 @@ what was actually eaten, and report macros against personal targets.
   `DATABASE_URL`, `SECRET_KEY`, `ALLOWED_HOSTS`, `OFF_USER_AGENT`, `TIME_ZONE`).
 
 ### Make targets (single entry points; CI runs exactly these)
-`make setup | fmt | lint | test | run | build | deploy ENV= | backup ENV= | restore ENV=`
+`make setup | fmt | lint | test | run | build | deploy ENV=`
 
 ### Folder layout
 ```
@@ -129,5 +129,4 @@ Enforced by `tach.toml`.
 | B10 | Calendar | todo |
 | B11 | Log from plan | todo |
 | B12 | Scheduled weekly planning | todo |
-| B12A | Backups | todo |
 | B13 | Portfolio demo | todo |
