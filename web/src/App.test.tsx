@@ -111,3 +111,9 @@ test("logging out opens the login page", async () => {
 
   expect(await heading("Log in")).toBeInTheDocument();
 });
+
+test("an unknown URL redirects to the home page", async () => {
+  renderAt("/foo");
+
+  expect(await heading("Plan your household's meals")).toBeInTheDocument();
+});

@@ -1,4 +1,4 @@
-import { Route, Routes } from "react-router";
+import { Navigate, Route, Routes } from "react-router";
 
 import { useAuth } from "./auth/context";
 import LogoutButton from "./auth/LogoutButton";
@@ -33,6 +33,7 @@ export default function App() {
               </RequireAnon>
             }
           />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       )}
     </BaseLayout>
