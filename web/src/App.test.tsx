@@ -4,7 +4,11 @@ import { MemoryRouter } from "react-router";
 import App from "./App";
 import AuthProvider from "./auth/AuthProvider";
 
-const ME = { email: "ana@example.com", household: { id: 1, name: "Casa" } };
+const ME = {
+  email: "ana@example.com",
+  language: "en",
+  household: { id: 1, name: "Casa" },
+};
 
 afterEach(() => vi.unstubAllGlobals());
 

@@ -1,10 +1,15 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
+import i18n from "../i18n";
 import { ME, stubApi, type Reply } from "../test-utils";
 import AuthProvider from "./AuthProvider";
 import { useAuth } from "./context";
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(async () => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  await i18n.changeLanguage("en");
+});
 
 function Probe() {
   const { me, status, retry } = useAuth();
@@ -53,4 +58,18 @@ test("retry loads the session again", async () => {
   fireEvent.click(await screen.findByText("error anonymous"));
 
   expect(await screen.findByText(`ready ${ME.email}`)).toBeInTheDocument();
+});
+
+test("applies the logged-in user's language", async () => {
+  renderProvider({ "/auth/me": [[200, { ...ME, language: "es-AR" }]] });
+
+  await waitFor(() => expect(i18n.resolvedLanguage).toBe("es-AR"));
+});
+
+test("an anonymous visitor gets the browser's language", async () => {
+  vi.spyOn(navigator, "languages", "get").mockReturnValue(["es-AR"]);
+
+  renderProvider({ "/auth/me": [[401]] });
+
+  await waitFor(() => expect(i18n.resolvedLanguage).toBe("es-AR"));
 });

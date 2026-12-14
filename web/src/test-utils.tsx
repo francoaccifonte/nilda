@@ -6,6 +6,7 @@ import { AuthContext } from "./auth/context";
 
 export const ME = {
   email: "ana@example.com",
+  language: "en" as const,
   household: { id: 1, name: "Casa" },
 };
 

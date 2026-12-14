@@ -8,12 +8,13 @@ import AuthForm from "../auth/AuthForm";
 import { useAuth } from "../auth/context";
 import PasswordField from "../components/PasswordField";
 import TextField from "../components/TextField";
+import type { Language } from "../i18n";
 
 // Error messages are English only, by design.
 const PASSWORD_MISMATCH = "Passwords don't match.";
 
 export default function SignUpPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { setMe } = useAuth();
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
@@ -21,7 +22,12 @@ export default function SignUpPage() {
 
   async function submit(values: Record<string, string>) {
     const { email, password, household_name } = values;
-    const { status, data } = await signUp({ email, password, household_name });
+    const { status, data } = await signUp({
+      email,
+      password,
+      household_name,
+      language: i18n.resolvedLanguage as Language,
+    });
     if (status === 201) {
       setMe(data as Me);
       return null;

@@ -4,7 +4,10 @@ function csrfToken(): string {
 
 export async function apiFetch(
   path: string,
-  { method = "GET", body }: { method?: "GET" | "POST"; body?: object } = {},
+  {
+    method = "GET",
+    body,
+  }: { method?: "GET" | "POST" | "PATCH"; body?: object } = {},
 ): Promise<{ status: number; data: unknown }> {
   const headers: Record<string, string> = {};
   if (body) headers["Content-Type"] = "application/json";
