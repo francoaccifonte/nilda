@@ -10,6 +10,7 @@ export SECRET_KEY DEBUG ALLOWED_HOSTS DATABASE_URL
 .PHONY: setup db fmt lint test run shell build push deploy
 
 setup:
+	git config core.hooksPath .githooks
 	mise trust
 	mise install
 	uv sync --locked
@@ -33,7 +34,7 @@ lint:
 	mise exec -- pnpm --dir web lint
 	mise exec -- hadolint Dockerfile
 	mise exec -- actionlint
-	mise exec -- shellcheck deploy/*.sh
+	mise exec -- shellcheck deploy/*.sh .githooks/pre-push
 
 test: db
 	uv run pytest
