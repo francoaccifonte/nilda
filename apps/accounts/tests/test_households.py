@@ -1,8 +1,12 @@
 import pytest
 
 from apps.accounts.models import Household, Membership, User
-from apps.accounts.public.dtos import HouseholdDTO, MemberDTO
-from apps.accounts.public.households import household_of, members
+from apps.accounts.public.dtos import HouseholdDTO, MemberDTO, MembershipDTO
+from apps.accounts.public.households import (
+    members,
+    membership_of,
+    memberships_of,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -24,15 +28,25 @@ def test_for_household_excludes_other_households() -> None:
     assert [m.user_id for m in rows] == [ana.id]
 
 
-def test_household_of_returns_the_users_household() -> None:
+def test_memberships_of_lists_the_users_households() -> None:
     home = Household.objects.create(name="Home")
+    cabin = Household.objects.create(name="Cabin")
     ana = join("ana@example.com", home, Membership.Role.OWNER)
+    Membership.objects.create(user=ana, household=cabin, role="member")
 
-    assert household_of(ana.id) == HouseholdDTO(home.id, "Home")
+    assert memberships_of(ana.id) == [
+        MembershipDTO(HouseholdDTO(home.id, "Home"), "owner"),
+        MembershipDTO(HouseholdDTO(cabin.id, "Cabin"), "member"),
+    ]
+    assert membership_of(ana.id, cabin.id) == memberships_of(ana.id)[1]
 
 
-def test_household_of_is_none_without_membership() -> None:
-    assert household_of(User.objects.create_user("ana@example.com").id) is None
+def test_no_membership_is_found_for_outsiders() -> None:
+    home = Household.objects.create(name="Home")
+    eve = User.objects.create_user("eve@example.com")
+
+    assert memberships_of(eve.id) == []
+    assert membership_of(eve.id, home.id) is None
 
 
 def test_members_lists_only_that_household() -> None:

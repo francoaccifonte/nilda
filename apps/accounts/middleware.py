@@ -2,7 +2,7 @@ from collections.abc import Callable
 
 from django.http import HttpResponse
 
-from apps.accounts.public.households import household_of
+from apps.accounts import services
 from apps.accounts.public.tenancy import HouseholdRequest
 
 
@@ -14,5 +14,8 @@ class HouseholdMiddleware:
 
     def __call__(self, request: HouseholdRequest) -> HttpResponse:
         user = request.user
-        request.household = household_of(user.id) if user.is_authenticated else None
+        request.household = None
+        if user.is_authenticated:
+            active = services.active_membership(user.id, request.session)
+            request.household = active.household if active else None
         return self.get_response(request)
