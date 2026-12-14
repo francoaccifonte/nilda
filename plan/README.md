@@ -117,7 +117,10 @@ Enforced by `tach.toml`.
 | B0G | Container image | done |
 | B0H | CI | todo |
 | B0I | Homelab environment | done |
-| B1 | Accounts and households | todo |
+| B1A | Auth API | done |
+| B1B | Auth UI | todo |
+| B1C | Invites | todo |
+| B1D | Settings | todo |
 | B2 | Food catalog (USDA + custom) | todo |
 | B3 | Daily meal log | todo |
 | B4 | Recipe manager + home made meals | todo |
