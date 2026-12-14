@@ -1,5 +1,5 @@
 -include .env.deploy
-export HOMELAB_SSH HOMELAB_HOSTNAME
+export HOMELAB_HOSTNAME PORTAINER_URL PORTAINER_API_KEY
 
 SECRET_KEY ?= dev-insecure
 DEBUG ?= true
