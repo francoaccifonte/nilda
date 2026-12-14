@@ -34,3 +34,12 @@ def test_stdlib_loggers_emit_json_with_request_id(
         "warning",
         "rid-2",
     )
+
+
+@pytest.mark.django_db
+def test_invite_tokens_are_not_logged(capsys: pytest.CaptureFixture[str]) -> None:
+    Client().get("/api/v1/invites/s3cret-token")
+
+    out = capsys.readouterr().out
+    assert "/api/v1/invites/[redacted]" in out
+    assert "s3cret-token" not in out
