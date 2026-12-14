@@ -1,10 +1,14 @@
 import type { Language } from "../i18n";
 import { apiFetch } from "./client";
 
+export type Membership = { id: number; name: string; role: string };
+
 export type Me = {
   email: string;
   language: Language;
-  household: { id: number; name: string } | null;
+  /** The active household; null until one of several is picked. */
+  household: Membership | null;
+  households: Membership[];
 };
 
 export const csrf = () => apiFetch("/auth/csrf");

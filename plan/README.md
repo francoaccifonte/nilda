@@ -68,6 +68,9 @@ Enforced by `tach.toml`.
 
 ### Glossary (ubiquitous language — use these names in code and UI)
 - **Household**: the tenant. Owns recipes, plans, grocery lists. Has members (Users).
+- **Membership**: a user's place in a household, with a role (`owner` | `member`). A user can have several.
+- **Active household**: the membership in use, picked in the session when a user has several.
+- **Invite**: a single-use link, valid 7 days, that makes whoever opens it a member.
 - **Food**: an ingredient or product with nutrients per 100 g. Source: `usda`, `off` (barcode), `custom`.
 - **Portion**: a named household measure of a Food with its gram weight ("1 cup", "1 unit").
 - **Quantity**: amount + unit, always convertible to grams for a given Food.
@@ -96,7 +99,7 @@ Enforced by `tach.toml`.
 
 ### Routes (SPA; data from the JSON API under `/api/v1/`)
 `/healthz` · `/accounts/…` · `/foods/` · `/log/<date>/` · `/recipes/` · `/plans/` · `/plans/<id>/` ·
-`/plans/<id>/groceries/` · `/reports/` · `/calendar/<yyyy>/<mm>/` · `/settings/`
+`/plans/<id>/groceries/` · `/reports/` · `/calendar/<yyyy>/<mm>/` · `/settings/` · `/households/`
 
 ### External data sources
 - **USDA FoodData Central** (Foundation + SR Legacy, public domain): imported once into Postgres by
@@ -119,7 +122,7 @@ Enforced by `tach.toml`.
 | B0I | Homelab environment | done |
 | B1A | Auth API | done |
 | B1B | Auth UI | done |
-| B1C | Invites | todo |
+| B1C | Invites | done |
 | B1D | User language | done |
 | B1E | Household settings | todo |
 | B2 | Food catalog (USDA + custom) | todo |

@@ -1,5 +1,7 @@
 {
-  "app": { "name": "Nilda" },
+  "app": {
+    "name": "Nilda"
+  },
   "home": {
     "title": "Plan your household's meals",
     "tagline": "Plan, shop and track nutrition in one place."
@@ -20,7 +22,30 @@
     "showField": "Show {{field}}",
     "hideField": "Hide {{field}}"
   },
-  "dashboard": { "empty": "Nothing here yet." },
-  "language": { "label": "Language" },
-  "settings": { "link": "Settings", "title": "Settings", "save": "Save" }
+  "dashboard": {
+    "empty": "Nothing here yet."
+  },
+  "language": {
+    "label": "Language"
+  },
+  "households": {
+    "choose": "Choose a household",
+    "switch": "Switch household"
+  },
+  "invite": {
+    "title": "Join {{household}}",
+    "join": "Join household",
+    "haveAccount": "I already have an account",
+    "newAccount": "Create an account",
+    "home": "Go to dashboard",
+    "create": "Create invite link",
+    "link": "Invite link",
+    "copy": "Copy",
+    "hint": "Works once and expires in 7 days."
+  },
+  "settings": {
+    "link": "Settings",
+    "title": "Settings",
+    "save": "Save"
+  }
 }

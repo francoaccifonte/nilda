@@ -5,7 +5,7 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("accounts", "0002_household_membership"),
+        ("accounts", "0003_multi_household_invites"),
     ]
 
     operations = [

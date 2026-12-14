@@ -2,12 +2,16 @@ import { render } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { MemoryRouter, Route, Routes } from "react-router";
 
+import type { Me } from "./api/auth";
 import { AuthContext } from "./auth/context";
+
+const CASA = { id: 1, name: "Casa", role: "owner" };
 
 export const ME = {
   email: "ana@example.com",
   language: "en" as const,
-  household: { id: 1, name: "Casa" },
+  household: CASA,
+  households: [CASA],
 };
 
 /** A status and JSON body, or "offline" for a network failure. */
@@ -32,17 +36,20 @@ export function stubApi(replies: Record<string, Reply[]> = {}) {
   return fetch;
 }
 
-/** Renders with a fake session, at "/start"; other routes show their path. */
+/**
+ * Renders with a fake session, at "/start" or `path` matching `route`; other
+ * routes show their path.
+ */
 export function renderWithAuth(
   ui: ReactNode,
-  { me = null as typeof ME | null } = {},
+  { me = null as Me | null, path = "/start", route = "/start" } = {},
 ) {
   const setMe = vi.fn();
   render(
     <AuthContext value={{ me, setMe, status: "ready", retry: vi.fn() }}>
-      <MemoryRouter initialEntries={["/start"]}>
+      <MemoryRouter initialEntries={[path]}>
         <Routes>
-          <Route path="/start" element={ui} />
+          <Route path={route} element={ui} />
           <Route path="/" element="at /" />
           <Route path="/accounts/login/" element="at /accounts/login/" />
         </Routes>

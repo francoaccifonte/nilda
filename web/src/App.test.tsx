@@ -3,12 +3,7 @@ import { MemoryRouter } from "react-router";
 
 import App from "./App";
 import AuthProvider from "./auth/AuthProvider";
-
-const ME = {
-  email: "ana@example.com",
-  language: "en",
-  household: { id: 1, name: "Casa" },
-};
+import { ME } from "./test-utils";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -122,4 +117,38 @@ test("a visitor is sent from the settings page to the login page", async () => {
   renderAt("/settings/");
 
   expect(await heading("Log in")).toBeInTheDocument();
+});
+
+const CABIN = { id: 2, name: "Cabin", role: "member" };
+
+test("a member of several households picks one, and can switch", async () => {
+  const households = [...ME.households, CABIN];
+  renderAt("/", {
+    "/api/v1/auth/me": [200, { ...ME, household: null, households }],
+    "/api/v1/households/2/select": [
+      200,
+      { ...ME, household: CABIN, households },
+    ],
+  });
+
+  fireEvent.click(await screen.findByRole("button", { name: "Cabin" }));
+  expect(await heading("Cabin")).toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole("link", { name: "Switch household" }));
+  expect(await heading("Choose a household")).toBeInTheDocument();
+});
+
+test("a single household offers no switch", async () => {
+  renderAt("/", { "/api/v1/auth/me": [200, ME] });
+
+  expect(await heading("Casa")).toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "Switch household" })).toBeNull();
+});
+
+test("an invite link opens the invite page", async () => {
+  renderAt("/accounts/invite/abc/", {
+    "/api/v1/invites/abc": [200, { household_name: "Casa" }],
+  });
+
+  expect(await heading("Join Casa")).toBeInTheDocument();
 });
