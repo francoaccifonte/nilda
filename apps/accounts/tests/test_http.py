@@ -97,3 +97,9 @@ def test_another_households_url_is_not_found(
     _, other = member_client("bob@example.com", "Other")
 
     assert_isolated(client, "/api/v1/households/{id}", own.id, other.id)
+
+
+def test_sign_up_rejects_an_email_longer_than_the_column(client: Client) -> None:
+    body = SIGN_UP | {"email": "a" * 300 + "@example.com"}
+
+    assert post(client, "/auth/signup", body).status_code == 422
