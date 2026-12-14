@@ -58,7 +58,10 @@ def test_sign_up_with_a_taken_email_conflicts(client: Client) -> None:
 def test_sign_up_rejects_invalid_input(
     client: Client, override: dict[str, str]
 ) -> None:
-    assert post(client, "/auth/signup", SIGN_UP | override).status_code == 422
+    response = post(client, "/auth/signup", SIGN_UP | override)
+
+    assert response.status_code == 422
+    assert isinstance(response.json()["detail"], str)
 
 
 def test_log_in_and_log_out(client: Client) -> None:
