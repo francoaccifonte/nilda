@@ -1,10 +1,21 @@
--include .env.deploy
+# Linked worktrees share the main one's .env.deploy and Postgres cluster, each with its own database.
+GIT_COMMON := $(shell git rev-parse --path-format=absolute --git-common-dir)
+GIT_WORKTREE := $(shell git rev-parse --absolute-git-dir)
+MAIN := $(patsubst %/.git,%,$(GIT_COMMON))
+DB_NAME := nilda
+ifneq ($(GIT_WORKTREE),$(GIT_COMMON))
+DB_NAME := nilda_$(shell basename "$(GIT_WORKTREE)" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9\n' _)
+endif
+PGDATA := $(MAIN)/.pgdata
+PORT ?= 8000
+
+-include $(MAIN)/.env.deploy
 export HOMELAB_HOSTNAME PORTAINER_URL PORTAINER_API_KEY
 
 SECRET_KEY ?= dev-insecure
 DEBUG ?= true
 ALLOWED_HOSTS ?= localhost,127.0.0.1
-DATABASE_URL ?= postgres://nilda@localhost:5432/nilda
+DATABASE_URL ?= postgres://nilda@localhost:5432/$(DB_NAME)
 export SECRET_KEY DEBUG ALLOWED_HOSTS DATABASE_URL
 
 .PHONY: setup db fmt lint test run shell build push deploy
@@ -17,9 +28,9 @@ setup:
 	mise exec -- pnpm --dir web install --frozen-lockfile
 
 db:
-	test -d .pgdata || mise exec -- initdb -D .pgdata -U nilda --auth=trust
-	mise exec -- pg_ctl -D .pgdata status >/dev/null || mise exec -- pg_ctl -D .pgdata -l .pgdata/server.log -o "-k $(CURDIR)/.pgdata" -w start
-	mise exec -- psql -h localhost -U nilda -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname='nilda'" | grep -q 1 || mise exec -- createdb -h localhost -U nilda nilda
+	test -d $(PGDATA) || mise exec -- initdb -D $(PGDATA) -U nilda --auth=trust
+	mise exec -- pg_ctl -D $(PGDATA) status >/dev/null || mise exec -- pg_ctl -D $(PGDATA) -l $(PGDATA)/server.log -o "-k $(PGDATA)" -w start
+	mise exec -- psql -h localhost -U nilda -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname='$(DB_NAME)'" | grep -q 1 || mise exec -- createdb -h localhost -U nilda $(DB_NAME)
 
 fmt:
 	uv run ruff format .
@@ -43,7 +54,7 @@ test: db
 run: db
 	mise exec -- pnpm --dir web build
 	uv run python manage.py migrate --noinput
-	GIT_SHA=$$(git rev-parse --short HEAD) uv run python manage.py runserver
+	GIT_SHA=$$(git rev-parse --short HEAD) uv run python manage.py runserver $(PORT)
 
 shell: db
 	uv run python manage.py shell
