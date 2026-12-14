@@ -21,7 +21,12 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
       try {
         await api.csrf();
         const response = await api.me();
-        if (response.status === 200) setMe(response.data as api.Me);
+        if (response.status === 200) {
+          const user = response.data as api.Me;
+          // Before "ready", so no page renders in the browser's language.
+          await i18n.changeLanguage(user.language);
+          setMe(user);
+        }
         // Only 401 means anonymous.
         else if (response.status !== 401) return setStatus("error");
         setStatus("ready");

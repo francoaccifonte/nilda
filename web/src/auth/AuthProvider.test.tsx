@@ -73,3 +73,22 @@ test("an anonymous visitor gets the browser's language", async () => {
 
   await waitFor(() => expect(i18n.resolvedLanguage).toBe("es-AR"));
 });
+
+test("is never ready in another language than the user's", async () => {
+  const rendered: string[] = [];
+  function Recorder() {
+    const { status } = useAuth();
+    rendered.push(`${status} ${i18n.language}`);
+    return null;
+  }
+  stubApi({ "/auth/me": [[200, { ...ME, language: "es-AR" }]] });
+
+  render(
+    <AuthProvider>
+      <Recorder />
+    </AuthProvider>,
+  );
+
+  await waitFor(() => expect(rendered).toContain("ready es-AR"));
+  expect(rendered).not.toContain("ready en");
+});
