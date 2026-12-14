@@ -5,7 +5,7 @@ from django.test import Client
 
 from apps.accounts import services
 from apps.accounts.public.dtos import HouseholdDTO
-from apps.accounts.public.households import household_of
+from apps.accounts.public.households import memberships_of
 
 MemberClient = Callable[[str, str], tuple[Client, HouseholdDTO]]
 AssertIsolated = Callable[[Client, str, int, int], None]
@@ -19,9 +19,8 @@ def member_client(db: None) -> MemberClient:
         user = services.sign_up(email, "correct-horse-battery", household_name)
         client = Client()
         client.force_login(user)
-        household = household_of(user.id)
-        assert household is not None
-        return client, household
+        [membership] = memberships_of(user.id)
+        return client, membership.household
 
     return make
 

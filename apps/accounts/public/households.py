@@ -1,14 +1,28 @@
 from apps.accounts.models import Membership
-from apps.accounts.public.dtos import HouseholdDTO, MemberDTO
+from apps.accounts.public.dtos import HouseholdDTO, MemberDTO, MembershipDTO
 
 
-def household_of(user_id: int) -> HouseholdDTO | None:
-    membership = (
-        Membership.objects.select_related("household").filter(user_id=user_id).first()
+def _dto(membership: Membership) -> MembershipDTO:
+    household = HouseholdDTO(membership.household.id, membership.household.name)
+    return MembershipDTO(household, membership.role)
+
+
+def memberships_of(user_id: int) -> list[MembershipDTO]:
+    memberships = (
+        Membership.objects.select_related("household")
+        .filter(user_id=user_id)
+        .order_by("id")
     )
-    if membership is None:
-        return None
-    return HouseholdDTO(membership.household.id, membership.household.name)
+    return [_dto(m) for m in memberships]
+
+
+def membership_of(user_id: int, household_id: int) -> MembershipDTO | None:
+    membership = (
+        Membership.objects.select_related("household")
+        .filter(user_id=user_id, household_id=household_id)
+        .first()
+    )
+    return _dto(membership) if membership else None
 
 
 def members(household: HouseholdDTO) -> list[MemberDTO]:

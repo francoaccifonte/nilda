@@ -9,3 +9,18 @@ test("shows the household name and an empty state", () => {
   expect(screen.getByRole("heading", { name: "Casa" })).toBeInTheDocument();
   expect(screen.getByText("Nothing here yet.")).toBeInTheDocument();
 });
+
+test("offers the owner an invite link", () => {
+  renderWithAuth(<DashboardPage />, { me: ME });
+
+  expect(
+    screen.getByRole("button", { name: "Create invite link" }),
+  ).toBeInTheDocument();
+});
+
+test("offers no invite link to other members", () => {
+  const household = { ...ME.household, role: "member" };
+  renderWithAuth(<DashboardPage />, { me: { ...ME, household } });
+
+  expect(screen.queryByRole("button")).toBeNull();
+});
