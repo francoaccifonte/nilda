@@ -5,6 +5,7 @@ import { logIn, type Me } from "../api/auth";
 import { errorDetail, GENERIC_ERROR } from "../api/errors";
 import AuthForm from "../auth/AuthForm";
 import { useAuth } from "../auth/context";
+import PasswordField from "../components/PasswordField";
 import TextField from "../components/TextField";
 
 export default function LoginPage() {
@@ -35,10 +36,9 @@ export default function LoginPage() {
         autoComplete="email"
         required
       />
-      <TextField
+      <PasswordField
         label={t("auth.password")}
         name="password"
-        type="password"
         autoComplete="current-password"
         required
       />

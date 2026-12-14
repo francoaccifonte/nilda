@@ -10,8 +10,15 @@
     "logOut": "Cerrar sesión",
     "email": "Correo electrónico",
     "password": "Contraseña",
+    "confirmPassword": "Repetir contraseña",
     "householdName": "Nombre del hogar",
     "retry": "Reintentar"
+  },
+  "password": {
+    "show": "Mostrar",
+    "hide": "Ocultar",
+    "showField": "Mostrar {{field}}",
+    "hideField": "Ocultar {{field}}"
   },
   "dashboard": { "empty": "Todavía no hay nada acá." },
   "language": { "label": "Idioma" }

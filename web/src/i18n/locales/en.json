@@ -10,8 +10,15 @@
     "logOut": "Log out",
     "email": "Email",
     "password": "Password",
+    "confirmPassword": "Confirm password",
     "householdName": "Household name",
     "retry": "Retry"
+  },
+  "password": {
+    "show": "Show",
+    "hide": "Hide",
+    "showField": "Show {{field}}",
+    "hideField": "Hide {{field}}"
   },
   "dashboard": { "empty": "Nothing here yet." },
   "language": { "label": "Language" }
