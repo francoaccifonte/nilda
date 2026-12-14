@@ -1,0 +1,10 @@
+# Homelab: Nginx Proxy Manager on the same host terminates TLS and forwards to this port.
+services:
+  db:
+    restart: unless-stopped
+
+  app:
+    image: ghcr.io/francoaccifonte/nilda:${NILDA_SHA:?}
+    restart: unless-stopped
+    ports: !override
+      - "8030:8000"
