@@ -13,3 +13,11 @@
 - A user from household A gets 404 on any URL of household B (test covers it).
 
 ## Handoff notes
+- Endpoints under `/api/v1/`: `GET auth/csrf`, `POST auth/signup|login|logout`, `GET auth/me`, `GET households/{id}`. No docs UI.
+- Unsafe requests need `X-CSRFToken` from the `csrftoken` cookie; call `auth/csrf` first. Login rotates the token.
+- A new Ninja router: add it in `nilda/api.py`, expose `http.router` in `tach.toml`. Anonymous unsafe endpoints need `@csrf_checked` (`apps/accounts/http.py`).
+- `User` is `AbstractBaseUser` with `email` as login; no permissions or admin.
+- Household-owned models: `objects = HouseholdQuerySet.as_manager()` (`apps.accounts.public.tenancy`), read with `.for_household(request.household)`. Type requests as `HouseholdRequest`.
+- `accounts.public`: `dtos`, `households.household_of` / `members`, `tenancy`.
+- Isolation tests: `member_client` and `assert_isolated` fixtures in `conftest.py`.
+- `make run` migrates first. `deploy/compose.yml` still doesn't run migrations; the homelab `migrate` service does.
