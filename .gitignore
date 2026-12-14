@@ -26,3 +26,6 @@ infra/aws/terraform.tfvars
 
 # Local Postgres (make db)
 .pgdata/
+
+# Claude Code worktrees
+.claude/worktrees/
