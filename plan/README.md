@@ -17,7 +17,7 @@ what was actually eaten, and report macros against personal targets.
 |---|---|
 | Language / tools | Python 3.14, `uv` (deps + lockfile), `mise.toml` (tool versions) |
 | Web | Django 5.2 LTS + Django Ninja JSON API under `/api/v1/`; React + TypeScript SPA (Vite) |
-| Auth | `django-allauth` headless (email login, email verification, invites) |
+| Auth | Django auth: email + password, session cookie; no email sending |
 | DB | PostgreSQL 18 |
 | i18n | `react-i18next` + Django gettext; locales `en`, `es-AR` |
 | Boundaries | `tach` (`tach check` in `make lint`) |
@@ -32,7 +32,7 @@ what was actually eaten, and report macros against personal targets.
 - **Homelab**: `deploy/compose.yml` + `deploy/compose.homelab.yml` (app, postgres; Nginx Proxy Manager on the host terminates TLS).
   Deployed with `make deploy ENV=homelab` (Portainer stack via its API).
 - Same image, same migrations, config only via env vars (`DJANGO_SETTINGS_MODULE=nilda.settings`,
-  `DATABASE_URL`, `SECRET_KEY`, `ALLOWED_HOSTS`, `EMAIL_URL`, `OFF_USER_AGENT`, `TIME_ZONE`).
+  `DATABASE_URL`, `SECRET_KEY`, `ALLOWED_HOSTS`, `OFF_USER_AGENT`, `TIME_ZONE`).
 
 ### Make targets (single entry points; CI runs exactly these)
 `make setup | fmt | lint | test | run | build | deploy ENV= | backup ENV= | restore ENV=`
@@ -92,7 +92,7 @@ Enforced by `tach.toml`.
   Volume → grams uses Food density/portion; if not convertible the line is flagged, never guessed.
 - Metric-first; dates in household time zone (default `America/Argentina/Buenos_Aires`).
 - Money is out of scope.
-- i18n: every UI string and email in `en` and `es-AR` from B0; user content (recipe/meal names) is not translated. No language prefix in URLs.
+- i18n: every UI string in `en` and `es-AR` from B0; user content (recipe/meal names) is not translated. No language prefix in URLs.
 
 ### Routes (SPA; data from the JSON API under `/api/v1/`)
 `/healthz` · `/accounts/…` · `/foods/` · `/log/<date>/` · `/recipes/` · `/plans/` · `/plans/<id>/` ·
