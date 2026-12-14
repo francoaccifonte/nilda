@@ -41,7 +41,11 @@ async function submit(button: string, fields: Record<string, string>) {
 }
 
 const CREDENTIALS = { Email: "ana@example.com", Password: "correct-horse" };
-const SIGN_UP = { ...CREDENTIALS, "Household name": "Casa" };
+const SIGN_UP = {
+  ...CREDENTIALS,
+  "Confirm password": CREDENTIALS.Password,
+  "Household name": "Casa",
+};
 
 const heading = (name: string) => screen.findByRole("heading", { name });
 

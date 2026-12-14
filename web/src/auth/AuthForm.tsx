@@ -7,12 +7,14 @@ import Card from "../components/Card";
 export default function AuthForm({
   title,
   submitLabel,
+  disabled = false,
   onSubmit,
   children,
   footer,
 }: {
   title: string;
   submitLabel: string;
+  disabled?: boolean;
   /** Resolves to the error message to show, or null on success. */
   onSubmit: (values: Record<string, string>) => Promise<string | null>;
   children: ReactNode;
@@ -44,7 +46,7 @@ export default function AuthForm({
             {error}
           </p>
         )}
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" disabled={pending || disabled}>
           {submitLabel}
         </Button>
       </form>

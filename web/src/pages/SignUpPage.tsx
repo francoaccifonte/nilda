@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
@@ -8,14 +9,19 @@ import { useAuth } from "../auth/context";
 import PasswordField from "../components/PasswordField";
 import TextField from "../components/TextField";
 
+// Error messages are English only, by design.
+const PASSWORD_MISMATCH = "Passwords don't match.";
+
 export default function SignUpPage() {
   const { t } = useTranslation();
   const { setMe } = useAuth();
+  const [password, setPassword] = useState("");
+  const [confirmation, setConfirmation] = useState("");
+  const mismatch = password !== confirmation;
 
   async function submit(values: Record<string, string>) {
-    const { status, data } = await signUp(
-      values as Parameters<typeof signUp>[0],
-    );
+    const { email, password, household_name } = values;
+    const { status, data } = await signUp({ email, password, household_name });
     if (status === 201) {
       setMe(data as Me);
       return null;
@@ -28,6 +34,7 @@ export default function SignUpPage() {
     <AuthForm
       title={t("auth.signUp")}
       submitLabel={t("auth.signUp")}
+      disabled={mismatch}
       onSubmit={submit}
       footer={<Link to="/accounts/login/">{t("auth.logIn")}</Link>}
     >
@@ -43,7 +50,20 @@ export default function SignUpPage() {
         name="password"
         autoComplete="new-password"
         required
+        onChange={(event) => setPassword(event.target.value)}
       />
+      <PasswordField
+        label={t("auth.confirmPassword")}
+        name="password_confirmation"
+        autoComplete="new-password"
+        required
+        onChange={(event) => setConfirmation(event.target.value)}
+      />
+      {confirmation && mismatch && (
+        <p role="alert" className="mb-3 text-red-700">
+          {PASSWORD_MISMATCH}
+        </p>
+      )}
       <TextField
         label={t("auth.householdName")}
         name="household_name"

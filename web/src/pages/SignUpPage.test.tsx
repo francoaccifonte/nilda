@@ -5,16 +5,16 @@ import SignUpPage from "./SignUpPage";
 
 afterEach(() => vi.unstubAllGlobals());
 
+const type = (label: string, value: string) =>
+  fireEvent.change(screen.getByLabelText(label), { target: { value } });
+
 function signUpWith(reply: Reply) {
   const fetch = stubApi({ "/auth/signup": [reply] });
   const { setMe } = renderWithAuth(<SignUpPage />);
-  for (const [label, value] of [
-    ["Email", "ana@example.com"],
-    ["Password", "correct-horse"],
-    ["Household name", "Casa"],
-  ]) {
-    fireEvent.change(screen.getByLabelText(label), { target: { value } });
-  }
+  type("Email", "ana@example.com");
+  type("Password", "correct-horse");
+  type("Confirm password", "correct-horse");
+  type("Household name", "Casa");
   fireEvent.click(screen.getByRole("button", { name: "Sign up" }));
   return { fetch, setMe };
 }
@@ -49,4 +49,21 @@ test("links to the login page", () => {
   fireEvent.click(screen.getByRole("link", { name: "Log in" }));
 
   expect(screen.getByText("at /accounts/login/")).toBeInTheDocument();
+});
+
+test("disables sign-up while the passwords differ", () => {
+  renderWithAuth(<SignUpPage />);
+  const button = screen.getByRole("button", { name: "Sign up" });
+
+  type("Password", "correct-horse");
+  expect(button).toBeDisabled();
+  expect(screen.queryByRole("alert")).toBeNull();
+
+  type("Confirm password", "correct-hose");
+  expect(button).toBeDisabled();
+  expect(screen.getByRole("alert")).toHaveTextContent("Passwords don't match.");
+
+  type("Confirm password", "correct-horse");
+  expect(button).toBeEnabled();
+  expect(screen.queryByRole("alert")).toBeNull();
 });
