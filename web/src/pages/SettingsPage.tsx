@@ -10,7 +10,7 @@ import LanguageSwitch from "../components/LanguageSwitch";
 
 export default function SettingsPage() {
   const { t } = useTranslation();
-  const { me } = useAuth();
+  const { me, setMe } = useAuth();
   const [language, setLanguage] = useState(me!.language);
   const [failed, setFailed] = useState(false);
   const [pending, setPending] = useState(false);
@@ -21,6 +21,8 @@ export default function SettingsPage() {
     try {
       const { status } = await updateMe({ language });
       if (status === 200) return window.location.reload();
+      // The session expired: RequireAuth sends the user to log in.
+      if (status === 401) return setMe(null);
       setFailed(true);
     } catch {
       setFailed(true);

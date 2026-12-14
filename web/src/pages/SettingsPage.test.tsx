@@ -9,10 +9,10 @@ function saveSpanish(reply: Reply) {
   const fetch = stubApi({ "/auth/me": [reply] });
   const reload = vi.fn();
   vi.stubGlobal("location", { reload });
-  renderWithAuth(<SettingsPage />, { me: ME });
+  const { setMe } = renderWithAuth(<SettingsPage />, { me: ME });
   fireEvent.click(screen.getByRole("button", { name: "Español" }));
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
-  return { fetch, reload };
+  return { fetch, reload, setMe };
 }
 
 test("saves the chosen language and reloads the page", async () => {
@@ -26,7 +26,6 @@ test("saves the chosen language and reloads the page", async () => {
 });
 
 test.each<[string, Reply]>([
-  ["401", [401]],
   ["500", [500]],
   ["network failure", "offline"],
 ])("shows an error and does not reload on a %s", async (_, reply) => {
@@ -37,4 +36,11 @@ test.each<[string, Reply]>([
   );
   expect(reload).not.toHaveBeenCalled();
   expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
+});
+
+test("ends the session when it has expired", async () => {
+  const { reload, setMe } = saveSpanish([401]);
+
+  await waitFor(() => expect(setMe).toHaveBeenCalledWith(null));
+  expect(reload).not.toHaveBeenCalled();
 });
