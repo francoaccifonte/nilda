@@ -118,7 +118,7 @@ Enforced by `tach.toml`.
 | B0H | CI | todo |
 | B0I | Homelab environment | done |
 | B1A | Auth API | done |
-| B1B | Auth UI | todo |
+| B1B | Auth UI | done |
 | B1C | Invites | todo |
 | B1D | Settings | todo |
 | B2 | Food catalog (USDA + custom) | todo |
