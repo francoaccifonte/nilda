@@ -12,11 +12,12 @@ import Button from "../components/Button";
 import Card from "../components/Card";
 import PasswordField from "../components/PasswordField";
 import TextField from "../components/TextField";
+import type { Language } from "../i18n";
 
 type Invite = { household?: string; error?: string };
 
 export default function InvitePage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { token = "" } = useParams();
   const { me, setMe } = useAuth();
   const navigate = useNavigate();
@@ -45,7 +46,11 @@ export default function InvitePage() {
   }
 
   async function signUp({ email, password }: Record<string, string>) {
-    const { status, data } = await signUpWithInvite(token, { email, password });
+    const { status, data } = await signUpWithInvite(token, {
+      email,
+      password,
+      language: i18n.resolvedLanguage as Language,
+    });
     if (status === 201) {
       enter(data as Me);
       return null;

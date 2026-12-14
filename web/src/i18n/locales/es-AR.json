@@ -42,5 +42,10 @@
     "link": "Enlace de invitación",
     "copy": "Copiar",
     "hint": "Sirve una sola vez y vence en 7 días."
+  },
+  "settings": {
+    "link": "Configuración",
+    "title": "Configuración",
+    "save": "Guardar"
   }
 }

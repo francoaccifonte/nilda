@@ -5,6 +5,7 @@ import { GENERIC_ERROR } from "./api/errors";
 import { useAuth } from "./auth/context";
 import LogoutButton from "./auth/LogoutButton";
 import RequireAnon from "./auth/RequireAnon";
+import RequireAuth from "./auth/RequireAuth";
 import BaseLayout from "./components/BaseLayout";
 import Button from "./components/Button";
 import DashboardPage from "./pages/DashboardPage";
@@ -12,6 +13,7 @@ import HomePage from "./pages/HomePage";
 import HouseholdPickerPage from "./pages/HouseholdPickerPage";
 import InvitePage from "./pages/InvitePage";
 import LoginPage from "./pages/LoginPage";
+import SettingsPage from "./pages/SettingsPage";
 import SignUpPage from "./pages/SignUpPage";
 
 export default function App() {
@@ -20,6 +22,9 @@ export default function App() {
 
   const actions = me && (
     <div className="flex items-center gap-3">
+      <Link to="/settings/" className="underline">
+        {t("settings.link")}
+      </Link>
       {me.households.length > 1 && (
         <Link to="/households/">{t("households.switch")}</Link>
       )}
@@ -57,6 +62,14 @@ export default function App() {
               <RequireAnon>
                 <LoginPage />
               </RequireAnon>
+            }
+          />
+          <Route
+            path="/settings/"
+            element={
+              <RequireAuth>
+                <SettingsPage />
+              </RequireAuth>
             }
           />
           <Route path="/accounts/invite/:token/" element={<InvitePage />} />

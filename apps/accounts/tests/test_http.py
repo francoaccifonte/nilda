@@ -22,6 +22,16 @@ def post(client: Client, path: str, body: dict[str, Any] | None = None) -> Any:
     )
 
 
+def patch(client: Client, path: str, body: dict[str, Any]) -> Any:
+    token = client.cookies.get("csrftoken")
+    return client.patch(
+        f"/api/v1{path}",
+        body,
+        content_type="application/json",
+        headers={"X-CSRFToken": token.value} if token else {},
+    )
+
+
 @pytest.fixture
 def client() -> Client:
     client = Client(enforce_csrf_checks=True)
@@ -37,6 +47,7 @@ def test_sign_up_logs_the_owner_into_a_new_household(client: Client) -> None:
     membership = {"id": household_id, "name": "Home", "role": "owner"}
     assert response.json() == {
         "email": "ana@example.com",
+        "language": "en",
         "household": membership,
         "households": [membership],
     }
@@ -121,6 +132,42 @@ def test_nul_characters_are_rejected(
     client: Client, path: str, override: dict[str, str]
 ) -> None:
     assert post(client, path, SIGN_UP | override).status_code == 422
+
+
+def test_sign_up_keeps_the_visitors_language(client: Client) -> None:
+    response = post(client, "/auth/signup", SIGN_UP | {"language": "es-AR"})
+
+    assert response.json()["language"] == "es-AR"
+
+
+def test_the_language_can_be_changed(client: Client) -> None:
+    post(client, "/auth/signup", SIGN_UP)
+
+    response = patch(client, "/auth/me", {"language": "es-AR"})
+
+    assert response.json()["language"] == "es-AR"
+    assert client.get("/api/v1/auth/me").json()["language"] == "es-AR"
+
+
+@pytest.mark.parametrize("body", [{"language": "fr"}, {}])
+def test_an_unsupported_language_is_rejected(
+    client: Client, body: dict[str, str]
+) -> None:
+    post(client, "/auth/signup", SIGN_UP)
+
+    assert patch(client, "/auth/me", body).status_code == 422
+    assert client.get("/api/v1/auth/me").json()["language"] == "en"
+
+
+def test_changing_the_language_requires_a_session(client: Client) -> None:
+    assert patch(client, "/auth/me", {"language": "es-AR"}).status_code == 401
+
+
+def test_changing_the_language_requires_a_csrf_token(client: Client) -> None:
+    post(client, "/auth/signup", SIGN_UP)
+    del client.cookies["csrftoken"]
+
+    assert patch(client, "/auth/me", {"language": "es-AR"}).status_code == 403
 
 
 def signed_up(client: Client) -> int:
@@ -239,3 +286,11 @@ def test_invite_posts_without_a_csrf_token_are_refused(
         client.handler.enforce_csrf_checks = True
 
     assert post(client, path, BOB).status_code == 403
+
+
+def test_signing_up_through_an_invite_keeps_the_language(client: Client) -> None:
+    token = invite_from(client, signed_up(client))
+
+    response = post(visitor(), f"/invites/{token}/signup", BOB | {"language": "es-AR"})
+
+    assert response.json()["language"] == "es-AR"

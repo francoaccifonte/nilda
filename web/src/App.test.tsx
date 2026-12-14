@@ -105,6 +105,20 @@ test("a failed session check offers a retry", async () => {
   expect(screen.queryByRole("link", { name: "Sign up" })).toBeNull();
 });
 
+test("a logged-in user opens the settings page", async () => {
+  renderAt("/", { "/api/v1/auth/me": [200, ME] });
+
+  fireEvent.click(await screen.findByRole("link", { name: "Settings" }));
+
+  expect(await heading("Settings")).toBeInTheDocument();
+});
+
+test("a visitor is sent from the settings page to the login page", async () => {
+  renderAt("/settings/");
+
+  expect(await heading("Log in")).toBeInTheDocument();
+});
+
 const CABIN = { id: 2, name: "Cabin", role: "member" };
 
 test("a member of several households picks one, and can switch", async () => {

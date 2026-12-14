@@ -9,6 +9,7 @@ const CASA = { id: 1, name: "Casa", role: "owner" };
 
 export const ME = {
   email: "ana@example.com",
+  language: "en" as const,
   household: CASA,
   households: [CASA],
 };

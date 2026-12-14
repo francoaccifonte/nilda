@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 
 import i18n from "../i18n";
@@ -14,12 +14,12 @@ test("renders the home heading", () => {
   );
 });
 
-test("switching to Español translates the home page", async () => {
+test("is translated to the current language", async () => {
+  await i18n.changeLanguage("es-AR");
+
   render(<HomePage />, { wrapper: MemoryRouter });
 
-  fireEvent.click(screen.getByRole("button", { name: "Español" }));
-
-  expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent(
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
     "Planificá las comidas de tu hogar",
   );
 });

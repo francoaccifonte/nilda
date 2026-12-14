@@ -19,7 +19,7 @@ what was actually eaten, and report macros against personal targets.
 | Web | Django 5.2 LTS + Django Ninja JSON API under `/api/v1/`; React + TypeScript SPA (Vite) |
 | Auth | Django auth: email + password, session cookie; no email sending |
 | DB | PostgreSQL 18 |
-| i18n | `react-i18next` + Django gettext; locales `en`, `es-AR` |
+| i18n | `react-i18next`; locales `en`, `es-AR` |
 | Boundaries | `tach` (`tach check` in `make lint`) |
 | Charts | Chart.js (vendored, pinned) |
 | Logging | `structlog` JSON to stdout, `request_id` on every line (from `X-Request-ID` or generated) |
@@ -123,7 +123,8 @@ Enforced by `tach.toml`.
 | B1A | Auth API | done |
 | B1B | Auth UI | done |
 | B1C | Invites | done |
-| B1D | Settings | todo |
+| B1D | User language | done |
+| B1E | Household settings | todo |
 | B2 | Food catalog (USDA + custom) | todo |
 | B3 | Daily meal log | todo |
 | B4 | Recipe manager + home made meals | todo |

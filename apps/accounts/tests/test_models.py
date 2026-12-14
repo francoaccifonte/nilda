@@ -23,6 +23,10 @@ def test_natural_key_ignores_case() -> None:
     assert User.objects.get_by_natural_key("Ana@Example.com") == user
 
 
+def test_language_defaults_to_english() -> None:
+    assert User.objects.create_user("ana@example.com").language == "en"
+
+
 def test_a_user_can_belong_to_many_households() -> None:
     user = User.objects.create_user("ana@example.com")
     for name in ("Home", "Cabin"):

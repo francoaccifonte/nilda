@@ -8,15 +8,21 @@ import AuthForm from "../auth/AuthForm";
 import { useAuth } from "../auth/context";
 import NewPasswordFields from "../auth/NewPasswordFields";
 import TextField from "../components/TextField";
+import type { Language } from "../i18n";
 
 export default function SignUpPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { setMe } = useAuth();
   const [mismatch, setMismatch] = useState(false);
 
   async function submit(values: Record<string, string>) {
     const { email, password, household_name } = values;
-    const { status, data } = await signUp({ email, password, household_name });
+    const { status, data } = await signUp({
+      email,
+      password,
+      household_name,
+      language: i18n.resolvedLanguage as Language,
+    });
     if (status === 201) {
       setMe(data as Me);
       return null;

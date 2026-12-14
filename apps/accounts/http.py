@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Literal
 
 from django.core.exceptions import ValidationError
 from django.http import HttpRequest
@@ -29,17 +29,28 @@ def no_nul(value: str) -> str:
     return value
 
 
+Language = Literal["en", "es-AR"]
+
+
 class Credentials(Schema):
     email: Annotated[str, StringConstraints(max_length=254), AfterValidator(no_nul)]
     password: str
 
 
-class SignUp(Credentials):
+class InviteSignUp(Credentials):
+    language: Language = "en"
+
+
+class SignUp(InviteSignUp):
     household_name: Annotated[
         str,
         StringConstraints(strip_whitespace=True, min_length=1, max_length=100),
         AfterValidator(no_nul),
     ]
+
+
+class MeUpdate(Schema):
+    language: Language
 
 
 class HouseholdOut(Schema):
@@ -53,6 +64,7 @@ class MembershipOut(HouseholdOut):
 
 class Me(Schema):
     email: str
+    language: str
     household: MembershipOut | None
     households: list[MembershipOut]
 
@@ -94,6 +106,7 @@ def me_for(request: HttpRequest) -> Me:
     active = services.active_membership(request.user.id, request.session)
     return Me(
         email=request.user.email,
+        language=request.user.language,
         household=membership_out(active) if active else None,
         households=[membership_out(m) for m in memberships_of(request.user.id)],
     )
@@ -121,7 +134,7 @@ def csrf(request: HttpRequest) -> Status[None]:
 @csrf_checked
 def signup(request: HttpRequest, data: SignUp) -> Status[Me | Message]:
     try:
-        services.sign_up(data.email, data.password, data.household_name)
+        services.sign_up(data.email, data.password, data.household_name, data.language)
     except services.EmailTaken:
         return Status(409, EMAIL_TAKEN)
     except ValidationError as error:
@@ -147,6 +160,13 @@ def logout(request: HttpRequest) -> Status[None]:
 
 @router.get("/auth/me", response=Me)
 def me(request: HouseholdRequest) -> Me:
+    return me_for(request)
+
+
+@router.patch("/auth/me", response=Me)
+def update_me(request: HouseholdRequest, data: MeUpdate) -> Me:
+    assert request.user.is_authenticated
+    services.set_language(request.user, data.language)
     return me_for(request)
 
 
@@ -207,10 +227,10 @@ def invite_detail(request: HttpRequest, token: str) -> Status[InviteOut | Messag
 )
 @csrf_checked
 def invite_signup(
-    request: HttpRequest, token: str, data: Credentials
+    request: HttpRequest, token: str, data: InviteSignUp
 ) -> Status[Me | Message]:
     try:
-        services.sign_up_with_invite(data.email, data.password, token)
+        services.sign_up_with_invite(data.email, data.password, token, data.language)
     except services.InviteInvalid:
         return Status(404, INVITE_INVALID)
     except services.EmailTaken:

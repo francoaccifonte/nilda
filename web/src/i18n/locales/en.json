@@ -42,5 +42,10 @@
     "link": "Invite link",
     "copy": "Copy",
     "hint": "Works once and expires in 7 days."
+  },
+  "settings": {
+    "link": "Settings",
+    "title": "Settings",
+    "save": "Save"
   }
 }

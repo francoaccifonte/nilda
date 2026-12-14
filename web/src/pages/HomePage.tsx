@@ -1,8 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
-import LanguageSwitch from "../components/LanguageSwitch";
-
 export default function HomePage() {
   const { t } = useTranslation();
 
@@ -14,7 +12,6 @@ export default function HomePage() {
         <Link to="/accounts/signup/">{t("auth.signUp")}</Link>
         <Link to="/accounts/login/">{t("auth.logIn")}</Link>
       </nav>
-      <LanguageSwitch />
     </>
   );
 }

@@ -9,7 +9,7 @@ test.each([
   ["getInvite", () => getInvite("t/1"), "GET", "/api/v1/invites/t%2F1"],
   [
     "signUpWithInvite",
-    () => signUpWithInvite("t/1", credentials),
+    () => signUpWithInvite("t/1", { ...credentials, language: "en" }),
     "POST",
     "/api/v1/invites/t%2F1/signup",
   ],

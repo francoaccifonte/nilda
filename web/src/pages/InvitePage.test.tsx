@@ -53,11 +53,21 @@ test.each<[string, Reply, string]>([
 });
 
 test("a visitor signs up and joins", async () => {
-  const { setMe } = open({ "/invites/abc/signup": [[201, ME]] });
+  const { fetch, setMe } = open({ "/invites/abc/signup": [[201, ME]] });
 
   await signUp();
 
   expect(await screen.findByText("at /")).toBeInTheDocument();
+  expect(fetch).toHaveBeenCalledWith(
+    "/api/v1/invites/abc/signup",
+    expect.objectContaining({
+      body: JSON.stringify({
+        email: "bob@example.com",
+        password: "correct-horse",
+        language: "en",
+      }),
+    }),
+  );
   expect(setMe).toHaveBeenCalledWith(ME);
 });
 

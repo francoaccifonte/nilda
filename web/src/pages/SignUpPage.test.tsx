@@ -27,6 +27,7 @@ test("sends the form and starts the session", async () => {
     email: "ana@example.com",
     password: "correct-horse",
     household_name: "Casa",
+    language: "en",
   });
 });
 
