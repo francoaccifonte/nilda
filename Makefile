@@ -42,6 +42,7 @@ test: db
 
 run: db
 	mise exec -- pnpm --dir web build
+	uv run python manage.py migrate --noinput
 	GIT_SHA=$$(git rev-parse --short HEAD) uv run python manage.py runserver
 
 shell: db

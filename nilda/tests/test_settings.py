@@ -64,3 +64,14 @@ def test_parses_env() -> None:
 
     assert settings.DEBUG is True
     assert settings.ALLOWED_HOSTS == ["a.test", "b.test"]
+
+
+@pytest.mark.parametrize(("debug", "secure"), [("false", True), ("true", False)])
+def test_cookies_and_proxy_header_are_secure_unless_debug(
+    debug: str, secure: bool
+) -> None:
+    load({"SECRET_KEY": "k", "DATABASE_URL": DB_URL, "DEBUG": debug})
+
+    assert settings.SESSION_COOKIE_SECURE is secure
+    assert settings.CSRF_COOKIE_SECURE is secure
+    assert (settings.SECURE_PROXY_SSL_HEADER is not None) is secure
