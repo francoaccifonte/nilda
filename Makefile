@@ -1,10 +1,13 @@
+-include .env.deploy
+export HOMELAB_HOSTNAME PORTAINER_URL PORTAINER_API_KEY
+
 SECRET_KEY ?= dev-insecure
 DEBUG ?= true
 ALLOWED_HOSTS ?= localhost,127.0.0.1
 DATABASE_URL ?= postgres://nilda@localhost:5432/nilda
 export SECRET_KEY DEBUG ALLOWED_HOSTS DATABASE_URL
 
-.PHONY: setup db fmt lint test run shell build push
+.PHONY: setup db fmt lint test run shell build push deploy
 
 setup:
 	mise trust
@@ -30,6 +33,7 @@ lint:
 	mise exec -- pnpm --dir web lint
 	mise exec -- hadolint Dockerfile
 	mise exec -- actionlint
+	mise exec -- shellcheck deploy/*.sh
 
 test: db
 	uv run pytest
@@ -48,3 +52,7 @@ build:
 push:
 	test -n "$(IMAGE)"
 	SHA=$$(git rev-parse --short HEAD); docker buildx build --platform linux/amd64,linux/arm64 --build-arg GIT_SHA=$$SHA -t $(IMAGE):$$SHA --push .
+
+deploy:
+	test -n "$(ENV)"
+	deploy/$(ENV).sh

@@ -1,0 +1,24 @@
+# Homelab: Portainer stack. Nginx Proxy Manager on the same host terminates TLS and forwards to this port.
+services:
+  db:
+    restart: unless-stopped
+
+  migrate:
+    image: ghcr.io/francoaccifonte/nilda:${NILDA_SHA:?}
+    command: ["python", "manage.py", "migrate", "--noinput"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SECRET_KEY: ${SECRET_KEY:?}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:?}
+      DATABASE_URL: postgres://nilda:${POSTGRES_PASSWORD}@db:5432/nilda
+
+  app:
+    image: ghcr.io/francoaccifonte/nilda:${NILDA_SHA:?}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    ports: !override
+      - "8030:8000"
