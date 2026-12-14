@@ -31,8 +31,8 @@ existing="$(api "${url}/api/stacks" | jq --compact-output --arg name "${stack}" 
 
 if [[ -z "${existing}" ]]; then
   echo "==> Creating stack ${stack} at ${sha}"
-  # Secrets are generated once and then live only in the stack env; NILDA_* override them.
-  env="$(SECRET_KEY="${NILDA_SECRET_KEY:-$(random)}" POSTGRES_PASSWORD="${NILDA_POSTGRES_PASSWORD:-$(random)}" \
+  # Secrets are generated once and then live only in the stack env.
+  env="$(SECRET_KEY="$(random)" POSTGRES_PASSWORD="$(random)" \
     ALLOWED_HOSTS="${hostname},localhost" NILDA_SHA="${sha}" jq --null-input \
     '["SECRET_KEY", "POSTGRES_PASSWORD", "ALLOWED_HOSTS", "NILDA_SHA"] | map({name: ., value: env[.]})')"
   method="POST"
