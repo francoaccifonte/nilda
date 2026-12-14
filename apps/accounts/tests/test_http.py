@@ -103,3 +103,16 @@ def test_sign_up_rejects_an_email_longer_than_the_column(client: Client) -> None
     body = SIGN_UP | {"email": "a" * 300 + "@example.com"}
 
     assert post(client, "/auth/signup", body).status_code == 422
+
+
+@pytest.mark.parametrize(
+    ("path", "override"),
+    [
+        ("/auth/signup", {"household_name": "a\x00b"}),
+        ("/auth/login", {"email": "a\x00@example.com"}),
+    ],
+)
+def test_nul_characters_are_rejected(
+    client: Client, path: str, override: dict[str, str]
+) -> None:
+    assert post(client, path, SIGN_UP | override).status_code == 422
