@@ -30,7 +30,7 @@ what was actually eaten, and report macros against personal targets.
 
 ### Deploy topology
 - **Homelab**: `deploy/compose.yml` + `deploy/compose.homelab.yml` (app, postgres; Nginx Proxy Manager on the host terminates TLS).
-  Deployed with `make deploy ENV=homelab` (compose over SSH).
+  Deployed with `make deploy ENV=homelab` (Portainer stack via its API).
 - **AWS (portfolio)**: Terraform in `infra/aws/`. One ARM EC2 (t4g.small) running the same compose
   file + `compose.aws.yml`; EBS gp3 for Postgres; Elastic IP; optional Route53 record (tfvar);
   Caddy TLS; SSM Session Manager only (no SSH); secrets in SSM Parameter Store; logs to CloudWatch
