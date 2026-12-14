@@ -44,3 +44,17 @@ def test_sign_up_reraises_other_integrity_errors() -> None:
     with mock.patch.object(Household.objects, "create", side_effect=IntegrityError):
         with pytest.raises(IntegrityError):
             services.sign_up("ana@example.com", PASSWORD, "Home")
+
+
+def test_sign_up_stores_the_language() -> None:
+    services.sign_up("ana@example.com", PASSWORD, "Home", "es-AR")
+
+    assert User.objects.get().language == "es-AR"
+
+
+def test_set_language_persists() -> None:
+    user = services.sign_up("ana@example.com", PASSWORD, "Home")
+
+    services.set_language(user, "es-AR")
+
+    assert User.objects.get().language == "es-AR"

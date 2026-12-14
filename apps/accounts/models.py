@@ -20,8 +20,15 @@ class UserManager(BaseUserManager["User"]):
 
 
 class User(AbstractBaseUser):
+    class Language(models.TextChoices):
+        ENGLISH = "en"
+        SPANISH = "es-AR"
+
     email = models.EmailField(unique=True)
     is_active = models.BooleanField(default=True)
+    language = models.CharField(
+        max_length=5, choices=Language, default=Language.ENGLISH
+    )
 
     USERNAME_FIELD = "email"
     objects: ClassVar[UserManager] = UserManager()

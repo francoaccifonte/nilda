@@ -21,3 +21,7 @@ def test_natural_key_ignores_case() -> None:
     user = User.objects.create_user("ana@example.com")
 
     assert User.objects.get_by_natural_key("Ana@Example.com") == user
+
+
+def test_language_defaults_to_english() -> None:
+    assert User.objects.create_user("ana@example.com").language == "en"
