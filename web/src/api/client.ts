@@ -16,7 +16,10 @@ export async function apiFetch(
     headers,
     body: body && JSON.stringify(body),
   });
-  const json = response.headers.get("Content-Type")?.includes("json");
+  // Ninja labels its empty 204 responses as JSON.
+  const json =
+    response.status !== 204 &&
+    response.headers.get("Content-Type")?.includes("json");
   return {
     status: response.status,
     data: json ? await response.json() : null,
