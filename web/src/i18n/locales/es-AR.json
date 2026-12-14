@@ -1,5 +1,7 @@
 {
-  "app": { "name": "Nilda" },
+  "app": {
+    "name": "Nilda"
+  },
   "home": {
     "title": "Planificá las comidas de tu hogar",
     "tagline": "Planificá, comprá y seguí tu nutrición en un solo lugar."
@@ -20,6 +22,25 @@
     "showField": "Mostrar {{field}}",
     "hideField": "Ocultar {{field}}"
   },
-  "dashboard": { "empty": "Todavía no hay nada acá." },
-  "language": { "label": "Idioma" }
+  "dashboard": {
+    "empty": "Todavía no hay nada acá."
+  },
+  "language": {
+    "label": "Idioma"
+  },
+  "households": {
+    "choose": "Elegí un hogar",
+    "switch": "Cambiar de hogar"
+  },
+  "invite": {
+    "title": "Unirse a {{household}}",
+    "join": "Unirme al hogar",
+    "haveAccount": "Ya tengo una cuenta",
+    "newAccount": "Crear una cuenta",
+    "home": "Ir al inicio",
+    "create": "Crear enlace de invitación",
+    "link": "Enlace de invitación",
+    "copy": "Copiar",
+    "hint": "Sirve una sola vez y vence en 7 días."
+  }
 }

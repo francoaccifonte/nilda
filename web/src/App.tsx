@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Navigate, Route, Routes } from "react-router";
+import { Link, Navigate, Route, Routes } from "react-router";
 
 import { GENERIC_ERROR } from "./api/errors";
 import { useAuth } from "./auth/context";
@@ -9,6 +9,7 @@ import BaseLayout from "./components/BaseLayout";
 import Button from "./components/Button";
 import DashboardPage from "./pages/DashboardPage";
 import HomePage from "./pages/HomePage";
+import HouseholdPickerPage from "./pages/HouseholdPickerPage";
 import LoginPage from "./pages/LoginPage";
 import SignUpPage from "./pages/SignUpPage";
 
@@ -16,8 +17,18 @@ export default function App() {
   const { t } = useTranslation();
   const { me, status, retry } = useAuth();
 
+  const actions = me && (
+    <div className="flex items-center gap-3">
+      {me.households.length > 1 && (
+        <Link to="/households/">{t("households.switch")}</Link>
+      )}
+      <LogoutButton />
+    </div>
+  );
+  const start = me?.household ? <DashboardPage /> : <HouseholdPickerPage />;
+
   return (
-    <BaseLayout actions={me && <LogoutButton />}>
+    <BaseLayout actions={actions}>
       {status === "error" && (
         <div role="alert" className="flex items-center gap-3">
           <p>{GENERIC_ERROR}</p>
@@ -26,7 +37,11 @@ export default function App() {
       )}
       {status === "ready" && (
         <Routes>
-          <Route path="/" element={me ? <DashboardPage /> : <HomePage />} />
+          <Route path="/" element={me ? start : <HomePage />} />
+          <Route
+            path="/households/"
+            element={me ? <HouseholdPickerPage /> : <Navigate to="/" replace />}
+          />
           <Route
             path="/accounts/signup/"
             element={
