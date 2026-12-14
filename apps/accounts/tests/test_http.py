@@ -4,6 +4,7 @@ import pytest
 from django.test import Client
 
 from apps.accounts import services
+from conftest import AssertIsolated, MemberClient
 
 pytestmark = pytest.mark.django_db
 
@@ -87,3 +88,12 @@ def test_posts_without_a_csrf_token_are_forbidden(path: str) -> None:
 @pytest.mark.parametrize("path", ["/auth/me", "/households/1"])
 def test_reads_require_a_session(client: Client, path: str) -> None:
     assert client.get(f"/api/v1{path}").status_code == 401
+
+
+def test_another_households_url_is_not_found(
+    member_client: MemberClient, assert_isolated: AssertIsolated
+) -> None:
+    client, own = member_client("ana@example.com", "Home")
+    _, other = member_client("bob@example.com", "Other")
+
+    assert_isolated(client, "/api/v1/households/{id}", own.id, other.id)
