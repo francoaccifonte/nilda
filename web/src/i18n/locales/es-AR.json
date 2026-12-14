@@ -21,5 +21,10 @@
     "hideField": "Ocultar {{field}}"
   },
   "dashboard": { "empty": "Todavía no hay nada acá." },
-  "language": { "label": "Idioma" }
+  "language": { "label": "Idioma" },
+  "settings": {
+    "link": "Configuración",
+    "title": "Configuración",
+    "save": "Guardar"
+  }
 }

@@ -21,5 +21,6 @@
     "hideField": "Hide {{field}}"
   },
   "dashboard": { "empty": "Nothing here yet." },
-  "language": { "label": "Language" }
+  "language": { "label": "Language" },
+  "settings": { "link": "Settings", "title": "Settings", "save": "Save" }
 }

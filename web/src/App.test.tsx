@@ -109,3 +109,17 @@ test("a failed session check offers a retry", async () => {
   expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
   expect(screen.queryByRole("link", { name: "Sign up" })).toBeNull();
 });
+
+test("a logged-in user opens the settings page", async () => {
+  renderAt("/", { "/api/v1/auth/me": [200, ME] });
+
+  fireEvent.click(await screen.findByRole("link", { name: "Settings" }));
+
+  expect(await heading("Settings")).toBeInTheDocument();
+});
+
+test("a visitor is sent from the settings page to the login page", async () => {
+  renderAt("/settings/");
+
+  expect(await heading("Log in")).toBeInTheDocument();
+});
