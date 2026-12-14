@@ -45,9 +45,11 @@ else
 fi
 
 # The env reaches jq and curl on stdin, never as arguments.
-jq --arg name "${stack}" --arg file "${file}" \
+# A successful response echoes the stack env, secrets included, so the body is printed only on failure.
+result="$(jq --arg name "${stack}" --arg file "${file}" \
   '{name: $name, stackFileContent: $file, env: ., prune: true, pullImage: false}' <<<"${env}" |
-  api --request "${method}" --header 'Content-Type: application/json' --data @- --output /dev/null "${url}/api/${path}"
+  api --request "${method}" --header 'Content-Type: application/json' --data @- "${url}/api/${path}")" ||
+  { printf '%s\n' "${result}" >&2; exit 1; }
 
 echo "==> Smoke check https://${hostname}/healthz"
 response="$(curl -fsS --retry 10 --retry-delay 3 --retry-all-errors "https://${hostname}/healthz")"
