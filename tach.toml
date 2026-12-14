@@ -10,5 +10,5 @@ path = "apps.accounts"
 depends_on = []
 
 [[interfaces]]
-expose = ["public.*", "public"]
+expose = ["public.*", "public", "http.router"]
 from = ["apps.accounts"]
