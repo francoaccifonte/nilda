@@ -15,7 +15,7 @@
   non-convertible → explicit error.
 
 ## Acceptance criteria
-- Searching "chicken breast" or a saved alias "pechuga" returns the USDA food in < 300 ms on the AWS host.
+- Searching "chicken breast" or a saved alias "pechuga" returns the USDA food in < 300 ms on the homelab host.
 - Food detail shows kcal/protein/carbs/fat per 100 g and per "1 cup" where USDA has that portion.
 - A custom food entered as "per 30 g serving" displays correct per-100 g values.
 - Re-running the import does not duplicate foods.

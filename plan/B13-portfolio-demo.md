@@ -2,9 +2,9 @@
 
 ## Scope
 - Demo household seeded with Argentine recipes and a month of logs; "Try the demo" logs in as a read-write demo
-  user; demo data reset nightly by the scheduler (AWS only).
+  user; demo data reset nightly by the scheduler.
 - Landing page explaining the product; root `README.md` with architecture diagram, screenshots, how to run
-  locally, deploy to homelab and AWS.
+  locally, deploy to homelab.
 
 ## Acceptance criteria
 - Visitor clicks "Try the demo" and sees populated plan, grocery list, reports and calendar.
