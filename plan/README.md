@@ -23,7 +23,7 @@ what was actually eaten, and report macros against personal targets.
 | Boundaries | `tach` (`tach check` in `make lint`) |
 | Charts | Chart.js (vendored, pinned) |
 | Logging | `structlog` JSON to stdout, `request_id` on every line (from `X-Request-ID` or generated) |
-| Lint / test | Ruff (lint + format), mypy (strict on `domain/`), pytest + pytest-django; ESLint + Prettier + `tsc --noEmit` + Vitest; `terraform fmt/validate` + tflint; shellcheck; hadolint |
+| Lint / test | Ruff (lint + format), mypy (strict on `domain/`), pytest + pytest-django; ESLint + Prettier + `tsc --noEmit` + Vitest; shellcheck; hadolint |
 | Scheduler | `supercronic` sidecar running idempotent `manage.py` commands |
 | Container | One image (`ghcr.io/<owner>/nilda:<git-sha>`), gunicorn (API + built SPA), non-root, multi-stage |
 | CI | GitHub Actions: `make lint test`, build + push image on `master` |
@@ -31,17 +31,11 @@ what was actually eaten, and report macros against personal targets.
 ### Deploy topology
 - **Homelab**: `deploy/compose.yml` + `deploy/compose.homelab.yml` (app, postgres; Nginx Proxy Manager on the host terminates TLS).
   Deployed with `make deploy ENV=homelab` (Portainer stack via its API).
-- **AWS (portfolio)**: Terraform in `infra/aws/`. One ARM EC2 (t4g.small) running the same compose
-  file + `compose.aws.yml`; EBS gp3 for Postgres; Elastic IP; optional Route53 record (tfvar);
-  Caddy TLS; SSM Session Manager only (no SSH); secrets in SSM Parameter Store; logs to CloudWatch
-  (retention 30d); nightly `pg_dump` to S3 (lifecycle 30d); budget alert; 5xx/health alarms.
-  Remote state in S3 (`<account id>-tfstate`, `use_lockfile = true`). Deployed with
-  `make deploy ENV=aws` (SSM send-command: pull image, `compose up -d`, migrate).
 - Same image, same migrations, config only via env vars (`DJANGO_SETTINGS_MODULE=nilda.settings`,
   `DATABASE_URL`, `SECRET_KEY`, `ALLOWED_HOSTS`, `EMAIL_URL`, `OFF_USER_AGENT`, `TIME_ZONE`).
 
 ### Make targets (single entry points; CI runs exactly these)
-`make setup | fmt | lint | test | run | build | plan ENV= | apply ENV= | deploy ENV= | backup ENV= | restore ENV=`
+`make setup | fmt | lint | test | run | build | deploy ENV= | backup ENV= | restore ENV=`
 
 ### Folder layout
 ```
@@ -54,8 +48,7 @@ apps/<context>/        one Django app per bounded context
   http.py              entry points: Ninja router → call one service → JSON
   tests/               mirrors source files
 web/                   React SPA; design system in `web/src/components/` (tokens, shared components)
-deploy/                compose files, Caddyfile, scheduler crontab
-infra/aws/             Terraform
+deploy/                compose files, scheduler crontab
 plan/                  this plan
 ```
 
@@ -124,7 +117,6 @@ Enforced by `tach.toml`.
 | B0G | Container image | done |
 | B0H | CI | todo |
 | B0I | Homelab environment | done |
-| B0J | AWS environment | todo |
 | B1 | Accounts and households | todo |
 | B2 | Food catalog (USDA + custom) | todo |
 | B3 | Daily meal log | todo |
@@ -136,9 +128,6 @@ Enforced by `tach.toml`.
 | B9 | Targets and nutrition reports | todo |
 | B10 | Calendar | todo |
 | B11 | Log from plan | todo |
-| B11A | AWS logs | todo |
-| B11B | Health alarm | todo |
 | B12 | Scheduled weekly planning | todo |
 | B12A | Backups | todo |
-| B12B | Budget alert | todo |
 | B13 | Portfolio demo | todo |
