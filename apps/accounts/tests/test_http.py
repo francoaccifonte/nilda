@@ -4,7 +4,7 @@ import pytest
 from django.test import Client
 
 from apps.accounts import services
-from conftest import AssertIsolated, MemberClient
+from apps.accounts.public.testing import AssertIsolated, MemberClient
 
 pytestmark = pytest.mark.django_db
 

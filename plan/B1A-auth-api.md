@@ -19,5 +19,5 @@
 - `User` is `AbstractBaseUser` with `email` as login; no permissions or admin.
 - Household-owned models: `objects = HouseholdQuerySet.as_manager()` (`apps.accounts.public.tenancy`), read with `.for_household(request.household)`. Type requests as `HouseholdRequest`.
 - `accounts.public`: `dtos`, `households.household_of` / `members`, `tenancy`.
-- Isolation tests: `member_client` and `assert_isolated` fixtures in `conftest.py`.
+- Isolation tests: `member_client` and `assert_isolated` fixtures in `apps.accounts.public.testing`, registered by the root `conftest.py`.
 - `make run` migrates first. `deploy/compose.yml` still doesn't run migrations; the homelab `migrate` service does.
