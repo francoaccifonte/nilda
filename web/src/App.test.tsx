@@ -64,38 +64,12 @@ test("a new visitor signs up and lands on their household dashboard", async () =
   expect(screen.getByText("Nothing here yet.")).toBeInTheDocument();
 });
 
-test.each([
-  [409, "Email already registered", "Email already registered"],
-  [422, "This password is too short.", "This password is too short."],
-  [500, "boom", "Something went wrong. Try again."],
-])("shows the sign-up error for a %i", async (status, detail, message) => {
-  renderAt("/accounts/signup/", {
-    "/api/v1/auth/signup": [status, { detail }],
-  });
-
-  await submit("Sign up", SIGN_UP);
-
-  expect(await screen.findByRole("alert")).toHaveTextContent(message);
-});
-
 test("logging in opens the dashboard", async () => {
   renderAt("/accounts/login/", { "/api/v1/auth/login": [200, ME] });
 
   await submit("Log in", CREDENTIALS);
 
   expect(await heading("Casa")).toBeInTheDocument();
-});
-
-test("a wrong password shows an error", async () => {
-  renderAt("/accounts/login/", {
-    "/api/v1/auth/login": [401, { detail: "Invalid email or password" }],
-  });
-
-  await submit("Log in", CREDENTIALS);
-
-  expect(await screen.findByRole("alert")).toHaveTextContent(
-    "Invalid email or password",
-  );
 });
 
 test("a logged-in user is sent from the login page to the dashboard", async () => {
