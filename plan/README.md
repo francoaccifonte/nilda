@@ -120,7 +120,7 @@ Enforced by `tach.toml`.
 | B1A | Auth API | done |
 | B1B | Auth UI | done |
 | B1C | Invites | todo |
-| B1D | User language | todo |
+| B1D | User language | done |
 | B1E | Household settings | todo |
 | B2 | Food catalog (USDA + custom) | todo |
 | B3 | Daily meal log | todo |
