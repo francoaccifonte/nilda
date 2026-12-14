@@ -3,8 +3,7 @@ import { MemoryRouter } from "react-router";
 
 import App from "./App";
 import AuthProvider from "./auth/AuthProvider";
-
-const ME = { email: "ana@example.com", household: { id: 1, name: "Casa" } };
+import { ME } from "./test-utils";
 
 afterEach(() => vi.unstubAllGlobals());
 
