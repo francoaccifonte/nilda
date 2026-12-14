@@ -65,7 +65,7 @@ test("a new visitor signs up and lands on their household dashboard", async () =
 });
 
 test.each([
-  [409, "Email already registered", "That email is already registered."],
+  [409, "Email already registered", "Email already registered"],
   [422, "This password is too short.", "This password is too short."],
   [500, "boom", "Something went wrong. Try again."],
 ])("shows the sign-up error for a %i", async (status, detail, message) => {
@@ -94,7 +94,7 @@ test("a wrong password shows an error", async () => {
   await submit("Log in", CREDENTIALS);
 
   expect(await screen.findByRole("alert")).toHaveTextContent(
-    "Wrong email or password.",
+    "Invalid email or password",
   );
 });
 

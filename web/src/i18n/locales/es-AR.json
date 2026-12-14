@@ -10,12 +10,7 @@
     "logOut": "Cerrar sesión",
     "email": "Correo electrónico",
     "password": "Contraseña",
-    "householdName": "Nombre del hogar",
-    "errors": {
-      "emailTaken": "Ese correo ya está registrado.",
-      "invalidCredentials": "Correo o contraseña incorrectos.",
-      "generic": "Algo salió mal. Probá de nuevo."
-    }
+    "householdName": "Nombre del hogar"
   },
   "dashboard": { "empty": "Todavía no hay nada acá." },
   "language": { "label": "Idioma" }

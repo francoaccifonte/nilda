@@ -1,6 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from "react";
-import { useTranslation } from "react-i18next";
 
+import { GENERIC_ERROR } from "../api/errors";
 import Button from "../components/Button";
 import Card from "../components/Card";
 
@@ -18,7 +18,6 @@ export default function AuthForm({
   children: ReactNode;
   footer: ReactNode;
 }) {
-  const { t } = useTranslation();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -30,7 +29,7 @@ export default function AuthForm({
     try {
       setError(await onSubmit(values as Record<string, string>));
     } catch {
-      setError(t("auth.errors.generic"));
+      setError(GENERIC_ERROR);
     } finally {
       setPending(false);
     }

@@ -10,12 +10,7 @@
     "logOut": "Log out",
     "email": "Email",
     "password": "Password",
-    "householdName": "Household name",
-    "errors": {
-      "emailTaken": "That email is already registered.",
-      "invalidCredentials": "Wrong email or password.",
-      "generic": "Something went wrong. Try again."
-    }
+    "householdName": "Household name"
   },
   "dashboard": { "empty": "Nothing here yet." },
   "language": { "label": "Language" }

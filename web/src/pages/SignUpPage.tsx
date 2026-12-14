@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import { signUp, type Me } from "../api/auth";
+import { errorDetail, GENERIC_ERROR } from "../api/errors";
 import AuthForm from "../auth/AuthForm";
 import { useAuth } from "../auth/context";
 import TextField from "../components/TextField";
@@ -18,9 +19,8 @@ export default function SignUpPage() {
       setMe(data as Me);
       return null;
     }
-    if (status === 409) return t("auth.errors.emailTaken");
-    if (status === 422) return (data as { detail: string }).detail;
-    return t("auth.errors.generic");
+    if (status === 409 || status === 422) return errorDetail(data);
+    return GENERIC_ERROR;
   }
 
   return (
