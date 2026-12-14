@@ -17,6 +17,10 @@ export function detectLanguage(languages: readonly string[]): Language {
   return match?.toLowerCase().startsWith("es") ? "es-AR" : "en";
 }
 
+i18n.on("languageChanged", (language) => {
+  document.documentElement.lang = language;
+});
+
 void i18n.use(initReactI18next).init({
   resources: { en: { translation: en }, "es-AR": { translation: esAR } },
   lng: detectLanguage(navigator.languages),
