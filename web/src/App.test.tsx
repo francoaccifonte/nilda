@@ -130,3 +130,11 @@ test("a single household offers no switch", async () => {
   expect(await heading("Casa")).toBeInTheDocument();
   expect(screen.queryByRole("link", { name: "Switch household" })).toBeNull();
 });
+
+test("an invite link opens the invite page", async () => {
+  renderAt("/accounts/invite/abc/", {
+    "/api/v1/invites/abc": [200, { household_name: "Casa" }],
+  });
+
+  expect(await heading("Join Casa")).toBeInTheDocument();
+});

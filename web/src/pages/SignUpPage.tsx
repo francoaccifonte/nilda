@@ -6,18 +6,13 @@ import { signUp, type Me } from "../api/auth";
 import { errorDetail, GENERIC_ERROR } from "../api/errors";
 import AuthForm from "../auth/AuthForm";
 import { useAuth } from "../auth/context";
-import PasswordField from "../components/PasswordField";
+import NewPasswordFields from "../auth/NewPasswordFields";
 import TextField from "../components/TextField";
-
-// Error messages are English only, by design.
-const PASSWORD_MISMATCH = "Passwords don't match.";
 
 export default function SignUpPage() {
   const { t } = useTranslation();
   const { setMe } = useAuth();
-  const [password, setPassword] = useState("");
-  const [confirmation, setConfirmation] = useState("");
-  const mismatch = password !== confirmation;
+  const [mismatch, setMismatch] = useState(false);
 
   async function submit(values: Record<string, string>) {
     const { email, password, household_name } = values;
@@ -45,25 +40,7 @@ export default function SignUpPage() {
         autoComplete="email"
         required
       />
-      <PasswordField
-        label={t("auth.password")}
-        name="password"
-        autoComplete="new-password"
-        required
-        onChange={(event) => setPassword(event.target.value)}
-      />
-      <PasswordField
-        label={t("auth.confirmPassword")}
-        name="password_confirmation"
-        autoComplete="new-password"
-        required
-        onChange={(event) => setConfirmation(event.target.value)}
-      />
-      {confirmation && mismatch && (
-        <p role="alert" className="mb-3 text-red-700">
-          {PASSWORD_MISMATCH}
-        </p>
-      )}
+      <NewPasswordFields onMismatch={setMismatch} />
       <TextField
         label={t("auth.householdName")}
         name="household_name"

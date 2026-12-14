@@ -10,6 +10,7 @@ import Button from "./components/Button";
 import DashboardPage from "./pages/DashboardPage";
 import HomePage from "./pages/HomePage";
 import HouseholdPickerPage from "./pages/HouseholdPickerPage";
+import InvitePage from "./pages/InvitePage";
 import LoginPage from "./pages/LoginPage";
 import SignUpPage from "./pages/SignUpPage";
 
@@ -58,6 +59,7 @@ export default function App() {
               </RequireAnon>
             }
           />
+          <Route path="/accounts/invite/:token/" element={<InvitePage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       )}
