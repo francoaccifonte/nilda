@@ -10,7 +10,8 @@
     "logOut": "Cerrar sesión",
     "email": "Correo electrónico",
     "password": "Contraseña",
-    "householdName": "Nombre del hogar"
+    "householdName": "Nombre del hogar",
+    "retry": "Reintentar"
   },
   "dashboard": { "empty": "Todavía no hay nada acá." },
   "language": { "label": "Idioma" }

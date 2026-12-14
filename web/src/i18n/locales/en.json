@@ -10,7 +10,8 @@
     "logOut": "Log out",
     "email": "Email",
     "password": "Password",
-    "householdName": "Household name"
+    "householdName": "Household name",
+    "retry": "Retry"
   },
   "dashboard": { "empty": "Nothing here yet." },
   "language": { "label": "Language" }

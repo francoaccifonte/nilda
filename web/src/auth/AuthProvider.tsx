@@ -5,20 +5,33 @@ import { AuthContext } from "./context";
 
 export default function AuthProvider({ children }: { children: ReactNode }) {
   const [me, setMe] = useState<api.Me | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [status, setStatus] = useState<"loading" | "error" | "ready">(
+    "loading",
+  );
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     async function load() {
       try {
         await api.csrf();
-        const { status, data } = await api.me();
-        if (status === 200) setMe(data as api.Me);
-      } finally {
-        setLoading(false);
+        const response = await api.me();
+        if (response.status === 200) setMe(response.data as api.Me);
+        // Only 401 means anonymous.
+        else if (response.status !== 401) return setStatus("error");
+        setStatus("ready");
+      } catch {
+        setStatus("error");
       }
     }
     void load();
-  }, []);
+  }, [attempt]);
 
-  return <AuthContext value={{ me, setMe, loading }}>{children}</AuthContext>;
+  function retry() {
+    setStatus("loading");
+    setAttempt((n) => n + 1);
+  }
+
+  return (
+    <AuthContext value={{ me, setMe, status, retry }}>{children}</AuthContext>
+  );
 }

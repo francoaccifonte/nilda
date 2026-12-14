@@ -5,7 +5,8 @@ import type { Me } from "../api/auth";
 export const AuthContext = createContext<{
   me: Me | null;
   setMe: (me: Me | null) => void;
-  loading: boolean;
+  status: "loading" | "error" | "ready";
+  retry: () => void;
 } | null>(null);
 
 export function useAuth() {

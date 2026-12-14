@@ -117,3 +117,13 @@ test("an unknown URL redirects to the home page", async () => {
 
   expect(await heading("Plan your household's meals")).toBeInTheDocument();
 });
+
+test("a failed session check offers a retry", async () => {
+  renderAt("/", { "/api/v1/auth/me": [500, {}] });
+
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "Something went wrong. Try again.",
+  );
+  expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "Sign up" })).toBeNull();
+});

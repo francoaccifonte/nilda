@@ -1,20 +1,30 @@
+import { useTranslation } from "react-i18next";
 import { Navigate, Route, Routes } from "react-router";
 
+import { GENERIC_ERROR } from "./api/errors";
 import { useAuth } from "./auth/context";
 import LogoutButton from "./auth/LogoutButton";
 import RequireAnon from "./auth/RequireAnon";
 import BaseLayout from "./components/BaseLayout";
+import Button from "./components/Button";
 import DashboardPage from "./pages/DashboardPage";
 import HomePage from "./pages/HomePage";
 import LoginPage from "./pages/LoginPage";
 import SignUpPage from "./pages/SignUpPage";
 
 export default function App() {
-  const { me, loading } = useAuth();
+  const { t } = useTranslation();
+  const { me, status, retry } = useAuth();
 
   return (
     <BaseLayout actions={me && <LogoutButton />}>
-      {!loading && (
+      {status === "error" && (
+        <div role="alert" className="flex items-center gap-3">
+          <p>{GENERIC_ERROR}</p>
+          <Button onClick={retry}>{t("auth.retry")}</Button>
+        </div>
+      )}
+      {status === "ready" && (
         <Routes>
           <Route path="/" element={me ? <DashboardPage /> : <HomePage />} />
           <Route
