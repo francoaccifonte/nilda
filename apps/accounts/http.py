@@ -21,7 +21,7 @@ csrf_checked = decorate_view(csrf_protect)
 
 
 class Credentials(Schema):
-    email: str
+    email: Annotated[str, StringConstraints(max_length=254)]
     password: str
 
 
