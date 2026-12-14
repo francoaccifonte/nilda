@@ -1,0 +1,11 @@
+import { screen } from "@testing-library/react";
+
+import { ME, renderWithAuth } from "../test-utils";
+import DashboardPage from "./DashboardPage";
+
+test("shows the household name and an empty state", () => {
+  renderWithAuth(<DashboardPage />, { me: ME });
+
+  expect(screen.getByRole("heading", { name: "Casa" })).toBeInTheDocument();
+  expect(screen.getByText("Nothing here yet.")).toBeInTheDocument();
+});

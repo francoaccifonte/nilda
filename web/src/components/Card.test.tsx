@@ -1,0 +1,10 @@
+import { render, screen } from "@testing-library/react";
+
+import Card from "./Card";
+
+test("renders its title as a heading above the content", () => {
+  render(<Card title="Title">content</Card>);
+
+  expect(screen.getByRole("heading", { name: "Title" })).toBeInTheDocument();
+  expect(screen.getByText("content")).toBeInTheDocument();
+});

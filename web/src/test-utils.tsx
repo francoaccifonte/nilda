@@ -1,0 +1,52 @@
+import { render } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { MemoryRouter, Route, Routes } from "react-router";
+
+import { AuthContext } from "./auth/context";
+
+export const ME = {
+  email: "ana@example.com",
+  household: { id: 1, name: "Casa" },
+};
+
+/** A status and JSON body, or "offline" for a network failure. */
+export type Reply = [number, object?] | "offline";
+
+/**
+ * Stubs `fetch`: each API path answers with its replies in order, repeating the
+ * last one. Unlisted paths answer 204.
+ */
+export function stubApi(replies: Record<string, Reply[]> = {}) {
+  const fetch = vi.fn(async (url: string, init?: RequestInit) => {
+    void init;
+    const queue = replies[url.replace("/api/v1", "")] ?? [[204]];
+    const reply = queue.length > 1 ? queue.shift()! : queue[0];
+    if (reply === "offline") throw new TypeError("Failed to fetch");
+    const [status, body] = reply;
+    return body
+      ? Response.json(body, { status })
+      : new Response(null, { status });
+  });
+  vi.stubGlobal("fetch", fetch);
+  return fetch;
+}
+
+/** Renders with a fake session, at "/start"; other routes show their path. */
+export function renderWithAuth(
+  ui: ReactNode,
+  { me = null as typeof ME | null } = {},
+) {
+  const setMe = vi.fn();
+  render(
+    <AuthContext value={{ me, setMe, status: "ready", retry: vi.fn() }}>
+      <MemoryRouter initialEntries={["/start"]}>
+        <Routes>
+          <Route path="/start" element={ui} />
+          <Route path="/" element="at /" />
+          <Route path="/accounts/login/" element="at /accounts/login/" />
+        </Routes>
+      </MemoryRouter>
+    </AuthContext>,
+  );
+  return { setMe };
+}

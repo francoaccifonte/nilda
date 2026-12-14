@@ -4,5 +4,22 @@
     "title": "Planificá las comidas de tu hogar",
     "tagline": "Planificá, comprá y seguí tu nutrición en un solo lugar."
   },
+  "auth": {
+    "signUp": "Registrarse",
+    "logIn": "Iniciar sesión",
+    "logOut": "Cerrar sesión",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "confirmPassword": "Repetir contraseña",
+    "householdName": "Nombre del hogar",
+    "retry": "Reintentar"
+  },
+  "password": {
+    "show": "Mostrar",
+    "hide": "Ocultar",
+    "showField": "Mostrar {{field}}",
+    "hideField": "Ocultar {{field}}"
+  },
+  "dashboard": { "empty": "Todavía no hay nada acá." },
   "language": { "label": "Idioma" }
 }
