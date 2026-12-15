@@ -48,8 +48,14 @@ lint:
 	mise exec -- shellcheck deploy/*.sh .githooks/pre-push
 
 test: db
+ifeq ($(T),)
 	uv run pytest
 	mise exec -- pnpm --dir web test
+else ifneq ($(filter web/%,$(T)),)
+	mise exec -- pnpm --dir web test $(T:web/%=%)
+else
+	uv run pytest $(T)
+endif
 
 run: db
 	mise exec -- pnpm --dir web build
