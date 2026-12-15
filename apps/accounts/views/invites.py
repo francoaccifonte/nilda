@@ -10,7 +10,9 @@ from apps.accounts import services
 from apps.accounts.views.schemas.invites import InviteSignUp
 from apps.accounts.views.schemas.users import Me
 from apps.accounts.views.shared import me_for
+from apps.accounts.views.use_cases.sign_up_with_invite import SignUpWithInvite
 from shared.schemas import Message
+from shared.use_case_helpers import render_use_case
 
 router = Router(auth=django_auth)
 csrf_checked = decorate_view(csrf_protect)
@@ -28,7 +30,16 @@ def invite_signup(
     request: HttpRequest, token: str, data: InviteSignUp
 ) -> Status[Me | Message]:
     try:
-        services.sign_up_with_invite(data.email, data.password, token, data.language)
+        render_use_case(
+            use_case=SignUpWithInvite,
+            kwargs={
+                "email": data.email,
+                "password": data.password,
+                "token": token,
+                "language": data.language,
+            },
+            serializer=Me,
+        )
     except services.InviteInvalid:
         return Status(404, INVITE_INVALID)
     except services.EmailTaken:

@@ -17,6 +17,16 @@ class UseCase[R](ABC):
         use_case._perform()
         return use_case
 
+    @classmethod
+    def perform(cls, *args: Any, **kwargs: Any) -> Self:
+        use_case = cls(*args, **kwargs)
+        use_case.validate()
+        if not use_case.is_valid():
+            return use_case
+
+        use_case.perform()
+        return use_case
+
     @abstractmethod
     def _perform(self) -> None:
         pass
@@ -49,6 +59,9 @@ class UseCase[R](ABC):
                 f"error must be str or Exception, got {type(error).__name__}"
             )
         self._errors.append(error)
+
+    def add_errors(self, errors: list[Exception]):
+        self._errors += errors
 
     class Error(Exception):
         pass
