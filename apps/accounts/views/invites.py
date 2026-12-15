@@ -7,8 +7,8 @@ from ninja.errors import HttpError
 from ninja.security import django_auth
 
 from apps.accounts import services
-from apps.accounts.views.schemas.invite import InviteSignUp
-from apps.accounts.views.schemas.user import Me
+from apps.accounts.views.schemas.invites import InviteSignUp
+from apps.accounts.views.schemas.users import Me
 from apps.accounts.views.shared import me_for
 from shared.schemas import Message
 

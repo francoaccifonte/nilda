@@ -2,7 +2,7 @@ from django.http import HttpRequest, HttpResponse
 from ninja import NinjaAPI
 from ninja.errors import ValidationError
 
-from apps.accounts.http import router as accounts_router
+from apps.accounts.router import router as accounts_router
 
 # Swagger UI needs Django templates, which this project doesn't configure.
 api = NinjaAPI(docs_url=None)

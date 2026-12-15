@@ -1,4 +1,4 @@
-from apps.accounts.views.schemas.household import HouseholdOut
+from apps.accounts.views.schemas.households import HouseholdOut
 
 
 class MembershipOut(HouseholdOut):

@@ -3,7 +3,7 @@ from typing import Annotated, Literal
 from ninja import Schema
 from pydantic import AfterValidator, StringConstraints
 
-from apps.accounts.views.schemas.membership import MembershipOut
+from apps.accounts.views.schemas.memberships import MembershipOut
 
 Language = Literal["en", "es-AR"]
 

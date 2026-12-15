@@ -3,7 +3,8 @@ from django.http import HttpRequest
 from apps.accounts import services
 from apps.accounts.public.dtos import MembershipDTO
 from apps.accounts.public.households import memberships_of
-from apps.accounts.views.schemas.user import Me, MembershipOut
+from apps.accounts.views.schemas.memberships import MembershipOut
+from apps.accounts.views.schemas.users import Me
 
 
 def me_for(request: HttpRequest) -> Me:

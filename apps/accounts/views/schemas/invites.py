@@ -1,4 +1,4 @@
-from apps.accounts.views.schemas.user import Credentials, Language
+from apps.accounts.views.schemas.users import Credentials, Language
 
 
 class InviteSignUp(Credentials):
