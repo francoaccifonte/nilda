@@ -29,10 +29,10 @@ class SignUpWithInvite(UseCase[User]):
                 user = User.objects.create_user(
                     self.email, self.password, language=self.language
                 )
-                accept_invite = AcceptInvite.perform(user=user, token=self.token)
-                if not accept_invite.is_valid():
+                self.chain(AcceptInvite, user=user, token=self.token)
+                if not self.is_valid():
                     transaction.set_rollback(True)
-                    return self.add_errors(accept_invite.errors)
+                    return
         except IntegrityError:
             if User.objects.filter(email=self.email).exists():
                 return self.add_conflict_error("Email already registered")

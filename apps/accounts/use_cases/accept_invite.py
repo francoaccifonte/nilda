@@ -14,14 +14,12 @@ class AcceptInvite(UseCase[int]):
 
     @transaction.atomic
     def _perform(self) -> None:
-        invite_uc = InviteFromToken.perform(token=self.token, lock=True)
-
-        if invite_uc.is_valid():
-            assert invite_uc.result is not None
-            self.invite = invite_uc.result
-        else:
+        invite_uc = self.chain(InviteFromToken, token=self.token, lock=True)
+        if not self.is_valid():
             transaction.set_rollback(True)
-            return self.add_errors(invite_uc.errors)
+            return
+        assert invite_uc.result is not None
+        self.invite = invite_uc.result
 
         _, joined = Membership.objects.get_or_create(
             user=self.user,
