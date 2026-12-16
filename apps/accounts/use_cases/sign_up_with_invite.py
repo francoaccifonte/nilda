@@ -1,6 +1,7 @@
 from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
-from django.db import transaction
+from django.db import IntegrityError, transaction
 
 from apps.accounts.models import User
 from apps.accounts.use_cases.accept_invite import AcceptInvite
@@ -19,7 +20,7 @@ class SignUpWithInvite(UseCase[User]):
         try:
             validate_email(self.email)
             validate_password(self.password, User(email=self.email))
-        except Exception as e:
+        except ValidationError as e:
             self.add_error(e)
 
     def _perform(self) -> None:
@@ -28,10 +29,12 @@ class SignUpWithInvite(UseCase[User]):
                 user = User.objects.create_user(
                     self.email, self.password, language=self.language
                 )
-                AcceptInvite.perform_or_raise(user=user, token=self.token)
-            self.result = user
-        except Exception as error:
+                accept_invite = AcceptInvite.perform(user=user, token=self.token)
+                if not accept_invite.is_valid():
+                    transaction.set_rollback(True)
+                    return self.add_errors(accept_invite.errors)
+        except IntegrityError:
             if User.objects.filter(email=self.email).exists():
-                self.add_conflict_error("Email already registered")
-            else:
-                self.add_error(error)
+                return self.add_conflict_error("Email already registered")
+            raise
+        self.result = user
