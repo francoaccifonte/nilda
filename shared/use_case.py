@@ -68,6 +68,14 @@ class UseCase[R](UseCaseErrorsMixin, ABC):
     def add_errors(self, errors: list[Exception]) -> None:
         self._errors += errors
 
+    def chain[U: "UseCase[Any]"](
+        self, use_case: type[U], /, *args: Any, **kwargs: Any
+    ) -> U:
+        """Performs `use_case` and takes on its errors."""
+        child = use_case.perform(*args, **kwargs)
+        self.add_errors(child.errors)
+        return child
+
     class Error(Exception):
         def __init__(self, *args: Any, **kwargs: Any) -> None:
             super().__init__(*args, **kwargs)
