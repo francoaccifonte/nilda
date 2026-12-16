@@ -5,6 +5,7 @@ from ninja.security import django_auth
 from apps.accounts import services
 from apps.accounts.models import User
 from apps.accounts.public.tenancy import HouseholdRequest
+from apps.accounts.use_cases.invite_from_token import InviteFromToken
 from apps.accounts.use_cases.sign_up_with_invite import SignUpWithInvite
 from apps.accounts.views.csrf_checked import csrf_checked
 from apps.accounts.views.schemas.invites import InviteOut, InviteSignUp
@@ -39,11 +40,9 @@ def invite_signup(
 
 
 @router.get("/invites/{token}", auth=None, response={200: InviteOut, 404: Message})
-def invite_detail(request: HttpRequest, token: str) -> Status[InviteOut | Message]:
-    try:
-        invite = services.invite_for(token)
-    except services.InviteInvalid:
-        return Status(404, INVITE_INVALID)
+def invite_detail(request: HttpRequest, token: str) -> Status[InviteOut]:
+    invite = render_use_case(InviteFromToken, token=token)
+    assert invite is not None
     return Status(
         200,
         InviteOut(household_name=invite.household.name, expires_at=invite.expires_at),
