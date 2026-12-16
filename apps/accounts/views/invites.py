@@ -5,6 +5,7 @@ from ninja.security import django_auth
 from apps.accounts import services
 from apps.accounts.models import User
 from apps.accounts.public.tenancy import HouseholdRequest
+from apps.accounts.use_cases.accept_invite import AcceptInvite
 from apps.accounts.use_cases.invite_from_token import InviteFromToken
 from apps.accounts.use_cases.sign_up_with_invite import SignUpWithInvite
 from apps.accounts.views.csrf_checked import csrf_checked
@@ -14,9 +15,6 @@ from shared.schemas import Message
 from shared.use_case_helpers import render_use_case
 
 router = Router(auth=django_auth)
-
-INVITE_INVALID = Message(detail="This invite link is invalid or has expired")
-ALREADY_MEMBER = Message(detail="You are already a member of this household")
 
 
 @router.post(
@@ -53,13 +51,9 @@ def invite_detail(request: HttpRequest, token: str) -> Status[InviteOut]:
     "/invites/{token}/accept",
     response={200: Me, 404: Message, 409: Message},
 )
-def invite_accept(request: HouseholdRequest, token: str) -> Status[User | Message]:
+def invite_accept(request: HouseholdRequest, token: str) -> Status[User]:
     assert request.user.is_authenticated
-    try:
-        household_id = services.accept_invite(request.user, token)
-    except services.InviteInvalid:
-        return Status(404, INVITE_INVALID)
-    except services.AlreadyMember:
-        return Status(409, ALREADY_MEMBER)
+    household_id = render_use_case(AcceptInvite, user=request.user, token=token)
+    assert household_id is not None
     services.select_household(request, household_id)
     return Status(200, request.user)
