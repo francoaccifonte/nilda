@@ -14,10 +14,14 @@ class LogIn(UseCase[User]):
         self.email = email
         self.password = password
 
-    def _perform(self) -> None:
+    def validate(self) -> None:
         user = authenticate(self.request, email=self.email, password=self.password)
         if not isinstance(user, User):
             return self.add_unauthorized_error("Invalid email or password")
+        self.user = user
+
+    def _perform(self) -> None:
+        user = self.user
         login(self.request, user)
         memberships = memberships_of(user.id)
         if len(memberships) == 1:
