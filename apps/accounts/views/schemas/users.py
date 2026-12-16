@@ -1,8 +1,12 @@
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from ninja import Schema
 from pydantic import AfterValidator, StringConstraints
 
+from apps.accounts import services
+from apps.accounts.models import User
+from apps.accounts.public.dtos import MembershipDTO
+from apps.accounts.public.households import memberships_of
 from apps.accounts.views.schemas.memberships import MembershipOut
 
 Language = Literal["en", "es-AR"]
@@ -20,6 +24,14 @@ class Me(Schema):
     language: str
     household: MembershipOut | None
     households: list[MembershipOut]
+
+    @staticmethod
+    def resolve_household(user: User, context: dict[str, Any]) -> MembershipDTO | None:
+        return services.active_membership(user.id, context["request"].session)
+
+    @staticmethod
+    def resolve_households(user: User) -> list[MembershipDTO]:
+        return memberships_of(user.id)
 
 
 class Credentials(Schema):

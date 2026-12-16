@@ -16,9 +16,10 @@ class AcceptInvite(UseCase[int]):
     def _perform(self):
         invite_uc = InviteFromToken.perform(token=self.token, lock=True)
 
-        if invite_uc.is_success():
+        if invite_uc.is_valid():
             self.invite = invite_uc.result
         else:
+            transaction.set_rollback(True)
             return self.add_errors(invite_uc.errors)
 
         _, joined = Membership.objects.get_or_create(

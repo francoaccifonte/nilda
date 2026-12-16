@@ -24,7 +24,7 @@ class UseCase[R](ABC):
         if not use_case.is_valid():
             return use_case
 
-        use_case.perform()
+        use_case._perform()
         return use_case
 
     @abstractmethod

@@ -1,13 +1,12 @@
+from typing import Any
+
+from ninja import Status
+
 from shared.use_case import UseCase
 
 
-class Serializer:
-    pass
-
-
-def render_use_case(
-    *, use_case: UseCase, serializer: Serializer, args=None, kwargs=None
-):
-    result = use_case.perform_or_raise(*(args or ()), **(kwargs or {}))
-
-    return serializer.to_json(result)
+def render_use_case[R](
+    use_case: type[UseCase[R]], /, *args: Any, status: int = 200, **kwargs: Any
+) -> Status[R | None]:
+    """Runs `use_case`; ninja serializes its result with the route's response schema."""
+    return Status(status, use_case.perform_or_raise(*args, **kwargs).result)

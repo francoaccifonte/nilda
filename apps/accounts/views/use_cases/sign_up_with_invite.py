@@ -29,6 +29,7 @@ class SignUpWithInvite(UseCase[User]):
                     self.email, self.password, language=self.language
                 )
                 AcceptInvite.perform_or_raise(user=user, token=self.token)
+            self.result = user
         except Exception as error:
             if User.objects.filter(email=self.email).exists():
                 self.add_error("User already exists")
