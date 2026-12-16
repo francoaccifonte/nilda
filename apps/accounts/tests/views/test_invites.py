@@ -1,6 +1,8 @@
 import pytest
 from django.test import Client
+from django.utils import timezone
 
+from apps.accounts.models import Invite
 from apps.accounts.tests.http_client import BOB, invite_from, post, signed_up, visitor
 
 pytestmark = pytest.mark.django_db
@@ -23,6 +25,16 @@ def test_a_visitor_signs_up_through_an_invite(client: Client) -> None:
     assert bob.get("/api/v1/auth/me").json() == response.json()
     assert bob.get(f"/api/v1/invites/{token}").status_code == 404
     assert post(visitor(), f"/invites/{token}/signup", BOB).status_code == 409
+
+
+def test_signing_up_through_an_expired_invite_is_not_found(client: Client) -> None:
+    token = invite_from(client, signed_up(client))
+    Invite.objects.update(expires_at=timezone.now())
+
+    response = post(visitor(), f"/invites/{token}/signup", BOB)
+
+    assert response.status_code == 404
+    assert response.json() == {"detail": "This invite link is invalid or has expired"}
 
 
 def test_invite_sign_up_rejects_a_weak_password(client: Client) -> None:

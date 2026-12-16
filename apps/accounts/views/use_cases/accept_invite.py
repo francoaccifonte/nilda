@@ -29,7 +29,7 @@ class AcceptInvite(UseCase[int]):
             defaults={"role": Membership.Role.MEMBER},
         )
         if not joined:
-            self.add_error("Already a member")
+            self.add_conflict_error("You are already a member of this household")
             transaction.set_rollback(True)
             return
 
