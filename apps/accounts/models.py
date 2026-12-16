@@ -25,9 +25,6 @@ class User(AbstractBaseUser):
         ENGLISH = "en"
         SPANISH = "es-AR"
 
-    class EmailTaken(Exception):
-        pass
-
     email = models.EmailField(unique=True)
     is_active = models.BooleanField(default=True)
     language = models.CharField(
@@ -75,9 +72,6 @@ def invite_token() -> str:
 
 
 class Invite(models.Model):
-    class InviteInvalid(Exception):
-        pass
-
     household = models.ForeignKey(Household, on_delete=models.CASCADE)
     token = models.CharField(max_length=43, unique=True, default=invite_token)
     created_by = models.ForeignKey(User, on_delete=models.CASCADE, related_name="+")

@@ -14,8 +14,6 @@ from shared.use_case_helpers import render_use_case
 
 router = Router(auth=django_auth)
 csrf_checked = decorate_view(csrf_protect)
-INVITE_INVALID = Message(detail="This invite link is invalid or has expired")
-EMAIL_TAKEN = Message(detail="Email already registered")
 
 
 @router.post(
