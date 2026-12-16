@@ -16,6 +16,16 @@ def post(client: Client, path: str, body: dict[str, Any] | None = None) -> Any:
     )
 
 
+def patch(client: Client, path: str, body: dict[str, Any]) -> Any:
+    token = client.cookies.get("csrftoken")
+    return client.patch(
+        f"/api/v1{path}",
+        body,
+        content_type="application/json",
+        headers={"X-CSRFToken": token.value} if token else {},
+    )
+
+
 def signed_up(client: Client) -> int:
     """Signs Ana up on `client` and returns her household id."""
     return int(post(client, "/auth/signup", SIGN_UP).json()["household"]["id"])

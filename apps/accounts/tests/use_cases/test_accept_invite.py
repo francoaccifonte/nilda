@@ -1,10 +1,13 @@
-import pytest
+from concurrent.futures import ThreadPoolExecutor
 
-from apps.accounts import services
+import pytest
+from django.db import connection
+
 from apps.accounts.models import Invite, User
 from apps.accounts.public.households import memberships_of
 from apps.accounts.tests.http_client import PASSWORD
 from apps.accounts.use_cases.accept_invite import AcceptInvite
+from apps.accounts.use_cases.sign_up import SignUp
 from shared.use_case_errrors_mixin import ConflictError, NotFoundError
 
 pytestmark = pytest.mark.django_db
@@ -39,8 +42,28 @@ def test_a_member_cannot_accept_and_the_invite_stays_unused(
 
 
 def test_an_unknown_token_is_not_found() -> None:
-    bob = services.sign_up("bob@example.com", PASSWORD, "Cabin")
+    bob = SignUp.perform_or_raise(
+        email="bob@example.com", password=PASSWORD, household_name="Cabin"
+    ).result
+    assert bob is not None
 
     [error] = AcceptInvite.perform(user=bob, token="unknown").errors
 
     assert isinstance(error, NotFoundError)
+
+
+@pytest.mark.django_db(transaction=True)
+def test_an_invite_used_concurrently_admits_one_user(
+    owner_invite: tuple[User, Invite],
+) -> None:
+    _, invite = owner_invite
+    users = [User.objects.create_user(f"{n}@example.com") for n in ("bob", "eve")]
+
+    def accept(user: User) -> bool:
+        try:
+            return AcceptInvite.perform(user=user, token=invite.token).is_valid()
+        finally:
+            connection.close()
+
+    with ThreadPoolExecutor(2) as pool:
+        assert sorted(pool.map(accept, users)) == [False, True]

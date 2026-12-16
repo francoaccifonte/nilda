@@ -1,0 +1,49 @@
+from django.contrib import auth
+from django.http import HttpRequest
+from django.middleware.csrf import get_token
+from ninja import Router, Status
+from ninja.security import django_auth
+
+from apps.accounts.models import User
+from apps.accounts.use_cases.log_in import LogIn
+from apps.accounts.use_cases.sign_up import SignUp as SignUpUseCase
+from apps.accounts.views.csrf_checked import csrf_checked
+from apps.accounts.views.schemas.auth import SignUp
+from apps.accounts.views.schemas.users import Credentials, Me
+from shared.schemas import Message
+from shared.use_case_helpers import render_use_case
+
+router = Router(auth=django_auth)
+
+
+@router.get("/auth/csrf", auth=None, response={204: None})
+def csrf(request: HttpRequest) -> Status[None]:
+    get_token(request)
+    return Status(204, None)
+
+
+@router.post("/auth/signup", auth=None, response={201: Me, 409: Message, 422: Message})
+@csrf_checked
+def signup(request: HttpRequest, data: SignUp) -> Status[User | None]:
+    render_use_case(
+        SignUpUseCase,
+        email=data.email,
+        password=data.password,
+        household_name=data.household_name,
+        language=data.language,
+    )
+    user = render_use_case(LogIn, request, data.email, data.password)
+    return Status(201, user)
+
+
+@router.post("/auth/login", auth=None, response={200: Me, 401: Message})
+@csrf_checked
+def login(request: HttpRequest, data: Credentials) -> Status[User | None]:
+    user = render_use_case(LogIn, request, data.email, data.password)
+    return Status(200, user)
+
+
+@router.post("/auth/logout", response={204: None})
+def logout(request: HttpRequest) -> Status[None]:
+    auth.logout(request)
+    return Status(204, None)
