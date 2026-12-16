@@ -47,3 +47,9 @@ def test_a_validation_error_is_422() -> None:
 
     assert raised.value.status_code == 422
     assert raised.value.message == "too short too common"
+
+
+# Checked by mypy: strict mode reports an ignore that suppresses nothing.
+def test_checks_the_parameters_of_init() -> None:
+    with pytest.raises(TypeError):
+        render_use_case(Echo, valeu="hi")  # type: ignore[call-arg]

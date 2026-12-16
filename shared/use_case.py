@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
-from typing import Any, Self
+from collections.abc import Callable
+from typing import Any, cast
 
 from shared.use_case_errrors_mixin import UseCaseErrorsMixin
 
@@ -9,8 +10,11 @@ class UseCase[R](UseCaseErrorsMixin, ABC):
         self._errors: list[Exception] = []
         self._result: R | None = None
 
+    # Typing `cls` as a Callable makes type checkers verify `__init__`'s parameters.
     @classmethod
-    def perform_or_raise(cls, *args: Any, **kwargs: Any) -> Self:
+    def perform_or_raise[**P, U: "UseCase[Any]"](
+        cls: Callable[P, U], /, *args: P.args, **kwargs: P.kwargs
+    ) -> U:
         use_case = cls(*args, **kwargs)
         use_case.validate()
         if not use_case.is_valid():
@@ -23,7 +27,9 @@ class UseCase[R](UseCaseErrorsMixin, ABC):
         return use_case
 
     @classmethod
-    def perform(cls, *args: Any, **kwargs: Any) -> Self:
+    def perform[**P, U: "UseCase[Any]"](
+        cls: Callable[P, U], /, *args: P.args, **kwargs: P.kwargs
+    ) -> U:
         use_case = cls(*args, **kwargs)
         use_case.validate()
         if not use_case.is_valid():
@@ -68,11 +74,11 @@ class UseCase[R](UseCaseErrorsMixin, ABC):
     def add_errors(self, errors: list[Exception]) -> None:
         self._errors += errors
 
-    def chain[U: "UseCase[Any]"](
-        self, use_case: type[U], /, *args: Any, **kwargs: Any
+    def chain[**P, U: "UseCase[Any]"](
+        self, use_case: Callable[P, U], /, *args: P.args, **kwargs: P.kwargs
     ) -> U:
         """Performs `use_case` and takes on its errors."""
-        child = use_case.perform(*args, **kwargs)
+        child: U = cast(Any, use_case).perform(*args, **kwargs)
         self.add_errors(child.errors)
         return child
 

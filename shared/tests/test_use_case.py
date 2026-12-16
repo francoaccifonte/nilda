@@ -33,7 +33,7 @@ def test_perform_or_raise_when_error() -> None:
     with pytest.raises(UseCase.Error, match="not even"):
         DivideByTwo.perform_or_raise(21)
     with pytest.raises(UseCase.Error, match="not an integer"):
-        DivideByTwo.perform_or_raise("33")
+        DivideByTwo.perform_or_raise("33")  # type: ignore[arg-type]
 
 
 def test_perform_or_raise_when_invalid_error_returned() -> None:
@@ -84,3 +84,11 @@ def test_chain_brings_the_childs_errors_into_the_parent(
     use_case = Chains.perform(child, *args)
 
     assert [str(e) for e in use_case.errors] == [message]
+
+
+# Checked by mypy: strict mode reports an ignore that suppresses nothing.
+def test_entry_points_check_the_parameters_of_init() -> None:
+    with pytest.raises(TypeError):
+        DivideByTwo.perform(valeu=22)  # type: ignore[call-arg]
+    with pytest.raises(TypeError):
+        Chains(DivideByTwo).chain(DivideByTwo, valeu=22)  # type: ignore[call-arg]
