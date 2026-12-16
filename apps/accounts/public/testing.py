@@ -3,9 +3,9 @@ from collections.abc import Callable
 import pytest
 from django.test import Client
 
-from apps.accounts import services
 from apps.accounts.public.dtos import HouseholdDTO
 from apps.accounts.public.households import memberships_of
+from apps.accounts.use_cases.sign_up import SignUp
 
 MemberClient = Callable[[str, str], tuple[Client, HouseholdDTO]]
 AssertIsolated = Callable[[Client, str, int, int], None]
@@ -16,7 +16,12 @@ def member_client(db: None) -> MemberClient:
     """A logged-in client for the owner of a new household."""
 
     def make(email: str, household_name: str) -> tuple[Client, HouseholdDTO]:
-        user = services.sign_up(email, "correct-horse-battery", household_name)
+        user = SignUp.perform_or_raise(
+            email=email,
+            password="correct-horse-battery",
+            household_name=household_name,
+        ).result
+        assert user is not None
         client = Client()
         client.force_login(user)
         [membership] = memberships_of(user.id)

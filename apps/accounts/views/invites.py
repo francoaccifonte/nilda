@@ -2,11 +2,12 @@ from django.http import HttpRequest
 from ninja import Router, Status
 from ninja.security import django_auth
 
-from apps.accounts import services
 from apps.accounts.models import User
 from apps.accounts.public.tenancy import HouseholdRequest
 from apps.accounts.use_cases.accept_invite import AcceptInvite
 from apps.accounts.use_cases.invite_from_token import InviteFromToken
+from apps.accounts.use_cases.log_in import LogIn
+from apps.accounts.use_cases.select_household import SelectHousehold
 from apps.accounts.use_cases.sign_up_with_invite import SignUpWithInvite
 from apps.accounts.views.csrf_checked import csrf_checked
 from apps.accounts.views.schemas.invites import InviteOut, InviteSignUp
@@ -33,7 +34,7 @@ def invite_signup(
         token=token,
         language=data.language,
     )
-    assert services.log_in(request, data.email, data.password) is not None
+    render_use_case(LogIn, request, data.email, data.password)
     return Status(201, user)
 
 
@@ -55,5 +56,5 @@ def invite_accept(request: HouseholdRequest, token: str) -> Status[User]:
     assert request.user.is_authenticated
     household_id = render_use_case(AcceptInvite, user=request.user, token=token)
     assert household_id is not None
-    services.select_household(request, household_id)
+    render_use_case(SelectHousehold, request=request, household_id=household_id)
     return Status(200, request.user)
