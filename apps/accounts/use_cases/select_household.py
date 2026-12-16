@@ -11,9 +11,10 @@ class SelectHousehold(UseCase[None]):
         self.request = request
         self.household_id = household_id
 
-    def _perform(self) -> None:
+    def validate(self) -> None:
         assert self.request.user.is_authenticated
         if membership_of(self.request.user.id, self.household_id) is None:
             return self.add_not_found_error("Not Found")
 
+    def _perform(self) -> None:
         self.request.session[SESSION_HOUSEHOLD] = self.household_id
