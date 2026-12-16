@@ -8,6 +8,7 @@ from apps.accounts.use_cases.household_detail import (
     HouseholdDetail,
     HouseholdWithMembers,
 )
+from apps.accounts.use_cases.select_household import SelectHousehold
 from apps.accounts.views.own_household import own_household
 from apps.accounts.views.schemas.households import (
     HouseholdDetail as HouseholdDetailOut,
@@ -34,12 +35,9 @@ def household_detail(
 
 
 @router.post("/households/{household_id}/select", response={200: Me, 404: Message})
-def select(request: HouseholdRequest, household_id: int) -> Status[User | Message]:
+def select(request: HouseholdRequest, household_id: int) -> Status[User]:
     assert request.user.is_authenticated
-    try:
-        services.select_household(request, household_id)
-    except services.NotAMember:
-        return Status(404, Message(detail="Not Found"))
+    render_use_case(SelectHousehold, request=request, household_id=household_id)
     return Status(200, request.user)
 
 

@@ -42,3 +42,4 @@ def test_another_households_actions_are_not_found(
     response = client.post(f"/api/v1/households/{other.id}/{action}")
 
     assert response.status_code == 404
+    assert response.json() == {"detail": "Not Found"}
