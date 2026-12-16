@@ -13,7 +13,7 @@ class CreateInvite(UseCase[Invite]):
         self.request = request
         self.household_id = household_id
 
-    def _perform(self) -> None:
+    def validate(self) -> None:
         household = self.request.household
         if household is None or household.id != self.household_id:
             return self.add_not_found_error("Not Found")
@@ -23,8 +23,10 @@ class CreateInvite(UseCase[Invite]):
         if membership is None or membership.role != Membership.Role.OWNER:
             return self.add_forbidden_error("Only the owner can invite")
 
+    def _perform(self) -> None:
+        assert self.request.user.is_authenticated
         self.result = Invite.objects.create(
-            household_id=household.id,
+            household_id=self.household_id,
             created_by_id=self.request.user.id,
             expires_at=timezone.now() + INVITE_LIFETIME,
         )
