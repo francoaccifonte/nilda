@@ -1,12 +1,12 @@
 import pytest
 from django.test import Client
 
-from apps.accounts import services
 from apps.accounts.tests.http_client import (
     PASSWORD,
     SIGN_UP,
     post,
 )
+from apps.accounts.use_cases.sign_up import SignUp
 
 pytestmark = pytest.mark.django_db
 
@@ -31,9 +31,12 @@ def test_sign_up_logs_the_owner_into_a_new_household(client: Client) -> None:
 
 
 def test_sign_up_with_a_taken_email_conflicts(client: Client) -> None:
-    services.sign_up("ana@example.com", PASSWORD, "Home")
+    SignUp.perform_or_raise(**SIGN_UP)
 
-    assert post(client, "/auth/signup", SIGN_UP).status_code == 409
+    response = post(client, "/auth/signup", SIGN_UP)
+
+    assert response.status_code == 409
+    assert response.json() == {"detail": "Email already registered"}
 
 
 @pytest.mark.parametrize(
@@ -50,7 +53,7 @@ def test_sign_up_rejects_invalid_input(
 
 
 def test_log_in_and_log_out(client: Client) -> None:
-    services.sign_up("ana@example.com", PASSWORD, "Home")
+    SignUp.perform_or_raise(**SIGN_UP)
     credentials = {"email": "Ana@example.com", "password": PASSWORD}
 
     assert post(client, "/auth/login", credentials).status_code == 200
@@ -60,10 +63,13 @@ def test_log_in_and_log_out(client: Client) -> None:
 
 
 def test_log_in_with_a_wrong_password_is_unauthorized(client: Client) -> None:
-    services.sign_up("ana@example.com", PASSWORD, "Home")
+    SignUp.perform_or_raise(**SIGN_UP)
     credentials = {"email": "ana@example.com", "password": "wrong"}
 
-    assert post(client, "/auth/login", credentials).status_code == 401
+    response = post(client, "/auth/login", credentials)
+
+    assert response.status_code == 401
+    assert response.json() == {"detail": "Invalid email or password"}
 
 
 @pytest.mark.parametrize("path", ["/auth/signup", "/auth/login", "/auth/logout"])
