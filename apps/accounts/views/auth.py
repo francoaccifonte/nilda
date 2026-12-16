@@ -1,9 +1,9 @@
+from django.contrib import auth
 from django.http import HttpRequest
 from django.middleware.csrf import get_token
 from ninja import Router, Status
 from ninja.security import django_auth
 
-from apps.accounts import services
 from apps.accounts.models import User
 from apps.accounts.use_cases.log_in import LogIn
 from apps.accounts.use_cases.sign_up import SignUp as SignUpUseCase
@@ -45,5 +45,5 @@ def login(request: HttpRequest, data: Credentials) -> Status[User | None]:
 
 @router.post("/auth/logout", response={204: None})
 def logout(request: HttpRequest) -> Status[None]:
-    services.log_out(request)
+    auth.logout(request)
     return Status(204, None)
