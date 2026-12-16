@@ -1,16 +1,16 @@
-from django.core.exceptions import ValidationError
 from django.http import HttpRequest
 from django.middleware.csrf import get_token
 from ninja import Router, Status
-from ninja.errors import HttpError
 from ninja.security import django_auth
 
 from apps.accounts import services
 from apps.accounts.models import User
+from apps.accounts.use_cases.sign_up import SignUp as SignUpUseCase
 from apps.accounts.views.csrf_checked import csrf_checked
 from apps.accounts.views.schemas.auth import SignUp
 from apps.accounts.views.schemas.users import Credentials, Me
 from shared.schemas import Message
+from shared.use_case_helpers import render_use_case
 
 router = Router(auth=django_auth)
 
@@ -21,15 +21,16 @@ def csrf(request: HttpRequest) -> Status[None]:
     return Status(204, None)
 
 
-@router.post("/auth/signup", auth=None, response={201: Me, 409: Message})
+@router.post("/auth/signup", auth=None, response={201: Me, 409: Message, 422: Message})
 @csrf_checked
-def signup(request: HttpRequest, data: SignUp) -> Status[User | Message]:
-    try:
-        services.sign_up(data.email, data.password, data.household_name, data.language)
-    except services.EmailTaken:
-        return Status(409, Message(detail="Email already registered"))
-    except ValidationError as error:
-        raise HttpError(422, " ".join(error.messages)) from error
+def signup(request: HttpRequest, data: SignUp) -> Status[User | None]:
+    render_use_case(
+        SignUpUseCase,
+        email=data.email,
+        password=data.password,
+        household_name=data.household_name,
+        language=data.language,
+    )
     user = services.log_in(request, data.email, data.password)
     assert user is not None
     return Status(201, user)
