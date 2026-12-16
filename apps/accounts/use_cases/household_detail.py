@@ -19,11 +19,14 @@ class HouseholdDetail(UseCase[HouseholdWithMembers]):
         self.request = request
         self.household_id = household_id
 
-    def _perform(self) -> None:
+    def validate(self) -> None:
         household = self.request.household
         if household is None or household.id != self.household_id:
             return self.add_not_found_error("Not Found")
 
+    def _perform(self) -> None:
+        household = self.request.household
+        assert household is not None
         self.result = HouseholdWithMembers(
             household.id, household.name, members(household)
         )
