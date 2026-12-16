@@ -1,7 +1,10 @@
+from unittest import mock
+
 import pytest
 from django.core.exceptions import ValidationError
+from django.db import IntegrityError
 
-from apps.accounts.models import Household, Invite, User
+from apps.accounts.models import Household, Invite, Membership, User
 from apps.accounts.public.households import memberships_of
 from apps.accounts.tests.http_client import PASSWORD
 from apps.accounts.use_cases.sign_up_with_invite import SignUpWithInvite
@@ -64,4 +67,39 @@ def test_invalid_credentials_are_rejected(
 
     [error] = use_case.errors
     assert isinstance(error, ValidationError)
+    assert User.objects.count() == 1
+
+
+def test_other_integrity_errors_propagate() -> None:
+    with mock.patch.object(User.objects, "create_user", side_effect=IntegrityError):
+        with pytest.raises(IntegrityError):
+            SignUpWithInvite.perform(
+                email="bob@example.com", password=PASSWORD, token="unknown"
+            )
+
+
+def test_unexpected_errors_while_validating_propagate() -> None:
+    with mock.patch(
+        "apps.accounts.use_cases.sign_up_with_invite.validate_password",
+        side_effect=RuntimeError("boom"),
+    ):
+        with pytest.raises(RuntimeError, match="boom"):
+            SignUpWithInvite.perform(
+                email="bob@example.com", password=PASSWORD, token="unknown"
+            )
+
+
+def test_unexpected_errors_while_signing_up_propagate(
+    owner_invite: tuple[User, Invite],
+) -> None:
+    _, invite = owner_invite
+
+    with mock.patch.object(
+        Membership.objects, "get_or_create", side_effect=RuntimeError("boom")
+    ):
+        with pytest.raises(RuntimeError, match="boom"):
+            SignUpWithInvite.perform(
+                email="bob@example.com", password=PASSWORD, token=invite.token
+            )
+
     assert User.objects.count() == 1
