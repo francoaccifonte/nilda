@@ -105,3 +105,47 @@ def test_invite_posts_without_a_csrf_token_are_refused(
     client.handler.enforce_csrf_checks = True
 
     assert post(client, path, BOB).status_code == 403
+
+
+def test_an_invite_shows_its_household_and_expiry(client: Client) -> None:
+    token = invite_from(client, signed_up(client))
+
+    response = visitor().get(f"/api/v1/invites/{token}")
+
+    assert response.status_code == 200
+    assert response.json()["household_name"] == "Home"
+    assert response.json()["expires_at"]
+
+
+@pytest.mark.parametrize("field", ["expires_at", "used_at"])
+def test_an_unusable_invite_is_not_found(client: Client, field: str) -> None:
+    token = invite_from(client, signed_up(client))
+    Invite.objects.update(**{field: timezone.now()})
+
+    detail = client.get(f"/api/v1/invites/{token}")
+    accepted = post(client, f"/invites/{token}/accept")
+
+    assert detail.status_code == accepted.status_code == 404
+    assert detail.json() == accepted.json()
+    assert detail.json() == {"detail": "This invite link is invalid or has expired"}
+
+
+def test_an_invite_token_with_a_nul_is_not_found(client: Client) -> None:
+    signed_up(client)
+
+    detail = client.get("/api/v1/invites/%00")
+    accepted = post(client, "/invites/%00/accept")
+
+    assert detail.status_code == accepted.status_code == 404
+    assert detail.json() == accepted.json()
+    assert detail.json() == {"detail": "This invite link is invalid or has expired"}
+
+
+def test_accepting_as_a_member_explains_and_keeps_the_invite(client: Client) -> None:
+    token = invite_from(client, signed_up(client))
+
+    response = post(client, f"/invites/{token}/accept")
+
+    assert response.status_code == 409
+    assert response.json() == {"detail": "You are already a member of this household"}
+    assert client.get(f"/api/v1/invites/{token}").status_code == 200
