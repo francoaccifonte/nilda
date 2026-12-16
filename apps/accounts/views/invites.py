@@ -1,19 +1,21 @@
 from django.http import HttpRequest
-from django.views.decorators.csrf import csrf_protect
 from ninja import Router, Status
-from ninja.decorators import decorate_view
 from ninja.security import django_auth
 
 from apps.accounts import services
 from apps.accounts.models import User
+from apps.accounts.public.tenancy import HouseholdRequest
 from apps.accounts.use_cases.sign_up_with_invite import SignUpWithInvite
-from apps.accounts.views.schemas.invites import InviteSignUp
+from apps.accounts.views.csrf_checked import csrf_checked
+from apps.accounts.views.schemas.invites import InviteOut, InviteSignUp
 from apps.accounts.views.schemas.users import Me
 from shared.schemas import Message
 from shared.use_case_helpers import render_use_case
 
 router = Router(auth=django_auth)
-csrf_checked = decorate_view(csrf_protect)
+
+INVITE_INVALID = Message(detail="This invite link is invalid or has expired")
+ALREADY_MEMBER = Message(detail="You are already a member of this household")
 
 
 @router.post(
@@ -34,3 +36,31 @@ def invite_signup(
     )
     assert services.log_in(request, data.email, data.password) is not None
     return Status(201, user)
+
+
+@router.get("/invites/{token}", auth=None, response={200: InviteOut, 404: Message})
+def invite_detail(request: HttpRequest, token: str) -> Status[InviteOut | Message]:
+    try:
+        invite = services.invite_for(token)
+    except services.InviteInvalid:
+        return Status(404, INVITE_INVALID)
+    return Status(
+        200,
+        InviteOut(household_name=invite.household.name, expires_at=invite.expires_at),
+    )
+
+
+@router.post(
+    "/invites/{token}/accept",
+    response={200: Me, 404: Message, 409: Message},
+)
+def invite_accept(request: HouseholdRequest, token: str) -> Status[User | Message]:
+    assert request.user.is_authenticated
+    try:
+        household_id = services.accept_invite(request.user, token)
+    except services.InviteInvalid:
+        return Status(404, INVITE_INVALID)
+    except services.AlreadyMember:
+        return Status(409, ALREADY_MEMBER)
+    services.select_household(request, household_id)
+    return Status(200, request.user)

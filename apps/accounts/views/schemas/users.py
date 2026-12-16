@@ -37,3 +37,7 @@ class Me(Schema):
 class Credentials(Schema):
     email: Annotated[str, StringConstraints(max_length=254), AfterValidator(no_nul)]
     password: str
+
+
+class MeUpdate(Schema):
+    language: Language

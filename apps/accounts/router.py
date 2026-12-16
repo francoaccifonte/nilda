@@ -1,8 +1,12 @@
 from ninja import Router
 
-from apps.accounts.http import router as http_router
+from apps.accounts.views.auth import router as auth_router
+from apps.accounts.views.households import router as households_router
 from apps.accounts.views.invites import router as invites_router
+from apps.accounts.views.me import router as me_router
 
 router = Router()
-router.add_router("", http_router)
+router.add_router("", auth_router)
+router.add_router("", me_router)
+router.add_router("", households_router)
 router.add_router("", invites_router)
