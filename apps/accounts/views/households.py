@@ -1,15 +1,14 @@
 from ninja import Router, Status
 from ninja.security import django_auth
 
-from apps.accounts import services
-from apps.accounts.models import User
+from apps.accounts.models import Invite, User
 from apps.accounts.public.tenancy import HouseholdRequest
+from apps.accounts.use_cases.create_invite import CreateInvite
 from apps.accounts.use_cases.household_detail import (
     HouseholdDetail,
     HouseholdWithMembers,
 )
 from apps.accounts.use_cases.select_household import SelectHousehold
-from apps.accounts.views.own_household import own_household
 from apps.accounts.views.schemas.households import (
     HouseholdDetail as HouseholdDetailOut,
 )
@@ -43,15 +42,10 @@ def select(request: HouseholdRequest, household_id: int) -> Status[User]:
 
 @router.post(
     "/households/{household_id}/invites",
-    response={201: InviteCreated, 403: Message},
+    response={201: InviteCreated, 403: Message, 404: Message},
 )
 def create_invite(
     request: HouseholdRequest, household_id: int
-) -> Status[InviteCreated | Message]:
-    household = own_household(request, household_id)
-    assert request.user.is_authenticated
-    try:
-        invite = services.create_invite(request.user.id, household)
-    except services.NotOwner:
-        return Status(403, Message(detail="Only the owner can invite"))
-    return Status(201, InviteCreated(token=invite.token, expires_at=invite.expires_at))
+) -> Status[Invite | None]:
+    invite = render_use_case(CreateInvite, request=request, household_id=household_id)
+    return Status(201, invite)

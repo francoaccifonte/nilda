@@ -29,7 +29,10 @@ def test_a_member_cannot_create_invites(client: Client) -> None:
     bob = visitor()
     post(bob, f"/invites/{invite_from(client, home)}/signup", BOB)
 
-    assert post(bob, f"/households/{home}/invites").status_code == 403
+    response = post(bob, f"/households/{home}/invites")
+
+    assert response.status_code == 403
+    assert response.json() == {"detail": "Only the owner can invite"}
 
 
 @pytest.mark.parametrize("action", ["invites", "select"])
