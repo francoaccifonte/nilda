@@ -20,6 +20,8 @@ def test_another_households_url_is_not_found(
     _, other = member_client("bob@example.com", "Other")
 
     assert_isolated(client, "/api/v1/households/{id}", own.id, other.id)
+    response = client.get(f"/api/v1/households/{other.id}")
+    assert response.json() == {"detail": "Not Found"}
 
 
 def test_a_member_cannot_create_invites(client: Client) -> None:
@@ -27,7 +29,10 @@ def test_a_member_cannot_create_invites(client: Client) -> None:
     bob = visitor()
     post(bob, f"/invites/{invite_from(client, home)}/signup", BOB)
 
-    assert post(bob, f"/households/{home}/invites").status_code == 403
+    response = post(bob, f"/households/{home}/invites")
+
+    assert response.status_code == 403
+    assert response.json() == {"detail": "Only the owner can invite"}
 
 
 @pytest.mark.parametrize("action", ["invites", "select"])
@@ -40,3 +45,4 @@ def test_another_households_actions_are_not_found(
     response = client.post(f"/api/v1/households/{other.id}/{action}")
 
     assert response.status_code == 404
+    assert response.json() == {"detail": "Not Found"}
