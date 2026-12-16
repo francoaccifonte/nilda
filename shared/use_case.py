@@ -1,8 +1,10 @@
 from abc import ABC, abstractmethod
 from typing import Any, Self
 
+from shared.use_case_errrors_mixin import UseCaseErrorsMixin
 
-class UseCase[R](ABC):
+
+class UseCase[R](UseCaseErrorsMixin, ABC):
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         self._errors: list[Exception] = []
         self._result: R | None = None
@@ -15,6 +17,9 @@ class UseCase[R](ABC):
             raise use_case._errors[0]
 
         use_case._perform()
+
+        if not use_case.is_valid():
+            raise use_case._errors[0]
         return use_case
 
     @classmethod
@@ -64,4 +69,6 @@ class UseCase[R](ABC):
         self._errors += errors
 
     class Error(Exception):
-        pass
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            self.http_code = 500

@@ -32,6 +32,6 @@ class SignUpWithInvite(UseCase[User]):
             self.result = user
         except Exception as error:
             if User.objects.filter(email=self.email).exists():
-                self.add_error("User already exists")
+                self.add_conflict_error("Email already registered")
             else:
                 self.add_error(error)

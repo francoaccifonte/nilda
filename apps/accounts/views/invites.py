@@ -1,9 +1,7 @@
-from django.core.exceptions import ValidationError
 from django.http import HttpRequest
 from django.views.decorators.csrf import csrf_protect
 from ninja import Router, Status
 from ninja.decorators import decorate_view
-from ninja.errors import HttpError
 from ninja.security import django_auth
 
 from apps.accounts import services
@@ -23,19 +21,18 @@ EMAIL_TAKEN = Message(detail="Email already registered")
 @router.post(
     "/invites/{token}/signup",
     auth=None,
-    response={200: Me, 404: Message, 409: Message},
+    response={201: Me, 404: Message, 409: Message, 422: Message},
 )
 @csrf_checked
 def invite_signup(
     request: HttpRequest, token: str, data: InviteSignUp
-) -> Status[User | None] | Status[Message]:
-    response = render_use_case(
+) -> Status[User | None]:
+    user = render_use_case(
         SignUpWithInvite,
         email=data.email,
         password=data.password,
         token=token,
         language=data.language,
     )
-    if response.status_code == 200:
-        assert services.log_in(request, data.email, data.password) is not None
-    return response
+    assert services.log_in(request, data.email, data.password) is not None
+    return Status(201, user)
