@@ -3,28 +3,34 @@ from ninja.security import django_auth
 
 from apps.accounts import services
 from apps.accounts.models import User
-from apps.accounts.public.households import members
 from apps.accounts.public.tenancy import HouseholdRequest
+from apps.accounts.use_cases.household_detail import (
+    HouseholdDetail,
+    HouseholdWithMembers,
+)
 from apps.accounts.views.own_household import own_household
-from apps.accounts.views.schemas.households import HouseholdDetail, MemberOut
+from apps.accounts.views.schemas.households import (
+    HouseholdDetail as HouseholdDetailOut,
+)
 from apps.accounts.views.schemas.invites import InviteCreated
 from apps.accounts.views.schemas.users import Me
 from shared.schemas import Message
+from shared.use_case_helpers import render_use_case
 
 router = Router(auth=django_auth)
 
 
-@router.get("/households/{household_id}", response=HouseholdDetail)
-def household_detail(request: HouseholdRequest, household_id: int) -> HouseholdDetail:
-    household = own_household(request, household_id)
-    return HouseholdDetail(
-        id=household.id,
-        name=household.name,
-        members=[
-            MemberOut(user_id=m.user_id, email=m.email, role=m.role)
-            for m in members(household)
-        ],
+@router.get(
+    "/households/{household_id}",
+    response={200: HouseholdDetailOut, 404: Message},
+)
+def household_detail(
+    request: HouseholdRequest, household_id: int
+) -> Status[HouseholdWithMembers | None]:
+    household = render_use_case(
+        HouseholdDetail, request=request, household_id=household_id
     )
+    return Status(200, household)
 
 
 @router.post("/households/{household_id}/select", response={200: Me, 404: Message})

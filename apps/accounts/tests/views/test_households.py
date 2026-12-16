@@ -20,6 +20,8 @@ def test_another_households_url_is_not_found(
     _, other = member_client("bob@example.com", "Other")
 
     assert_isolated(client, "/api/v1/households/{id}", own.id, other.id)
+    response = client.get(f"/api/v1/households/{other.id}")
+    assert response.json() == {"detail": "Not Found"}
 
 
 def test_a_member_cannot_create_invites(client: Client) -> None:
