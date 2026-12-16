@@ -1,7 +1,5 @@
 class NotFoundError(Exception):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.http_code = 404
+    http_code = 404
 
 
 class ConflictError(Exception):
@@ -9,8 +7,10 @@ class ConflictError(Exception):
 
 
 class UseCaseErrorsMixin:
-    def add_not_found_error(self, message):
+    _errors: list[Exception]
+
+    def add_not_found_error(self, message: str) -> None:
         self._errors.append(NotFoundError(message))
 
-    def add_conflict_error(self, message):
+    def add_conflict_error(self, message: str) -> None:
         self._errors.append(ConflictError(message))

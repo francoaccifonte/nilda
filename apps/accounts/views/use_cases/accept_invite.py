@@ -13,10 +13,11 @@ class AcceptInvite(UseCase[int]):
         self.token = token
 
     @transaction.atomic
-    def _perform(self):
+    def _perform(self) -> None:
         invite_uc = InviteFromToken.perform(token=self.token, lock=True)
 
         if invite_uc.is_valid():
+            assert invite_uc.result is not None
             self.invite = invite_uc.result
         else:
             transaction.set_rollback(True)

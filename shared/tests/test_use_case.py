@@ -9,7 +9,7 @@ class DivideByTwo(UseCase[int]):
         self.value = value
 
     def _perform(self) -> None:
-        self.result = self.value / 2
+        self.result = self.value // 2
 
     def validate(self) -> None:
         if not isinstance(self.value, int):

@@ -15,14 +15,14 @@ class SignUpWithInvite(UseCase[User]):
         self.token = token
         self.language = language
 
-    def validate(self):
+    def validate(self) -> None:
         try:
             validate_email(self.email)
             validate_password(self.password, User(email=self.email))
         except Exception as e:
             self.add_error(e)
 
-    def _perform(self):
+    def _perform(self) -> None:
         try:
             with transaction.atomic():
                 user = User.objects.create_user(

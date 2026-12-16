@@ -65,10 +65,10 @@ class UseCase[R](UseCaseErrorsMixin, ABC):
             )
         self._errors.append(error)
 
-    def add_errors(self, errors: list[Exception]):
+    def add_errors(self, errors: list[Exception]) -> None:
         self._errors += errors
 
     class Error(Exception):
-        def __init__(self, *args, **kwargs):
+        def __init__(self, *args: Any, **kwargs: Any) -> None:
             super().__init__(*args, **kwargs)
             self.http_code = 500
