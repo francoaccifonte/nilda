@@ -5,6 +5,7 @@ from ninja.security import django_auth
 
 from apps.accounts import services
 from apps.accounts.models import User
+from apps.accounts.use_cases.log_in import LogIn
 from apps.accounts.use_cases.sign_up import SignUp as SignUpUseCase
 from apps.accounts.views.csrf_checked import csrf_checked
 from apps.accounts.views.schemas.auth import SignUp
@@ -31,17 +32,14 @@ def signup(request: HttpRequest, data: SignUp) -> Status[User | None]:
         household_name=data.household_name,
         language=data.language,
     )
-    user = services.log_in(request, data.email, data.password)
-    assert user is not None
+    user = render_use_case(LogIn, request, data.email, data.password)
     return Status(201, user)
 
 
 @router.post("/auth/login", auth=None, response={200: Me, 401: Message})
 @csrf_checked
-def login(request: HttpRequest, data: Credentials) -> Status[User | Message]:
-    user = services.log_in(request, data.email, data.password)
-    if user is None:
-        return Status(401, Message(detail="Invalid email or password"))
+def login(request: HttpRequest, data: Credentials) -> Status[User | None]:
+    user = render_use_case(LogIn, request, data.email, data.password)
     return Status(200, user)
 
 
