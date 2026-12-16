@@ -18,7 +18,7 @@ ALLOWED_HOSTS ?= localhost,127.0.0.1
 DATABASE_URL ?= postgres://nilda@localhost:5432/$(DB_NAME)
 export SECRET_KEY DEBUG ALLOWED_HOSTS DATABASE_URL
 
-.PHONY: setup db fmt lint test run shell build push deploy
+.PHONY: setup db fmt lint test run shell build smoke push deploy
 
 setup:
 	git config core.hooksPath .githooks
@@ -48,8 +48,14 @@ lint:
 	mise exec -- shellcheck deploy/*.sh .githooks/pre-push
 
 test: db
+ifeq ($(T),)
 	uv run pytest
 	mise exec -- pnpm --dir web test
+else ifneq ($(filter web/%,$(T)),)
+	mise exec -- pnpm --dir web test $(T:web/%=%)
+else
+	uv run pytest $(T)
+endif
 
 run: db
 	mise exec -- pnpm --dir web build
@@ -61,6 +67,9 @@ shell: db
 
 build:
 	SHA=$$(git rev-parse --short HEAD); docker build --build-arg GIT_SHA=$$SHA -t nilda:$$SHA -t nilda:local .
+
+smoke: build
+	docker run --rm -e SECRET_KEY=smoke -e DATABASE_URL=postgres://smoke@localhost/smoke nilda:local python manage.py check
 
 push:
 	test -n "$(IMAGE)"

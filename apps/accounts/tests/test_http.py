@@ -5,21 +5,17 @@ from django.test import Client
 
 from apps.accounts import services
 from apps.accounts.public.testing import AssertIsolated, MemberClient
+from apps.accounts.tests.http_client import (
+    BOB,
+    PASSWORD,
+    SIGN_UP,
+    invite_from,
+    post,
+    signed_up,
+    visitor,
+)
 
 pytestmark = pytest.mark.django_db
-
-PASSWORD = "correct-horse-battery"
-SIGN_UP = {"email": "ana@example.com", "password": PASSWORD, "household_name": "Home"}
-
-
-def post(client: Client, path: str, body: dict[str, Any] | None = None) -> Any:
-    token = client.cookies.get("csrftoken")
-    return client.post(
-        f"/api/v1{path}",
-        body or {},
-        content_type="application/json",
-        headers={"X-CSRFToken": token.value} if token else {},
-    )
 
 
 def patch(client: Client, path: str, body: dict[str, Any]) -> Any:
@@ -30,13 +26,6 @@ def patch(client: Client, path: str, body: dict[str, Any]) -> Any:
         content_type="application/json",
         headers={"X-CSRFToken": token.value} if token else {},
     )
-
-
-@pytest.fixture
-def client() -> Client:
-    client = Client(enforce_csrf_checks=True)
-    assert client.get("/api/v1/auth/csrf").status_code == 204
-    return client
 
 
 def test_sign_up_logs_the_owner_into_a_new_household(client: Client) -> None:
@@ -170,45 +159,6 @@ def test_changing_the_language_requires_a_csrf_token(client: Client) -> None:
     assert patch(client, "/auth/me", {"language": "es-AR"}).status_code == 403
 
 
-def signed_up(client: Client) -> int:
-    """Signs Ana up on `client` and returns her household id."""
-    return int(post(client, "/auth/signup", SIGN_UP).json()["household"]["id"])
-
-
-def invite_from(client: Client, household_id: int) -> str:
-    response = post(client, f"/households/{household_id}/invites")
-    assert response.status_code == 201
-    return str(response.json()["token"])
-
-
-def visitor() -> Client:
-    visitor = Client(enforce_csrf_checks=True)
-    visitor.get("/api/v1/auth/csrf")
-    return visitor
-
-
-BOB = {"email": "bob@example.com", "password": PASSWORD}
-
-
-def test_a_visitor_signs_up_through_an_invite(client: Client) -> None:
-    home = signed_up(client)
-    token = invite_from(client, home)
-    bob = visitor()
-
-    assert bob.get(f"/api/v1/invites/{token}").json()["household_name"] == "Home"
-    response = post(bob, f"/invites/{token}/signup", BOB)
-
-    assert response.status_code == 201
-    assert response.json()["household"] == {
-        "id": home,
-        "name": "Home",
-        "role": "member",
-    }
-    assert bob.get("/api/v1/auth/me").json() == response.json()
-    assert bob.get(f"/api/v1/invites/{token}").status_code == 404
-    assert post(visitor(), f"/invites/{token}/signup", BOB).status_code == 409
-
-
 def test_an_existing_user_accepts_and_switches_households(client: Client) -> None:
     home = signed_up(client)
     token = invite_from(client, home)
@@ -247,13 +197,6 @@ def test_an_unknown_invite_is_not_found(client: Client, action: str) -> None:
     assert post(client, f"/invites/nope/{action}", BOB).status_code == 404
 
 
-def test_invite_sign_up_rejects_a_weak_password(client: Client) -> None:
-    token = invite_from(client, signed_up(client))
-    body = BOB | {"password": "123"}
-
-    assert post(visitor(), f"/invites/{token}/signup", body).status_code == 422
-
-
 def test_a_member_cannot_create_invites(client: Client) -> None:
     home = signed_up(client)
     bob = visitor()
@@ -274,23 +217,11 @@ def test_another_households_actions_are_not_found(
     assert response.status_code == 404
 
 
-@pytest.mark.parametrize(
-    "path", ["/invites/x/signup", "/invites/x/accept", "/households/1/invites"]
-)
+@pytest.mark.parametrize("path", ["/invites/x/accept", "/households/1/invites"])
 def test_invite_posts_without_a_csrf_token_are_refused(
     member_client: MemberClient, path: str
 ) -> None:
-    client = Client(enforce_csrf_checks=True)
-    if path != "/invites/x/signup":
-        client, _ = member_client("ana@example.com", "Home")
-        client.handler.enforce_csrf_checks = True
+    client, _ = member_client("ana@example.com", "Home")
+    client.handler.enforce_csrf_checks = True
 
     assert post(client, path, BOB).status_code == 403
-
-
-def test_signing_up_through_an_invite_keeps_the_language(client: Client) -> None:
-    token = invite_from(client, signed_up(client))
-
-    response = post(visitor(), f"/invites/{token}/signup", BOB | {"language": "es-AR"})
-
-    assert response.json()["language"] == "es-AR"

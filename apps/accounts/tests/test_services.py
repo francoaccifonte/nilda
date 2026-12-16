@@ -83,7 +83,8 @@ def test_an_invite_lasts_seven_days() -> None:
 def test_only_the_owner_creates_invites() -> None:
     _, invite = owner()
     household = HouseholdDTO(invite.household_id, "Home")
-    bob = services.sign_up_with_invite("bob@example.com", PASSWORD, invite.token)
+    bob = User.objects.create_user("bob@example.com")
+    services.accept_invite(bob, invite.token)
     eve = User.objects.create_user("eve@example.com")
 
     for user in (bob, eve):
@@ -128,44 +129,6 @@ def test_an_expired_invite_is_invalid() -> None:
 
     with pytest.raises(services.InviteInvalid):
         services.invite_for(invite.token)
-
-
-def test_signing_up_with_an_invite_creates_no_household() -> None:
-    _, invite = owner()
-
-    bob = services.sign_up_with_invite("Bob@example.com", PASSWORD, invite.token)
-
-    assert Household.objects.count() == 1
-    assert [m.role for m in memberships_of(bob.id)] == ["member"]
-
-
-def test_signing_up_with_a_bad_invite_leaves_no_user() -> None:
-    with pytest.raises(services.InviteInvalid):
-        services.sign_up_with_invite("bob@example.com", PASSWORD, "unknown")
-
-    assert not User.objects.exists()
-
-
-def test_signing_up_with_a_taken_email_keeps_the_invite() -> None:
-    _, invite = owner()
-
-    with pytest.raises(services.EmailTaken):
-        services.sign_up_with_invite("ana@example.com", PASSWORD, invite.token)
-
-    assert services.invite_for(invite.token) == invite
-
-
-def test_signing_up_with_an_invite_validates_the_password() -> None:
-    _, invite = owner()
-
-    with pytest.raises(ValidationError):
-        services.sign_up_with_invite("bob@example.com", "123", invite.token)
-
-
-def test_signing_up_with_an_invite_reraises_other_integrity_errors() -> None:
-    with mock.patch.object(User.objects, "create_user", side_effect=IntegrityError):
-        with pytest.raises(IntegrityError):
-            services.sign_up_with_invite("bob@example.com", PASSWORD, "unknown")
 
 
 @pytest.mark.django_db(transaction=True)

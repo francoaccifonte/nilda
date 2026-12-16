@@ -19,9 +19,7 @@ ENV GIT_SHA=$GIT_SHA PATH=/app/.venv/bin:$PATH PYTHONUNBUFFERED=1
 RUN useradd --system --uid 10001 --no-create-home nilda
 WORKDIR /app
 COPY --from=build /app/.venv .venv
-COPY manage.py ./
-COPY nilda nilda
-COPY apps apps
+COPY . .
 COPY --from=web /web/dist web/dist
 USER 10001
 EXPOSE 8000
