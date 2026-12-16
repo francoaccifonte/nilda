@@ -4,7 +4,7 @@ from apps.accounts import services
 from apps.accounts.models import Invite, User
 from apps.accounts.public.households import memberships_of
 from apps.accounts.tests.http_client import PASSWORD
-from apps.accounts.views.use_cases.accept_invite import AcceptInvite
+from apps.accounts.use_cases.accept_invite import AcceptInvite
 from shared.use_case_errrors_mixin import ConflictError, NotFoundError
 
 pytestmark = pytest.mark.django_db

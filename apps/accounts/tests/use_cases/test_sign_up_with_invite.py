@@ -4,7 +4,7 @@ from django.core.exceptions import ValidationError
 from apps.accounts.models import Household, Invite, User
 from apps.accounts.public.households import memberships_of
 from apps.accounts.tests.http_client import PASSWORD
-from apps.accounts.views.use_cases.sign_up_with_invite import SignUpWithInvite
+from apps.accounts.use_cases.sign_up_with_invite import SignUpWithInvite
 from shared.use_case_errrors_mixin import ConflictError, NotFoundError
 
 pytestmark = pytest.mark.django_db

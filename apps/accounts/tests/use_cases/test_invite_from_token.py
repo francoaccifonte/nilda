@@ -2,7 +2,7 @@ import pytest
 from django.utils import timezone
 
 from apps.accounts.models import Invite, User
-from apps.accounts.views.use_cases.invite_from_token import InviteFromToken
+from apps.accounts.use_cases.invite_from_token import InviteFromToken
 from shared.use_case_errrors_mixin import NotFoundError
 
 pytestmark = pytest.mark.django_db

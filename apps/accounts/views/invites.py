@@ -6,9 +6,9 @@ from ninja.security import django_auth
 
 from apps.accounts import services
 from apps.accounts.models import User
+from apps.accounts.use_cases.sign_up_with_invite import SignUpWithInvite
 from apps.accounts.views.schemas.invites import InviteSignUp
 from apps.accounts.views.schemas.users import Me
-from apps.accounts.views.use_cases.sign_up_with_invite import SignUpWithInvite
 from shared.schemas import Message
 from shared.use_case_helpers import render_use_case
 

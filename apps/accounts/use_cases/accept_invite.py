@@ -2,7 +2,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.accounts.models import Membership, User
-from apps.accounts.views.use_cases.invite_from_token import InviteFromToken
+from apps.accounts.use_cases.invite_from_token import InviteFromToken
 from shared.use_case import UseCase
 
 

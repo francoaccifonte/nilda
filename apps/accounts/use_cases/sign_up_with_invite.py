@@ -3,7 +3,7 @@ from django.core.validators import validate_email
 from django.db import transaction
 
 from apps.accounts.models import User
-from apps.accounts.views.use_cases.accept_invite import AcceptInvite
+from apps.accounts.use_cases.accept_invite import AcceptInvite
 from shared.use_case import UseCase
 
 
