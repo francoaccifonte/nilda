@@ -2,8 +2,8 @@ import argparse
 import os
 import subprocess
 import sys
-from urllib.parse import urlsplit
 
+import dj_database_url
 import django
 
 from devtools.clone import clone
@@ -34,7 +34,7 @@ def main() -> int:
 
     url = os.environ["DATABASE_URL"]
     cluster = Cluster.from_url(url)
-    current = urlsplit(url).path.lstrip("/")
+    current = str(dj_database_url.parse(url)["NAME"])
     os.environ.setdefault("DJANGO_SETTINGS_MODULE", "nilda.settings")
     django.setup()
     try:

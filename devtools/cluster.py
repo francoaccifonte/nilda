@@ -1,8 +1,8 @@
 import subprocess
 from dataclasses import dataclass
 from typing import Self
-from urllib.parse import urlsplit
 
+import dj_database_url
 import psycopg
 from psycopg import sql
 
@@ -19,10 +19,8 @@ class Cluster:
 
     @classmethod
     def from_url(cls, url: str) -> Self:
-        parts = urlsplit(url)
-        return cls(
-            parts.hostname or "localhost", parts.port or 5432, parts.username or ""
-        )
+        config = dj_database_url.parse(url)
+        return cls(str(config["HOST"]), int(config["PORT"]), str(config["USER"]))
 
     def url(self, db: str) -> str:
         return f"postgres://{self.user}@{self.host}:{self.port}/{db}"
@@ -48,14 +46,14 @@ class Cluster:
         )
 
     def rename(self, src: str, dst: str) -> None:
-        self.terminate_connections(src)
+        self._terminate_connections(src)
         self._admin(
             sql.SQL("ALTER DATABASE {} RENAME TO {}").format(
                 sql.Identifier(src), sql.Identifier(dst)
             )
         )
 
-    def terminate_connections(self, db: str) -> None:
+    def _terminate_connections(self, db: str) -> None:
         with self._connect("postgres") as conn:
             conn.execute(
                 "SELECT pg_terminate_backend(pid) FROM pg_stat_activity"

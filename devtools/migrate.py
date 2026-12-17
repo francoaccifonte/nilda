@@ -1,6 +1,9 @@
 import os
 import subprocess
+from collections.abc import Callable
 from pathlib import Path
+
+Migrate = Callable[[Path, str], None]
 
 
 def migrate(checkout: Path, database_url: str) -> None:

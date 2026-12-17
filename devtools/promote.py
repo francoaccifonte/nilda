@@ -5,7 +5,7 @@ from devtools.cluster import Cluster
 from devtools.database_diff import database_diff
 from devtools.generation import cloned_from, generation, set_cloned_from, set_generation
 from devtools.main_checkout import readiness_problems
-from devtools.migrate import migrate
+from devtools.migrate import Migrate, migrate
 from devtools.refusal import Refusal
 from devtools.worktree_db_name import MAIN_DB
 
@@ -17,14 +17,14 @@ def promote(
     current: str,
     main_checkout: Path,
     force: bool = False,
-    main: str = MAIN_DB,
-    backup: str = BACKUP_DB,
     problems: Callable[[Path], list[str]] = readiness_problems,
+    migrate: Migrate = migrate,
 ) -> None:
     """Replace main's database with a copy of a worktree's; the old one becomes backup.
 
     force skips only the check that main has not been promoted to since the clone.
     """
+    main, backup = MAIN_DB, BACKUP_DB
     if current == main:
         raise Refusal(
             f"{main} is main's own database; db-promote runs in linked worktrees"
