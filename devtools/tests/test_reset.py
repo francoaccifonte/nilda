@@ -1,72 +1,58 @@
-from collections.abc import Callable
+from pathlib import Path
 
-import psycopg
 import pytest
 
-from devtools.cluster import Cluster
-from devtools.migrate import migrate
-from devtools.migrations_on_disk import disk_migrations
 from devtools.refusal import Refusal
 from devtools.reset import reset
-from devtools.schema_file import REPO
+from devtools.tests.fake_cluster import FakeCluster, FakeDb, FakeMigrate
 
-
-def _households(cluster: Cluster, db: str) -> list[tuple[str, ...]]:
-    with psycopg.connect(cluster.url(db)) as conn:
-        return conn.execute("SELECT name FROM accounts_household").fetchall()
-
-
-def _add_household(cluster: Cluster, db: str, name: str) -> None:
-    with psycopg.connect(cluster.url(db), autocommit=True) as conn:
-        conn.execute("INSERT INTO accounts_household (name) VALUES (%s)", (name,))
+INITIAL = ("accounts", "0001_initial")
+DISK = {INITIAL}
+CHECKOUT = Path("/worktree")
 
 
 @pytest.fixture
-def main(cluster: Cluster, make_db: Callable[[], str]) -> str:
-    db = make_db()
-    migrate(REPO, cluster.url(db))
-    _add_household(cluster, db, "Main")
-    return db
+def cluster() -> FakeCluster:
+    return FakeCluster(dbs={"nilda": FakeDb(rows=["Main"], applied={INITIAL})})
+
+
+@pytest.fixture
+def migrate(cluster: FakeCluster) -> FakeMigrate:
+    return FakeMigrate(cluster, DISK)
 
 
 def test_replaces_the_worktree_database_with_mains(
-    cluster: Cluster, main: str, make_db: Callable[[], str]
+    cluster: FakeCluster, migrate: FakeMigrate
 ) -> None:
-    current = make_db()
-    migrate(REPO, cluster.url(current))
-    _add_household(cluster, current, "Worktree")
+    cluster.dbs["nilda_wt"] = FakeDb(rows=["Worktree"], applied={INITIAL})
 
-    reset(cluster, current, disk_migrations(), REPO, main=main)
+    reset(cluster, "nilda_wt", DISK, CHECKOUT, migrate)
 
-    assert _households(cluster, current) == [("Main",)]
+    assert cluster.dbs["nilda_wt"].rows == ["Main"]
 
 
 def test_creates_a_missing_worktree_database(
-    cluster: Cluster, main: str, db_name: str
+    cluster: FakeCluster, migrate: FakeMigrate
 ) -> None:
-    reset(cluster, db_name, disk_migrations(), REPO, main=main)
+    reset(cluster, "nilda_wt", DISK, CHECKOUT, migrate)
 
-    assert _households(cluster, db_name) == [("Main",)]
+    assert cluster.dbs["nilda_wt"].rows == ["Main"]
 
 
-def test_refuses_mains_own_database(cluster: Cluster, main: str) -> None:
+def test_refuses_mains_own_database(cluster: FakeCluster, migrate: FakeMigrate) -> None:
     with pytest.raises(Refusal, match="db-reset runs in linked worktrees"):
-        reset(cluster, main, disk_migrations(), REPO, main=main)
+        reset(cluster, "nilda", DISK, CHECKOUT, migrate)
 
-    assert _households(cluster, main) == [("Main",)]
+    assert cluster.dbs["nilda"].rows == ["Main"]
 
 
 def test_leaves_no_database_when_main_has_unknown_migrations(
-    cluster: Cluster, main: str, make_db: Callable[[], str]
+    cluster: FakeCluster, migrate: FakeMigrate
 ) -> None:
-    current = make_db()
-    with psycopg.connect(cluster.url(main), autocommit=True) as conn:
-        conn.execute(
-            "INSERT INTO django_migrations (app, name, applied)"
-            " VALUES ('accounts', '0099_future', now())"
-        )
+    cluster.dbs["nilda_wt"] = FakeDb()
+    cluster.dbs["nilda"].applied.add(("accounts", "0099_future"))
 
     with pytest.raises(Refusal, match="accounts.0099_future"):
-        reset(cluster, current, disk_migrations(), REPO, main=main)
+        reset(cluster, "nilda_wt", DISK, CHECKOUT, migrate)
 
-    assert not cluster.exists(current)
+    assert not cluster.exists("nilda_wt")

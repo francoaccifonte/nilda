@@ -1,5 +1,4 @@
 import difflib
-import subprocess
 from pathlib import Path
 
 import pytest
@@ -7,10 +6,7 @@ from django.db import connection
 
 from devtools.cluster import Cluster
 from devtools.schema_file import SCHEMA_FILE, regenerate
-
-
-def _leftovers(cluster: Cluster) -> list[str]:
-    return [db for db in cluster.list_databases() if db.startswith("nilda_schema_")]
+from devtools.tests.fake_cluster import FakeCluster, FakeMigrate
 
 
 @pytest.mark.django_db
@@ -30,22 +26,28 @@ def test_committed_schema_matches_the_migrations(cluster: Cluster) -> None:
     assert not diff, f"db/schema.sql is out of date; run make schema\n{diff}"
 
 
-def test_regenerate_writes_the_schema(cluster: Cluster, tmp_path: Path) -> None:
+def test_regenerate_writes_the_schema_of_a_fresh_migrated_database(
+    tmp_path: Path,
+) -> None:
+    cluster = FakeCluster()
+    migrate = FakeMigrate(cluster, {("accounts", "0001_initial")}, schema="CREATE")
     path = tmp_path / "db" / "schema.sql"
 
-    regenerate(cluster, path)
+    regenerate(cluster, path, tmp_path, migrate)
 
-    assert "CREATE TABLE public.accounts_user" in path.read_text()
-    assert _leftovers(cluster) == []
+    assert path.read_text() == "CREATE"
+    assert migrate.calls[0][0] == tmp_path
+    assert cluster.dbs == {}
 
 
-def test_regenerate_drops_its_database_when_migrating_fails(
-    cluster: Cluster, tmp_path: Path
-) -> None:
-    path = tmp_path / "schema.sql"
+def test_regenerate_drops_its_database_when_migrating_fails(tmp_path: Path) -> None:
+    cluster = FakeCluster()
 
-    with pytest.raises(subprocess.CalledProcessError):
-        regenerate(cluster, path, checkout=tmp_path)
+    def failing(checkout: Path, url: str) -> None:
+        raise RuntimeError("migrate failed")
 
-    assert not path.exists()
-    assert _leftovers(cluster) == []
+    with pytest.raises(RuntimeError, match="migrate failed"):
+        regenerate(cluster, tmp_path / "schema.sql", tmp_path, failing)
+
+    assert not (tmp_path / "schema.sql").exists()
+    assert cluster.dbs == {}

@@ -19,8 +19,6 @@ def test_applies_the_checkouts_migrations(
     assert ("accounts", "0001_initial") in cluster.applied_migrations(db)
 
 
-def test_fails_outside_a_django_checkout(
-    cluster: Cluster, make_db: Callable[[], str], tmp_path: Path
-) -> None:
+def test_fails_outside_a_django_checkout(tmp_path: Path) -> None:
     with pytest.raises(subprocess.CalledProcessError):
-        migrate(tmp_path, cluster.url(make_db()))
+        migrate(tmp_path, "postgres://nilda@localhost:5432/unused")

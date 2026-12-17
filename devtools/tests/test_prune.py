@@ -1,167 +1,190 @@
-import uuid
-from collections.abc import Iterator
+from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
 
-from devtools.cluster import Cluster
-from devtools.prune import prune
-from devtools.tests.git_repos import commit, git, repo_with_origin
-from devtools.worktree_db_name import worktree_db_name
+from devtools.prune import AGENT_BRANCHES, prune
+from devtools.tests.fake_cluster import FakeCluster, FakeDb
+from devtools.tests.fake_git import FakeGit
+
+MAIN = Path("/main")
+SHORT_REF = "--format=%(refname:short)"
 
 
-@pytest.fixture
-def main_db(cluster: Cluster) -> Iterator[str]:
-    """A unique stand-in for nilda, so prune only sees this test's databases."""
-    name = f"nilda_t_{uuid.uuid4().hex[:12]}"
-    yield name
-    for db in cluster.list_databases():
-        if db == name or db.startswith(f"{name}_"):
-            cluster.drop(db)
+@dataclass
+class Linked:
+    name: str
+    branch: str | None = None
+    dirty: bool = False
+    unpushed: bool = False
+    merged: bool = True
+    upstream_gone: bool = False
 
 
-@pytest.fixture
-def main(tmp_path: Path) -> Path:
-    return repo_with_origin(tmp_path)
+def _setup(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    *linked: Linked,
+    main_branch: str = "master",
+    agent_branches: str = "",
+) -> tuple[FakeGit, FakeCluster, dict[str, Path]]:
+    """Fake git describing the linked worktrees, and a cluster with their databases."""
+    fake = FakeGit()
+    cluster = FakeCluster(dbs={"nilda": FakeDb()})
+    paths = {}
+    blocks = [f"worktree {MAIN}\nHEAD a\nbranch refs/heads/{main_branch}"]
+    for wt in linked:
+        path = tmp_path / wt.name
+        path.mkdir()
+        (path / ".git").write_text(f"gitdir: /main/.git/worktrees/{wt.name}\n")
+        paths[wt.name] = path
+        cluster.dbs[f"nilda_{wt.name}"] = FakeDb()
+        ref = f"branch refs/heads/{wt.branch}" if wt.branch else "detached"
+        blocks.append(f"worktree {path}\nHEAD b\n{ref}")
+        p = str(path)
+        fake.answers[(p, "status", "--porcelain")] = "?? x" if wt.dirty else ""
+        fake.answers[(p, "rev-list", "HEAD", "--not", "--remotes")] = (
+            "c" if wt.unpushed else ""
+        )
+        if wt.merged:
+            fake.succeeds.add(
+                (p, "merge-base", "--is-ancestor", "HEAD", "origin/master")
+            )
+        if wt.branch and wt.upstream_gone:
+            fake.answers[
+                (
+                    str(MAIN),
+                    "for-each-ref",
+                    "--format=%(upstream:track)",
+                    f"refs/heads/{wt.branch}",
+                )
+            ] = "[gone]"
+    fake.answers[(str(MAIN), "worktree", "list", "--porcelain")] = "\n\n".join(blocks)
+    fake.answers[(str(MAIN), "for-each-ref", SHORT_REF, AGENT_BRANCHES)] = (
+        agent_branches
+    )
+    fake.install(monkeypatch, "devtools.prune")
+    return fake, cluster, paths
 
 
-def _worktree(
-    main: Path, cluster: Cluster, main_db: str, name: str, branch: str | None = None
-) -> Path:
-    """A linked worktree off master, with its database."""
-    path = main.parent / name
-    if branch:
-        git(main, "worktree", "add", "-q", "-b", branch, str(path), "master")
-    else:
-        git(main, "worktree", "add", "-q", "--detach", str(path), "master")
-    cluster.create(worktree_db_name(path, main_db))
-    return path
-
-
-def _push_feature(path: Path, branch: str) -> None:
-    commit(path, f"{branch}-work")
-    git(path, "push", "-q", "-u", "origin", branch)
-
-
-def _merge_and_delete(main: Path, branch: str) -> None:
-    """Like merging a pull request on GitHub: merge into master, delete the branch."""
-    git(main, "fetch", "-q", "origin")
-    git(main, "merge", "-q", "--no-ff", "-m", f"Merge {branch}", f"origin/{branch}")
-    git(main, "push", "-q", "origin", "master", f":{branch}")
-
-
-def _run(cluster: Cluster, main: Path, main_db: str, current: Path) -> list[str]:
+def _run(cluster: FakeCluster, current: Path = MAIN) -> list[str]:
     lines: list[str] = []
-    prune(cluster, main, current, report=lines.append, main_db=main_db)
+    prune(cluster, MAIN, current, report=lines.append)
     return lines
 
 
 def test_removes_a_merged_worktree_with_its_branch_and_database(
-    cluster: Cluster, main: Path, main_db: str
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    path = _worktree(main, cluster, main_db, "wt-merged", "feat")
-    _push_feature(path, "feat")
-    _merge_and_delete(main, "feat")
-    db = worktree_db_name(path, main_db)
+    fake, cluster, paths = _setup(tmp_path, monkeypatch, Linked("wt", "feat"))
 
-    lines = _run(cluster, main, main_db, main)
+    lines = _run(cluster)
 
-    assert lines == [f"Removed {path}, branch feat, database {db}"]
-    assert not path.exists()
-    assert git(main, "branch", "--list", "feat") == ""
-    assert not cluster.exists(db)
+    assert lines == [f"Removed {paths['wt']}, branch feat, database nilda_wt"]
+    assert (str(MAIN), "worktree", "remove", str(paths["wt"])) in fake.calls
+    assert (str(MAIN), "branch", "-D", "feat") in fake.calls
+    assert not cluster.exists("nilda_wt")
 
 
-def test_removes_a_worktree_whose_branch_was_merged_elsewhere(
-    cluster: Cluster, main: Path, main_db: str
+def test_fetches_and_prunes_origin_first(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    git(main, "push", "-q", "origin", "master:base")
-    path = _worktree(main, cluster, main_db, "wt-stacked", "feat")
-    _push_feature(path, "feat")
-    git(main, "push", "-q", "origin", "origin/feat:refs/heads/base", ":feat")
+    fake, cluster, _ = _setup(tmp_path, monkeypatch)
 
-    lines = _run(cluster, main, main_db, main)
+    _run(cluster)
 
-    assert lines[0].startswith(f"Removed {path}")
-    assert not path.exists()
+    assert fake.calls[0] == (str(MAIN), "fetch", "--quiet", "--prune", "origin")
 
 
-def test_removes_a_clean_detached_worktree_at_master(
-    cluster: Cluster, main: Path, main_db: str
+def test_removes_a_worktree_whose_upstream_is_gone(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    path = _worktree(main, cluster, main_db, "wt-detached")
-    db = worktree_db_name(path, main_db)
+    wt = Linked("wt", "feat", merged=False, upstream_gone=True)
+    _, cluster, _ = _setup(tmp_path, monkeypatch, wt)
 
-    lines = _run(cluster, main, main_db, main)
+    assert _run(cluster)[0].startswith("Removed")
 
-    assert lines == [f"Removed {path}, database {db}"]
-    assert not cluster.exists(db)
+
+def test_removes_a_detached_worktree_without_deleting_a_branch(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fake, cluster, paths = _setup(tmp_path, monkeypatch, Linked("wt"))
+
+    assert _run(cluster) == [f"Removed {paths['wt']}, database nilda_wt"]
+    assert not any(call[1:3] == ("branch", "-D") for call in fake.calls)
 
 
 @pytest.mark.parametrize(
-    ("change", "reason"),
+    ("worktree", "reason"),
     [
-        ("dirty", "it has uncommitted changes"),
-        ("unpushed", "it has commits that are not on origin"),
-        ("unmerged", "it is not merged into origin/master"),
+        (Linked("wt", "feat", dirty=True), "it has uncommitted changes"),
+        (Linked("wt", "feat", unpushed=True), "it has commits that are not on origin"),
+        (Linked("wt", "feat", merged=False), "it is not merged into origin/master"),
     ],
 )
 def test_keeps_worktrees_with_work_in_them(
-    cluster: Cluster, main: Path, main_db: str, change: str, reason: str
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, worktree: Linked, reason: str
 ) -> None:
-    path = _worktree(main, cluster, main_db, "wt-busy", "feat")
-    if change == "dirty":
-        (path / "scratch").write_text("x")
-    elif change == "unpushed":
-        commit(path, "local")
-    else:
-        _push_feature(path, "feat")
+    fake, cluster, paths = _setup(tmp_path, monkeypatch, worktree)
 
-    lines = _run(cluster, main, main_db, main)
-
-    assert lines == [f"Kept {path}: {reason}"]
-    assert path.exists()
-    assert cluster.exists(worktree_db_name(path, main_db))
+    assert _run(cluster) == [f"Kept {paths['wt']}: {reason}"]
+    assert cluster.exists("nilda_wt")
+    assert not any(call[1:3] == ("worktree", "remove") for call in fake.calls)
 
 
-def test_keeps_the_current_worktree(cluster: Cluster, main: Path, main_db: str) -> None:
-    path = _worktree(main, cluster, main_db, "wt-here")
+def test_keeps_the_current_worktree(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _, cluster, paths = _setup(tmp_path, monkeypatch, Linked("wt", "feat"))
 
-    lines = _run(cluster, main, main_db, path)
-
-    assert lines == [f"Kept {path}: it is the current checkout"]
+    assert _run(cluster, current=paths["wt"]) == [
+        f"Kept {paths['wt']}: it is the current checkout"
+    ]
 
 
 def test_removes_merged_agent_branches_only(
-    cluster: Cluster, main: Path, main_db: str
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    git(main, "branch", "worktree-agent-done", "master")
-    git(main, "switch", "-q", "-c", "worktree-agent-open")
-    commit(main, "open")
-    git(main, "switch", "-q", "master")
+    fake, cluster, _ = _setup(
+        tmp_path, monkeypatch, agent_branches="worktree-agent-done\nworktree-agent-open"
+    )
+    fake.succeeds.add(
+        (
+            str(MAIN),
+            "merge-base",
+            "--is-ancestor",
+            "worktree-agent-done",
+            "origin/master",
+        )
+    )
 
-    lines = _run(cluster, main, main_db, main)
-
-    assert lines == ["Removed branch worktree-agent-done"]
-    assert git(main, "branch", "--list", "worktree-agent-*") == "worktree-agent-open"
+    assert _run(cluster) == ["Removed branch worktree-agent-done"]
+    assert (str(MAIN), "branch", "-D", "worktree-agent-open") not in fake.calls
 
 
-def test_keeps_the_agent_branch_checked_out_in_main(
-    cluster: Cluster, main: Path, main_db: str
+def test_keeps_agent_branches_checked_out_in_a_worktree(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    git(main, "switch", "-q", "-c", "worktree-agent-here")
+    fake, cluster, _ = _setup(
+        tmp_path,
+        monkeypatch,
+        Linked("wt", "worktree-agent-busy", dirty=True),
+        main_branch="worktree-agent-here",
+        agent_branches="worktree-agent-here\nworktree-agent-busy",
+    )
+    fake.succeeds |= {
+        (str(MAIN), "merge-base", "--is-ancestor", branch, "origin/master")
+        for branch in ("worktree-agent-here", "worktree-agent-busy")
+    }
 
-    assert _run(cluster, main, main_db, main) == []
+    assert not any(line.startswith("Removed branch") for line in _run(cluster))
 
 
 def test_drops_orphaned_databases_and_keeps_main_and_backup(
-    cluster: Cluster, main: Path, main_db: str
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    for db in (main_db, f"{main_db}_backup", f"{main_db}_gone"):
-        cluster.create(db)
+    _, cluster, _ = _setup(tmp_path, monkeypatch)
+    cluster.dbs.update(nilda_backup=FakeDb(), nilda_gone=FakeDb(), other=FakeDb())
 
-    lines = _run(cluster, main, main_db, main)
-
-    assert lines == [f"Removed database {main_db}_gone"]
-    assert cluster.exists(main_db)
-    assert cluster.exists(f"{main_db}_backup")
+    assert _run(cluster) == ["Removed database nilda_gone"]
+    assert cluster.list_databases() == ["nilda", "nilda_backup", "other"]
