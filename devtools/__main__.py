@@ -6,8 +6,9 @@ import sys
 from urllib.parse import urlparse
 
 from devtools.clone import clone
+from devtools.reset import reset
 
-COMMANDS = {"clone": clone}
+COMMANDS = {"clone": clone, "reset": reset}
 
 url = urlparse(os.environ["DATABASE_URL"])
 os.environ.update(
