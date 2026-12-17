@@ -10,6 +10,7 @@ from shared.use_case import UseCase
 class HouseholdWithMembers:
     id: int
     name: str
+    time_zone: str
     members: list[MemberDTO]
 
 
@@ -28,5 +29,5 @@ class HouseholdDetail(UseCase[HouseholdWithMembers]):
         household = self.request.household
         assert household is not None
         self.result = HouseholdWithMembers(
-            household.id, household.name, members(household)
+            household.id, household.name, household.time_zone, members(household)
         )

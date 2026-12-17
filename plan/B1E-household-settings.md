@@ -1,11 +1,22 @@
-# B1E — Household settings
+# B1E — Household name and time zone
 
 ## Scope
-- Household settings: name, time zone (default to argentina), plan start weekday (default Sunday), plan length in days (default 7),
-  meal types planned (default lunch + dinner), people count (default = members). Edited in a section of `/settings/`.
-- `accounts.public`: settings as DTOs.
+- Household name and time zone (default `America/Argentina/Buenos_Aires`), edited by any member in a section of `/settings/`
+  for the active household.
+- `accounts.public`: `HouseholdDTO` carries `time_zone`.
+
+## Contract (B1F is built in parallel)
+- `GET /api/v1/households/{id}` also returns `time_zone`; `PATCH` on the same path takes `name`, `time_zone`.
+- `GET /api/v1/time-zones`: the accepted IANA names.
+- UI: `web/src/household/HouseholdForm.tsx`, API calls in `web/src/api/households.ts`.
 
 ## Acceptance criteria
-- Settings changes persist and are shown on reload.
+- A name or time zone change persists and is shown on reload.
 
 ## Handoff notes
+- `Household.time_zone` (migration `accounts/0005`); `HouseholdDTO.time_zone` is required.
+- Accepted names and default: `accounts.domain.time_zones`, read from the server's tz database (the image ships
+  Debian's, without the legacy aliases, e.g. `America/Buenos_Aires`).
+- `PATCH /api/v1/households/{id}`: both fields optional; unknown time zone or blank name → 422.
+- UI: `HouseholdForm` is the household tab of `/settings/`, shown when there is an active household.
+- Shared components added: `SelectField`.

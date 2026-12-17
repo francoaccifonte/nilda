@@ -4,6 +4,7 @@ from typing import Any, ClassVar
 from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
 from django.db import models
 
+from apps.accounts.domain.time_zones import DEFAULT_TIME_ZONE
 from apps.accounts.public.tenancy import HouseholdQuerySet
 
 
@@ -40,6 +41,7 @@ class User(AbstractBaseUser):
 
 class Household(models.Model):
     name = models.CharField(max_length=100)
+    time_zone = models.CharField(max_length=64, default=DEFAULT_TIME_ZONE)
 
     def __str__(self) -> str:
         return self.name
@@ -86,3 +88,17 @@ class Invite(models.Model):
 
     def __str__(self) -> str:
         return f"invite to {self.household}"
+
+
+class PlanDefaults(models.Model):
+    """No row means the domain defaults."""
+
+    household = models.OneToOneField(Household, on_delete=models.CASCADE)
+    start_weekday = models.PositiveSmallIntegerField()
+    length_days = models.PositiveSmallIntegerField()
+    meal_types = models.JSONField()
+
+    objects = HouseholdQuerySet.as_manager()
+
+    def __str__(self) -> str:
+        return f"plan defaults of {self.household}"

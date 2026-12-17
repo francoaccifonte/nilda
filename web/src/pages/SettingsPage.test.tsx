@@ -1,46 +1,72 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 
 import { ME, renderWithAuth, stubApi, type Reply } from "../test-utils";
 import SettingsPage from "./SettingsPage";
 
 afterEach(() => vi.unstubAllGlobals());
 
-function saveSpanish(reply: Reply) {
-  const fetch = stubApi({ "/auth/me": [reply] });
-  const reload = vi.fn();
-  vi.stubGlobal("location", { reload });
-  const { setMe } = renderWithAuth(<SettingsPage />, { me: ME });
-  fireEvent.click(screen.getByRole("button", { name: "Español" }));
-  fireEvent.click(screen.getByRole("button", { name: "Save" }));
-  return { fetch, reload, setMe };
+function open(household: Reply = [200, { name: "Casa", time_zone: "UTC" }]) {
+  const fetch = stubApi({
+    "/households/1": [household],
+    "/time-zones": [[200, ["UTC"]]],
+    "/households/1/plan-defaults": [
+      [200, { start_weekday: 6, length_days: 7, meal_types: ["lunch"] }],
+    ],
+  });
+  renderWithAuth(<SettingsPage />, { me: ME });
+  return fetch;
 }
 
-test("saves the chosen language and reloads the page", async () => {
-  const { fetch, reload } = saveSpanish([200, { ...ME, language: "es-AR" }]);
+const tab = (name: string) => screen.getByRole("tab", { name });
+const form = (name: string) => screen.findByRole("form", { name });
 
-  await waitFor(() => expect(reload).toHaveBeenCalled());
-  expect(fetch.mock.calls[0][1]!.method).toBe("PATCH");
-  expect(JSON.parse(fetch.mock.calls[0][1]!.body as string)).toEqual({
-    language: "es-AR",
-  });
+test("shows one group of settings at a time", async () => {
+  open();
+
+  expect(await form("Account")).toBeInTheDocument();
+  fireEvent.click(tab("Household"));
+  expect(await form("Household")).toBeInTheDocument();
+  fireEvent.click(tab("Plan defaults"));
+
+  expect(await form("Plan defaults")).toBeInTheDocument();
+  expect(screen.getAllByRole("form")).toHaveLength(1);
+  expect(screen.getAllByRole("button", { name: "Save" })).toHaveLength(1);
 });
 
-test.each<[string, Reply]>([
-  ["500", [500]],
-  ["network failure", "offline"],
-])("shows an error and does not reload on a %s", async (_, reply) => {
-  const { reload } = saveSpanish(reply);
+test("locks the tabs until changes are discarded", async () => {
+  open();
+  fireEvent.click(tab("Household"));
+  const name = await screen.findByLabelText("Household name");
+
+  fireEvent.change(name, { target: { value: "Cabin" } });
+  fireEvent.click(tab("Account"));
+
+  expect(tab("Account")).toHaveAccessibleDescription(
+    "Save or discard your changes first.",
+  );
+  expect(name).toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole("button", { name: "Discard changes" }));
+  expect(name).toHaveValue("Casa");
+  fireEvent.click(tab("Account"));
+  expect(await form("Account")).toBeInTheDocument();
+});
+
+test("leaves the other tabs open when a group fails to load", async () => {
+  open([500]);
+  fireEvent.click(tab("Household"));
 
   expect(await screen.findByRole("alert")).toHaveTextContent(
     "Something went wrong. Try again.",
   );
-  expect(reload).not.toHaveBeenCalled();
-  expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
+  fireEvent.click(tab("Account"));
+  expect(await form("Account")).toBeInTheDocument();
 });
 
-test("ends the session when it has expired", async () => {
-  const { reload, setMe } = saveSpanish([401]);
+test("offers no household settings without an active household", () => {
+  const fetch = stubApi();
+  renderWithAuth(<SettingsPage />, { me: { ...ME, household: null } });
 
-  await waitFor(() => expect(setMe).toHaveBeenCalledWith(null));
-  expect(reload).not.toHaveBeenCalled();
+  expect(screen.getAllByRole("tab")).toHaveLength(1);
+  expect(fetch).not.toHaveBeenCalled();
 });
