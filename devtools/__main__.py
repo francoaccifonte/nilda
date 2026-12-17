@@ -8,7 +8,9 @@ import django
 
 from devtools.clone import clone
 from devtools.cluster import Cluster
+from devtools.main_checkout import main_checkout
 from devtools.migrations_on_disk import disk_migrations
+from devtools.promote import promote
 from devtools.refusal import Refusal
 from devtools.reset import reset
 from devtools.schema_file import REPO, SCHEMA_FILE, regenerate
@@ -20,6 +22,12 @@ def main() -> int:
     commands.add_parser("schema", help=f"Regenerate {SCHEMA_FILE.name}")
     commands.add_parser("clone", help="Create this worktree's database from main's")
     commands.add_parser("reset", help="Replace this worktree's database with main's")
+    promote_parser = commands.add_parser(
+        "promote", help="Replace main's database with this worktree's"
+    )
+    promote_parser.add_argument(
+        "--force", action="store_true", help="Overwrite main even if promoted to since"
+    )
     args = parser.parse_args()
 
     url = os.environ["DATABASE_URL"]
@@ -34,6 +42,9 @@ def main() -> int:
         elif args.command == "reset":
             reset(cluster, current, disk_migrations(), REPO)
             print(f"Reset {current}")
+        elif args.command == "promote":
+            promote(cluster, current, main_checkout(REPO), args.force)
+            print(f"Promoted {current}")
         elif args.command == "schema":
             regenerate(cluster)
             print(f"Wrote {SCHEMA_FILE}")

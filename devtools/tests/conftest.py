@@ -34,3 +34,13 @@ def db_name() -> Iterator[str]:
     name = f"nilda_t_{uuid.uuid4().hex[:12]}"
     yield name
     Cluster.from_url(os.environ["DATABASE_URL"]).drop(name)
+
+
+@pytest.fixture(autouse=True)
+def isolated_git(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Keeps test repositories off the user's git config and gives them an identity."""
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", "/dev/null")
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+    for role in ("AUTHOR", "COMMITTER"):
+        monkeypatch.setenv(f"GIT_{role}_NAME", "Devtools Test")
+        monkeypatch.setenv(f"GIT_{role}_EMAIL", "devtools@example.com")
