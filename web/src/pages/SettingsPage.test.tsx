@@ -9,7 +9,9 @@ function saveSpanish(reply: Reply) {
   const fetch = stubApi({ "/auth/me": [reply] });
   const reload = vi.fn();
   vi.stubGlobal("location", { reload });
-  const { setMe } = renderWithAuth(<SettingsPage />, { me: ME });
+  // Without an active household there are no household sections.
+  const me = { ...ME, household: null };
+  const { setMe } = renderWithAuth(<SettingsPage />, { me });
   fireEvent.click(screen.getByRole("button", { name: "Español" }));
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
   return { fetch, reload, setMe };
@@ -43,4 +45,20 @@ test("ends the session when it has expired", async () => {
 
   await waitFor(() => expect(setMe).toHaveBeenCalledWith(null));
   expect(reload).not.toHaveBeenCalled();
+});
+
+test("has the plan defaults of the active household", async () => {
+  stubApi({ "/households/1/plan-defaults": [[404, { detail: "Not Found" }]] });
+  renderWithAuth(<SettingsPage />, { me: ME });
+
+  expect(
+    screen.getByRole("heading", { name: "Plan defaults" }),
+  ).toBeInTheDocument();
+  expect(await screen.findByRole("alert")).toHaveTextContent("Not Found");
+});
+
+test("has no plan defaults without an active household", () => {
+  renderWithAuth(<SettingsPage />, { me: { ...ME, household: null } });
+
+  expect(screen.queryByRole("heading", { name: "Plan defaults" })).toBeNull();
 });

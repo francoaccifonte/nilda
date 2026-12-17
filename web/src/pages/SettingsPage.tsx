@@ -7,6 +7,7 @@ import { useAuth } from "../auth/context";
 import Button from "../components/Button";
 import Card from "../components/Card";
 import LanguageSwitch from "../components/LanguageSwitch";
+import PlanDefaultsForm from "../household/PlanDefaultsForm";
 
 export default function SettingsPage() {
   const { t } = useTranslation();
@@ -31,18 +32,28 @@ export default function SettingsPage() {
   }
 
   return (
-    <Card title={t("settings.title")}>
-      <LanguageSwitch value={language} onChange={setLanguage} />
-      {failed && (
-        <p role="alert" className="mt-3 text-red-700">
-          {GENERIC_ERROR}
-        </p>
+    <>
+      <Card title={t("settings.title")}>
+        <LanguageSwitch value={language} onChange={setLanguage} />
+        {failed && (
+          <p role="alert" className="mt-3 text-red-700">
+            {GENERIC_ERROR}
+          </p>
+        )}
+        <div className="mt-4">
+          <Button onClick={() => void save()} disabled={pending}>
+            {t("settings.save")}
+          </Button>
+        </div>
+      </Card>
+      {me!.household && (
+        <div className="mt-4">
+          <PlanDefaultsForm
+            key={me!.household.id}
+            householdId={me!.household.id}
+          />
+        </div>
       )}
-      <div className="mt-4">
-        <Button onClick={() => void save()} disabled={pending}>
-          {t("settings.save")}
-        </Button>
-      </div>
-    </Card>
+    </>
   );
 }
