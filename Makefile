@@ -72,6 +72,7 @@ endif
 run: db
 	mise exec -- pnpm --dir web build
 	uv run python manage.py migrate --noinput
+	mise exec -- pg_dump --schema-only --no-owner --no-privileges --restrict-key=nilda $(DATABASE_URL) > db/schema.sql
 	GIT_SHA=$$(git rev-parse --short HEAD) uv run python manage.py runserver $(PORT)
 
 shell: db
