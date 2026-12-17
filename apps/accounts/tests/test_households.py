@@ -1,5 +1,6 @@
 import pytest
 
+from apps.accounts.domain.time_zones import DEFAULT_TIME_ZONE
 from apps.accounts.models import Household, Membership, User
 from apps.accounts.public.dtos import HouseholdDTO, MemberDTO, MembershipDTO
 from apps.accounts.public.households import (
@@ -23,20 +24,22 @@ def test_for_household_excludes_other_households() -> None:
     ana = join("ana@example.com", home, Membership.Role.OWNER)
     join("bob@example.com", other, Membership.Role.OWNER)
 
-    rows = Membership.objects.for_household(HouseholdDTO(home.id, home.name))
+    rows = Membership.objects.for_household(
+        HouseholdDTO(home.id, home.name, home.time_zone)
+    )
 
     assert [m.user_id for m in rows] == [ana.id]
 
 
 def test_memberships_of_lists_the_users_households() -> None:
     home = Household.objects.create(name="Home")
-    cabin = Household.objects.create(name="Cabin")
+    cabin = Household.objects.create(name="Cabin", time_zone="Europe/Madrid")
     ana = join("ana@example.com", home, Membership.Role.OWNER)
     Membership.objects.create(user=ana, household=cabin, role="member")
 
     assert memberships_of(ana.id) == [
-        MembershipDTO(HouseholdDTO(home.id, "Home"), "owner"),
-        MembershipDTO(HouseholdDTO(cabin.id, "Cabin"), "member"),
+        MembershipDTO(HouseholdDTO(home.id, "Home", DEFAULT_TIME_ZONE), "owner"),
+        MembershipDTO(HouseholdDTO(cabin.id, "Cabin", "Europe/Madrid"), "member"),
     ]
     assert membership_of(ana.id, cabin.id) == memberships_of(ana.id)[1]
 
@@ -55,7 +58,7 @@ def test_members_lists_only_that_household() -> None:
     bob = join("bob@example.com", home, Membership.Role.MEMBER)
     join("eve@example.com", Household.objects.create(name="Other"), "owner")
 
-    assert members(HouseholdDTO(home.id, home.name)) == [
+    assert members(HouseholdDTO(home.id, home.name, home.time_zone)) == [
         MemberDTO(ana.id, "ana@example.com", "owner"),
         MemberDTO(bob.id, "bob@example.com", "member"),
     ]

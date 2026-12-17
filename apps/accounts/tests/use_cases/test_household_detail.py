@@ -31,10 +31,11 @@ def test_the_own_household_lists_its_members(
 
     assert result is not None
     assert (result.id, result.name) == (household.id, "Home")
+    assert result.time_zone == "America/Argentina/Buenos_Aires"
     assert [(m.email, m.role) for m in result.members] == [("ana@example.com", "owner")]
 
 
-@pytest.mark.parametrize("own", [HouseholdDTO(1, "Home"), None])
+@pytest.mark.parametrize("own", [HouseholdDTO(1, "Home", "UTC"), None])
 def test_another_household_is_not_found(own: HouseholdDTO | None) -> None:
     use_case = HouseholdDetail.perform(request=request_in(own), household_id=2)
 

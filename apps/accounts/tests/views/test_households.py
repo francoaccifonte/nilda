@@ -46,3 +46,11 @@ def test_another_households_actions_are_not_found(
 
     assert response.status_code == 404
     assert response.json() == {"detail": "Not Found"}
+
+
+def test_the_detail_carries_the_default_time_zone(client: Client) -> None:
+    home = signed_up(client)
+
+    detail = client.get(f"/api/v1/households/{home}").json()
+
+    assert detail["time_zone"] == "America/Argentina/Buenos_Aires"
