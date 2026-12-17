@@ -1,10 +1,13 @@
-# Linked worktrees share the main one's .env.deploy and Postgres cluster, each with its own database.
+# Linked worktrees share the main one's .env.deploy and Postgres cluster, each with its own database,
+# created as a copy of the main checkout's.
 GIT_COMMON := $(shell git rev-parse --path-format=absolute --git-common-dir)
 GIT_WORKTREE := $(shell git rev-parse --absolute-git-dir)
 MAIN := $(patsubst %/.git,%,$(GIT_COMMON))
 DB_NAME := nilda
+DB_CREATE = mise exec -- createdb -h localhost -U nilda $(DB_NAME)
 ifneq ($(GIT_WORKTREE),$(GIT_COMMON))
 DB_NAME := nilda_$(shell basename "$(GIT_WORKTREE)" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9\n' _)
+DB_CREATE = mise exec -- uv run python -m devtools clone
 endif
 PGDATA := $(MAIN)/.pgdata
 PORT ?= 8000
@@ -33,7 +36,7 @@ cluster:
 	mise exec -- pg_ctl -D $(PGDATA) status >/dev/null || mise exec -- pg_ctl -D $(PGDATA) -l $(PGDATA)/server.log -o "-k $(PGDATA)" -w start
 
 db: cluster
-	mise exec -- psql -h localhost -U nilda -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname='$(DB_NAME)'" | grep -q 1 || mise exec -- createdb -h localhost -U nilda $(DB_NAME)
+	mise exec -- psql -h localhost -U nilda -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname='$(DB_NAME)'" | grep -q 1 || $(DB_CREATE)
 
 schema: cluster
 	mise exec -- uv run python -m devtools schema

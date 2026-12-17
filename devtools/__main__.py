@@ -2,21 +2,34 @@ import argparse
 import os
 import subprocess
 import sys
+from urllib.parse import urlsplit
 
+import django
+
+from devtools.clone import clone
 from devtools.cluster import Cluster
+from devtools.migrations_on_disk import disk_migrations
 from devtools.refusal import Refusal
-from devtools.schema_file import SCHEMA_FILE, regenerate
+from devtools.schema_file import REPO, SCHEMA_FILE, regenerate
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(prog="devtools")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("schema", help=f"Regenerate {SCHEMA_FILE.name}")
+    commands.add_parser("clone", help="Create this worktree's database from main's")
     args = parser.parse_args()
 
-    cluster = Cluster.from_url(os.environ["DATABASE_URL"])
+    url = os.environ["DATABASE_URL"]
+    cluster = Cluster.from_url(url)
+    current = urlsplit(url).path.lstrip("/")
+    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "nilda.settings")
+    django.setup()
     try:
-        if args.command == "schema":
+        if args.command == "clone":
+            clone(cluster, current, disk_migrations(), REPO)
+            print(f"Created {current}")
+        elif args.command == "schema":
             regenerate(cluster)
             print(f"Wrote {SCHEMA_FILE}")
     except Refusal as refusal:
