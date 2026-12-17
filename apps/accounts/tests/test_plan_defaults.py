@@ -10,7 +10,7 @@ pytestmark = pytest.mark.django_db
 
 def household(name: str) -> HouseholdDTO:
     row = Household.objects.create(name=name)
-    return HouseholdDTO(row.id, row.name)
+    return HouseholdDTO(row.id, row.name, row.time_zone)
 
 
 def save(owner: HouseholdDTO, meal_types: list[str]) -> None:

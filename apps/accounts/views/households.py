@@ -9,6 +9,8 @@ from apps.accounts.use_cases.household_detail import (
     HouseholdWithMembers,
 )
 from apps.accounts.use_cases.select_household import SelectHousehold
+from apps.accounts.use_cases.update_household import UpdateHousehold
+from apps.accounts.views.schemas.household_update import HouseholdUpdate
 from apps.accounts.views.schemas.households import (
     HouseholdDetail as HouseholdDetailOut,
 )
@@ -29,6 +31,23 @@ def household_detail(
 ) -> Status[HouseholdWithMembers | None]:
     household = render_use_case(
         HouseholdDetail, request=request, household_id=household_id
+    )
+    return Status(200, household)
+
+
+@router.patch(
+    "/households/{household_id}",
+    response={200: HouseholdDetailOut, 404: Message, 422: Message},
+)
+def update_household(
+    request: HouseholdRequest, household_id: int, data: HouseholdUpdate
+) -> Status[HouseholdWithMembers | None]:
+    household = render_use_case(
+        UpdateHousehold,
+        request=request,
+        household_id=household_id,
+        name=data.name,
+        time_zone=data.time_zone,
     )
     return Status(200, household)
 

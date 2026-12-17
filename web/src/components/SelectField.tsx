@@ -13,7 +13,7 @@ export default function SelectField({ label, options, ...props }: Props) {
       <label htmlFor={id}>{label}</label>
       <select
         id={id}
-        className="rounded border border-gray-300 px-3 py-1"
+        className="rounded border border-gray-300 bg-white px-3 py-1"
         {...props}
       >
         {options.map((option) => (

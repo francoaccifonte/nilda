@@ -70,5 +70,10 @@
       "dinner": "Dinner",
       "snack": "Snack"
     }
+  },
+  "household": {
+    "title": "Household",
+    "timeZone": "Time zone",
+    "save": "Save household"
   }
 }

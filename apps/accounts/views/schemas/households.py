@@ -13,4 +13,5 @@ class MemberOut(Schema):
 
 
 class HouseholdDetail(HouseholdOut):
+    time_zone: str
     members: list[MemberOut]

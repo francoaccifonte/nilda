@@ -24,3 +24,9 @@ test("labels the select and reports the choice", () => {
 
   expect(onChange).toHaveBeenCalledWith("b");
 });
+
+test("can be disabled", () => {
+  render(<SelectField label="Fruit" options={[]} disabled />);
+
+  expect(screen.getByLabelText("Fruit")).toBeDisabled();
+});

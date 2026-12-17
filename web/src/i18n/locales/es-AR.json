@@ -70,5 +70,10 @@
       "dinner": "Cena",
       "snack": "Colación"
     }
+  },
+  "household": {
+    "title": "Hogar",
+    "timeZone": "Zona horaria",
+    "save": "Guardar hogar"
   }
 }

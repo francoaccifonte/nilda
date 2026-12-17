@@ -14,3 +14,9 @@
 - A name or time zone change persists and is shown on reload.
 
 ## Handoff notes
+- `Household.time_zone` (migration `accounts/0005`); `HouseholdDTO.time_zone` is required.
+- Accepted names and default: `accounts.domain.time_zones`, read from the server's tz database (the image ships
+  Debian's, without the legacy aliases, e.g. `America/Buenos_Aires`).
+- `PATCH /api/v1/households/{id}`: both fields optional; unknown time zone or blank name → 422.
+- UI: `HouseholdForm` sits in the settings card when there is an active household, with its own save button.
+- Shared components added: `SelectField`, `FormSection`.

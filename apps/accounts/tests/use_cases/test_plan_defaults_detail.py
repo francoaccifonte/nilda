@@ -18,7 +18,7 @@ def request_in(household: HouseholdDTO | None) -> HouseholdRequest:
 @pytest.mark.django_db
 def test_the_own_household_has_defaults() -> None:
     row = Household.objects.create(name="Home")
-    request = request_in(HouseholdDTO(row.id, row.name))
+    request = request_in(HouseholdDTO(row.id, row.name, row.time_zone))
 
     result = PlanDefaultsDetail.perform(request=request, household_id=row.id).result
 
@@ -26,7 +26,7 @@ def test_the_own_household_has_defaults() -> None:
     assert result.length_days == 7
 
 
-@pytest.mark.parametrize("own", [HouseholdDTO(1, "Home"), None])
+@pytest.mark.parametrize("own", [HouseholdDTO(1, "Home", "UTC"), None])
 def test_another_household_is_not_found(own: HouseholdDTO | None) -> None:
     use_case = PlanDefaultsDetail.perform(request=request_in(own), household_id=2)
 

@@ -27,7 +27,7 @@ def set_defaults(
     row = Household.objects.create(name="Home")
     request = HouseholdRequest()
     request.META = RequestFactory().post("/").META
-    request.household = HouseholdDTO(row.id, row.name)
+    request.household = HouseholdDTO(row.id, row.name, row.time_zone)
     use_case = SetPlanDefaults.perform(
         request=request,
         household_id=row.id if household_id is None else household_id,
