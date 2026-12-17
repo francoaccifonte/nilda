@@ -46,15 +46,17 @@
   "settings": {
     "link": "Settings",
     "title": "Settings",
-    "save": "Save"
+    "save": "Save",
+    "account": "Account",
+    "discard": "Discard changes",
+    "saved": "Saved.",
+    "unsaved": "Save or discard your changes first."
   },
   "planDefaults": {
     "title": "Plan defaults",
     "startWeekday": "Start day",
     "lengthDays": "Length in days",
     "mealTypes": "Meals planned",
-    "save": "Save plan defaults",
-    "saved": "Saved.",
     "weekdays": {
       "0": "Monday",
       "1": "Tuesday",
@@ -73,7 +75,6 @@
   },
   "household": {
     "title": "Household",
-    "timeZone": "Time zone",
-    "save": "Save household"
+    "timeZone": "Time zone"
   }
 }

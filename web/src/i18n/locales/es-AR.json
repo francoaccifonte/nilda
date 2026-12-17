@@ -46,15 +46,17 @@
   "settings": {
     "link": "Configuración",
     "title": "Configuración",
-    "save": "Guardar"
+    "save": "Guardar",
+    "account": "Cuenta",
+    "discard": "Descartar cambios",
+    "saved": "Guardado.",
+    "unsaved": "Primero guardá o descartá los cambios."
   },
   "planDefaults": {
     "title": "Planes por defecto",
     "startWeekday": "Día de inicio",
     "lengthDays": "Duración en días",
     "mealTypes": "Comidas a planificar",
-    "save": "Guardar valores del plan",
-    "saved": "Guardado.",
     "weekdays": {
       "0": "Lunes",
       "1": "Martes",
@@ -73,7 +75,6 @@
   },
   "household": {
     "title": "Hogar",
-    "timeZone": "Zona horaria",
-    "save": "Guardar hogar"
+    "timeZone": "Zona horaria"
   }
 }
