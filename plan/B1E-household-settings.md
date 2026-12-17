@@ -18,5 +18,5 @@
 - Accepted names and default: `accounts.domain.time_zones`, read from the server's tz database (the image ships
   Debian's, without the legacy aliases, e.g. `America/Buenos_Aires`).
 - `PATCH /api/v1/households/{id}`: both fields optional; unknown time zone or blank name → 422.
-- UI: `HouseholdForm` sits in the settings card when there is an active household, with its own save button.
-- Shared components added: `SelectField`, `FormSection`.
+- UI: `HouseholdForm` is the household tab of `/settings/`, shown when there is an active household.
+- Shared components added: `SelectField`.

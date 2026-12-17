@@ -16,5 +16,6 @@
 - `accounts.public`: `plan_defaults.plan_defaults(household)` → `PlanDefaultsDTO`; `meal_types.MealType`.
 - No `accounts.PlanDefaults` row means the standard defaults (`accounts/domain/plan_defaults.py`).
 - `PATCH` takes all three fields; `meal_types` come back once each, in the order of the day.
-- SPA: `household/PlanDefaultsForm` (state in `usePlanDefaults`), its own card on `/settings/`, saves without reload.
+- SPA: `household/PlanDefaultsForm`, a tab of `/settings/`. Settings tabs use `settings/useDraft` and
+  `components/SettingsForm`; unsaved changes lock the other tabs.
 - New components: `SelectField`, `CheckboxGroup`.
