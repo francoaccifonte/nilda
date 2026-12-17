@@ -3,7 +3,8 @@ from apps.accounts.public.dtos import HouseholdDTO, MemberDTO, MembershipDTO
 
 
 def _dto(membership: Membership) -> MembershipDTO:
-    household = HouseholdDTO(membership.household.id, membership.household.name)
+    row = membership.household
+    household = HouseholdDTO(row.id, row.name, row.time_zone)
     return MembershipDTO(household, membership.role)
 
 

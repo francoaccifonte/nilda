@@ -5,6 +5,7 @@ from dataclasses import dataclass
 class HouseholdDTO:
     id: int
     name: str
+    time_zone: str
 
 
 @dataclass(frozen=True)
