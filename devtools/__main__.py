@@ -57,6 +57,8 @@ def main() -> int:
         return 1
     except subprocess.CalledProcessError as error:
         print(f"devtools {args.command}: {error}", file=sys.stderr)
+        if error.stderr:
+            print(error.stderr.strip(), file=sys.stderr)
         return 1
     return 0
 
