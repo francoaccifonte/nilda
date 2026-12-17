@@ -16,7 +16,8 @@ SECRET_KEY ?= dev-insecure
 DEBUG ?= true
 ALLOWED_HOSTS ?= localhost,127.0.0.1
 DATABASE_URL ?= postgres://nilda@localhost:5432/$(DB_NAME)
-export SECRET_KEY DEBUG ALLOWED_HOSTS DATABASE_URL
+SESSION_COOKIE_NAME ?= sessionid_$(DB_NAME)
+export SECRET_KEY DEBUG ALLOWED_HOSTS DATABASE_URL SESSION_COOKIE_NAME
 
 .PHONY: setup db fmt lint test run shell build smoke push deploy
 
