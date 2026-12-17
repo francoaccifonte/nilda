@@ -3,8 +3,10 @@ GIT_COMMON := $(shell git rev-parse --path-format=absolute --git-common-dir)
 GIT_WORKTREE := $(shell git rev-parse --absolute-git-dir)
 MAIN := $(patsubst %/.git,%,$(GIT_COMMON))
 DB_NAME := nilda
+DB_CREATE := createdb -h localhost -U nilda $(DB_NAME)
 ifneq ($(GIT_WORKTREE),$(GIT_COMMON))
 DB_NAME := nilda_$(shell basename "$(GIT_WORKTREE)" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9\n' _)
+DB_CREATE := uv run python -m devtools clone
 endif
 PGDATA := $(MAIN)/.pgdata
 PORT ?= 8000
@@ -31,7 +33,7 @@ setup:
 db:
 	test -d $(PGDATA) || mise exec -- initdb -D $(PGDATA) -U nilda --auth=trust
 	mise exec -- pg_ctl -D $(PGDATA) status >/dev/null || mise exec -- pg_ctl -D $(PGDATA) -l $(PGDATA)/server.log -o "-k $(PGDATA)" -w start
-	mise exec -- psql -h localhost -U nilda -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname='$(DB_NAME)'" | grep -q 1 || mise exec -- createdb -h localhost -U nilda $(DB_NAME)
+	mise exec -- psql -h localhost -U nilda -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname='$(DB_NAME)'" | grep -q 1 || mise exec -- $(DB_CREATE)
 
 fmt:
 	uv run ruff format .
