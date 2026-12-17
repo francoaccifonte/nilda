@@ -10,6 +10,7 @@ from devtools.clone import clone
 from devtools.cluster import Cluster
 from devtools.migrations_on_disk import disk_migrations
 from devtools.refusal import Refusal
+from devtools.reset import reset
 from devtools.schema_file import REPO, SCHEMA_FILE, regenerate
 
 
@@ -18,6 +19,7 @@ def main() -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("schema", help=f"Regenerate {SCHEMA_FILE.name}")
     commands.add_parser("clone", help="Create this worktree's database from main's")
+    commands.add_parser("reset", help="Replace this worktree's database with main's")
     args = parser.parse_args()
 
     url = os.environ["DATABASE_URL"]
@@ -29,6 +31,9 @@ def main() -> int:
         if args.command == "clone":
             clone(cluster, current, disk_migrations(), REPO)
             print(f"Created {current}")
+        elif args.command == "reset":
+            reset(cluster, current, disk_migrations(), REPO)
+            print(f"Reset {current}")
         elif args.command == "schema":
             regenerate(cluster)
             print(f"Wrote {SCHEMA_FILE}")
