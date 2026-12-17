@@ -14,12 +14,13 @@ const STORED = {
 
 function renderForm(...replies: Reply[]) {
   const fetch = stubApi({ [PATH]: replies });
-  const { setMe } = renderWithAuth(<PlanDefaultsForm householdId={7} />);
+  const { setMe } = renderWithAuth(
+    <PlanDefaultsForm householdId={7} onDirtyChange={vi.fn()} />,
+  );
   return { fetch, setMe };
 }
 
-const saveButton = () =>
-  screen.findByRole("button", { name: "Save plan defaults" });
+const saveButton = () => screen.findByRole("button", { name: "Save" });
 const length = () => screen.getByLabelText("Length in days");
 const check = (name: string) =>
   fireEvent.click(screen.getByRole("checkbox", { name }));
@@ -98,6 +99,7 @@ test.each<[string, Reply, string]>([
   renderForm([200, STORED], reply);
   const save = await saveButton();
 
+  check("Snack");
   fireEvent.click(save);
 
   expect(await screen.findByRole("alert")).toHaveTextContent(message);
@@ -110,7 +112,19 @@ test.each<[string, Reply[]]>([
   ["saving", [[200, STORED], [401]]],
 ])("ends the session when it has expired on %s", async (step, replies) => {
   const { setMe } = renderForm(...replies);
-  if (step === "saving") fireEvent.click(await saveButton());
+  if (step === "saving") {
+    const save = await saveButton();
+    check("Snack");
+    fireEvent.click(save);
+  }
 
   await waitFor(() => expect(setMe).toHaveBeenCalledWith(null));
+});
+
+test("loads the household once", async () => {
+  const { fetch } = renderForm([200, STORED]);
+
+  await saveButton();
+
+  expect(fetch).toHaveBeenCalledTimes(1);
 });

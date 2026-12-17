@@ -1,7 +1,6 @@
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { errorDetail, GENERIC_ERROR } from "../api/errors";
 import {
   getHousehold,
   getTimeZones,
@@ -9,76 +8,68 @@ import {
   type Household,
 } from "../api/households";
 import { useAuth } from "../auth/context";
-import Button from "../components/Button";
-import FormSection from "../components/FormSection";
 import SelectField from "../components/SelectField";
+import SettingsForm from "../components/SettingsForm";
 import TextField from "../components/TextField";
+import { useDraft } from "../settings/useDraft";
 
 export default function HouseholdForm({
   householdId,
+  onDirtyChange,
 }: {
   householdId: number;
+  onDirtyChange: (dirty: boolean) => void;
 }) {
   const { t } = useTranslation();
-  const { setMe } = useAuth();
-  const [household, setHousehold] = useState<Household | null>(null);
+  const { me, setMe } = useAuth();
   const [timeZones, setTimeZones] = useState<string[]>([]);
-  const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
 
-  useEffect(() => {
-    async function load() {
-      try {
-        const [detail, zones] = await Promise.all([
-          getHousehold(householdId),
-          getTimeZones(),
-        ]);
-        // The session expired: RequireAuth sends the user to log in.
-        if (detail.status === 401 || zones.status === 401) return setMe(null);
-        if (detail.status !== 200) return setError(errorDetail(detail.data));
-        if (zones.status !== 200) return setError(errorDetail(zones.data));
-        setTimeZones(zones.data as string[]);
-        setHousehold(detail.data as Household);
-      } catch {
-        setError(GENERIC_ERROR);
-      }
-    }
-    void load();
-  }, [householdId, setMe]);
+  const load = useCallback(async () => {
+    const zones = await getTimeZones();
+    if (zones.status !== 200) return zones;
+    setTimeZones(zones.data as string[]);
+    return getHousehold(householdId);
+  }, [householdId]);
 
-  async function save({ name, time_zone }: Household) {
-    setError(null);
-    setPending(true);
-    try {
-      const { status, data } = await updateHousehold(householdId, {
-        name,
-        time_zone,
-      });
-      if (status === 200) return window.location.reload();
-      if (status === 401) return setMe(null);
-      setError(errorDetail(data));
-    } catch {
-      setError(GENERIC_ERROR);
-    }
-    setPending(false);
+  // The header and the household picker show the name too.
+  function rename({ name }: Household) {
+    const renamed = <T extends { id: number }>(household: T) =>
+      household.id === householdId ? { ...household, name } : household;
+    setMe({
+      ...me!,
+      household: renamed(me!.household!),
+      households: me!.households.map(renamed),
+    });
   }
 
-  const alert = error && (
-    <p role="alert" className="mt-3 mb-3 text-red-700">
-      {error}
-    </p>
-  );
-  if (!household) return alert;
+  const form = useDraft<Household>({
+    load,
+    save: (changes) => updateHousehold(householdId, changes),
+    onSaved: rename,
+    onDirtyChange,
+  });
+  const household = form.draft;
+
+  if (!household)
+    return (
+      form.error && (
+        <p role="alert" className="text-red-700">
+          {form.error}
+        </p>
+      )
+    );
 
   return (
-    <FormSection
-      title={t("household.title")}
-      onSubmit={() => void save(household)}
+    <SettingsForm
+      label={t("household.title")}
+      {...form}
+      onSave={() => void form.save()}
+      onDiscard={form.discard}
     >
       <TextField
         label={t("auth.householdName")}
         value={household.name}
-        onChange={(e) => setHousehold({ ...household, name: e.target.value })}
+        onChange={(e) => form.change({ name: e.target.value })}
         maxLength={100}
         required
       />
@@ -86,14 +77,8 @@ export default function HouseholdForm({
         label={t("household.timeZone")}
         options={timeZones.map((zone) => ({ value: zone, label: zone }))}
         value={household.time_zone}
-        onChange={(e) =>
-          setHousehold({ ...household, time_zone: e.target.value })
-        }
+        onChange={(e) => form.change({ time_zone: e.target.value })}
       />
-      {alert}
-      <Button type="submit" disabled={pending}>
-        {t("household.save")}
-      </Button>
-    </FormSection>
+    </SettingsForm>
   );
 }

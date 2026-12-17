@@ -12,7 +12,7 @@ export const getHousehold = (id: number) => apiFetch(`/households/${id}`);
 
 export const updateHousehold = (
   id: number,
-  body: { name: string; time_zone: string },
+  body: { name?: string; time_zone?: string },
 ) => apiFetch(`/households/${id}`, { method: "PATCH", body });
 
 export const getTimeZones = () => apiFetch("/time-zones");
