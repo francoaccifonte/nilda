@@ -9,6 +9,10 @@ depends_on = ["apps.accounts"]
 path = "apps.accounts"
 depends_on = []
 
+[[modules]]
+path = "devtools"
+depends_on = []
+
 [[interfaces]]
 expose = ["public.*", "public", "router.router"]
 from = ["apps.accounts"]
