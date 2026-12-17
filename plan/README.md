@@ -44,7 +44,7 @@ apps/<context>/        one Django app per bounded context
   public/              the only module other apps may import: functions + DTOs
   domain/              pure Python: entities, value objects, rules (no Django imports)
   services.py          application services (use cases, transactions)
-  models.py            persistence
+  models/              persistence, one model per file
   http.py              entry points: Ninja router → call one service → JSON
   tests/               mirrors source files
 web/                   React SPA; design system in `web/src/components/` (tokens, shared components)
