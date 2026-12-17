@@ -47,5 +47,10 @@
     "link": "Configuración",
     "title": "Configuración",
     "save": "Guardar"
+  },
+  "household": {
+    "title": "Hogar",
+    "timeZone": "Zona horaria",
+    "save": "Guardar hogar"
   }
 }

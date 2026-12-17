@@ -47,5 +47,10 @@
     "link": "Settings",
     "title": "Settings",
     "save": "Save"
+  },
+  "household": {
+    "title": "Household",
+    "timeZone": "Time zone",
+    "save": "Save household"
   }
 }

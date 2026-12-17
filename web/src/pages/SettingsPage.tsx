@@ -7,6 +7,7 @@ import { useAuth } from "../auth/context";
 import Button from "../components/Button";
 import Card from "../components/Card";
 import LanguageSwitch from "../components/LanguageSwitch";
+import HouseholdForm from "../household/HouseholdForm";
 
 export default function SettingsPage() {
   const { t } = useTranslation();
@@ -43,6 +44,7 @@ export default function SettingsPage() {
           {t("settings.save")}
         </Button>
       </div>
+      {me!.household && <HouseholdForm householdId={me!.household.id} />}
     </Card>
   );
 }
