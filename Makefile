@@ -78,6 +78,7 @@ endif
 run: db
 	mise exec -- pnpm --dir web build
 	uv run python manage.py migrate --noinput
+	mise exec -- uv run python -m devtools schema
 	GIT_SHA=$$(git rev-parse --short HEAD) uv run python manage.py runserver $(PORT)
 
 shell: db
