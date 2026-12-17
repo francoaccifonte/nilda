@@ -21,7 +21,7 @@ DATABASE_URL ?= postgres://nilda@localhost:5432/$(DB_NAME)
 SESSION_COOKIE_NAME ?= sessionid_$(DB_NAME)
 export SECRET_KEY DEBUG ALLOWED_HOSTS DATABASE_URL SESSION_COOKIE_NAME
 
-.PHONY: setup db db-reset fmt lint test run shell build smoke push deploy
+.PHONY: setup db db-reset db-promote fmt lint test run shell build smoke push deploy
 
 setup:
 	git config core.hooksPath .githooks
@@ -37,6 +37,9 @@ db:
 
 db-reset:
 	mise exec -- uv run python -m devtools reset
+
+db-promote:
+	mise exec -- uv run python -m devtools promote
 
 fmt:
 	uv run ruff format .

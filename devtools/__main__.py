@@ -6,9 +6,10 @@ import sys
 from urllib.parse import urlparse
 
 from devtools.clone import clone
+from devtools.promote import promote
 from devtools.reset import reset
 
-COMMANDS = {"clone": clone, "reset": reset}
+COMMANDS = {"clone": clone, "reset": reset, "promote": promote}
 
 url = urlparse(os.environ["DATABASE_URL"])
 os.environ.update(
