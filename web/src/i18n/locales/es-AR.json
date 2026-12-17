@@ -47,5 +47,28 @@
     "link": "Configuración",
     "title": "Configuración",
     "save": "Guardar"
+  },
+  "planDefaults": {
+    "title": "Planes por defecto",
+    "startWeekday": "Día de inicio",
+    "lengthDays": "Duración en días",
+    "mealTypes": "Comidas a planificar",
+    "save": "Guardar valores del plan",
+    "saved": "Guardado.",
+    "weekdays": {
+      "0": "Lunes",
+      "1": "Martes",
+      "2": "Miércoles",
+      "3": "Jueves",
+      "4": "Viernes",
+      "5": "Sábado",
+      "6": "Domingo"
+    },
+    "mealType": {
+      "breakfast": "Desayuno",
+      "lunch": "Almuerzo",
+      "dinner": "Cena",
+      "snack": "Colación"
+    }
   }
 }
