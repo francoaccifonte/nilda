@@ -124,7 +124,8 @@ Enforced by `tach.toml`.
 | B1B | Auth UI | done |
 | B1C | Invites | done |
 | B1D | User language | done |
-| B1E | Household settings | todo |
+| B1E | Household name and time zone | todo |
+| B1F | Plan defaults | todo |
 | B2 | Food catalog (USDA + custom) | todo |
 | B3 | Daily meal log | todo |
 | B4 | Recipe manager + home made meals | todo |
