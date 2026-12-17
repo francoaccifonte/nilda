@@ -2,27 +2,31 @@ import { fireEvent, render, screen } from "@testing-library/react";
 
 import SelectField from "./SelectField";
 
-test("labels its options and reports the choice", () => {
+const OPTIONS = [
+  { value: "a", label: "Apple" },
+  { value: "b", label: "Banana" },
+];
+
+test("labels the select and reports the choice", () => {
   const onChange = vi.fn();
   render(
     <SelectField
-      label="Zone"
-      options={["UTC", "Europe/Madrid"]}
-      defaultValue="UTC"
+      label="Fruit"
+      options={OPTIONS}
+      defaultValue="a"
       onChange={(event) => onChange(event.target.value)}
     />,
   );
 
-  fireEvent.change(screen.getByLabelText("Zone"), {
-    target: { value: "Europe/Madrid" },
-  });
+  const select = screen.getByRole("combobox", { name: "Fruit" });
+  expect(select).toHaveValue("a");
+  fireEvent.change(select, { target: { value: "b" } });
 
-  expect(screen.getAllByRole("option")).toHaveLength(2);
-  expect(onChange).toHaveBeenCalledWith("Europe/Madrid");
+  expect(onChange).toHaveBeenCalledWith("b");
 });
 
 test("can be disabled", () => {
-  render(<SelectField label="Zone" options={[]} disabled />);
+  render(<SelectField label="Fruit" options={[]} disabled />);
 
-  expect(screen.getByLabelText("Zone")).toBeDisabled();
+  expect(screen.getByLabelText("Fruit")).toBeDisabled();
 });

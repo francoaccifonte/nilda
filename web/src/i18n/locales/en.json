@@ -48,6 +48,29 @@
     "title": "Settings",
     "save": "Save"
   },
+  "planDefaults": {
+    "title": "Plan defaults",
+    "startWeekday": "Start day",
+    "lengthDays": "Length in days",
+    "mealTypes": "Meals planned",
+    "save": "Save plan defaults",
+    "saved": "Saved.",
+    "weekdays": {
+      "0": "Monday",
+      "1": "Tuesday",
+      "2": "Wednesday",
+      "3": "Thursday",
+      "4": "Friday",
+      "5": "Saturday",
+      "6": "Sunday"
+    },
+    "mealType": {
+      "breakfast": "Breakfast",
+      "lunch": "Lunch",
+      "dinner": "Dinner",
+      "snack": "Snack"
+    }
+  },
   "household": {
     "title": "Household",
     "timeZone": "Time zone",

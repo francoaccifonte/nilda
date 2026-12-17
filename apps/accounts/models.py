@@ -88,3 +88,17 @@ class Invite(models.Model):
 
     def __str__(self) -> str:
         return f"invite to {self.household}"
+
+
+class PlanDefaults(models.Model):
+    """No row means the domain defaults."""
+
+    household = models.OneToOneField(Household, on_delete=models.CASCADE)
+    start_weekday = models.PositiveSmallIntegerField()
+    length_days = models.PositiveSmallIntegerField()
+    meal_types = models.JSONField()
+
+    objects = HouseholdQuerySet.as_manager()
+
+    def __str__(self) -> str:
+        return f"plan defaults of {self.household}"

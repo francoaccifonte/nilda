@@ -84,7 +84,7 @@ export default function HouseholdForm({
       />
       <SelectField
         label={t("household.timeZone")}
-        options={timeZones}
+        options={timeZones.map((zone) => ({ value: zone, label: zone }))}
         value={household.time_zone}
         onChange={(e) =>
           setHousehold({ ...household, time_zone: e.target.value })

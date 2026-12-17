@@ -5,6 +5,10 @@ import SettingsPage from "./SettingsPage";
 
 afterEach(() => vi.unstubAllGlobals());
 
+const PLAN_DEFAULTS: Reply[] = [
+  [200, { start_weekday: 6, length_days: 7, meal_types: ["lunch"] }],
+];
+
 function saveSpanish(reply: Reply) {
   const fetch = stubApi({ "/auth/me": [reply] });
   const reload = vi.fn();
@@ -47,10 +51,31 @@ test("ends the session when it has expired", async () => {
   expect(reload).not.toHaveBeenCalled();
 });
 
+test("has the plan defaults of the active household", async () => {
+  stubApi({
+    "/households/1": [[200, { id: 1, name: "Casa", time_zone: "UTC" }]],
+    "/time-zones": [[200, ["UTC"]]],
+    "/households/1/plan-defaults": [[404, { detail: "Not Found" }]],
+  });
+  renderWithAuth(<SettingsPage />, { me: ME });
+
+  expect(
+    screen.getByRole("heading", { name: "Plan defaults" }),
+  ).toBeInTheDocument();
+  expect(await screen.findByRole("alert")).toHaveTextContent("Not Found");
+});
+
+test("has no plan defaults without an active household", () => {
+  renderWithAuth(<SettingsPage />, { me: { ...ME, household: null } });
+
+  expect(screen.queryByRole("heading", { name: "Plan defaults" })).toBeNull();
+});
+
 test("edits the active household", async () => {
   stubApi({
     "/households/1": [[200, { id: 1, name: "Casa", time_zone: "UTC" }]],
     "/time-zones": [[200, ["UTC"]]],
+    "/households/1/plan-defaults": PLAN_DEFAULTS,
   });
   renderWithAuth(<SettingsPage />, { me: ME });
 
@@ -60,7 +85,11 @@ test("edits the active household", async () => {
 });
 
 test("keeps the language setting when the household fails to load", async () => {
-  stubApi({ "/households/1": [[500]], "/time-zones": [[500]] });
+  stubApi({
+    "/households/1": [[500]],
+    "/time-zones": [[500]],
+    "/households/1/plan-defaults": PLAN_DEFAULTS,
+  });
   renderWithAuth(<SettingsPage />, { me: ME });
 
   expect(await screen.findByRole("alert")).toHaveTextContent(
