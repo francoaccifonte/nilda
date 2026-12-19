@@ -10,6 +10,7 @@ DB_CREATE := uv run python -m devtools clone
 endif
 PGDATA := $(MAIN)/.pgdata
 PORT ?= 8000
+CHECKED = $$(git ls-files -co --exclude-standard '*.py' 'web/src/*.ts' 'web/src/*.tsx')
 
 -include $(MAIN)/.env.deploy
 export HOMELAB_HOSTNAME PORTAINER_URL PORTAINER_API_KEY
@@ -57,7 +58,9 @@ lint:
 	mise exec -- pnpm --dir web lint
 	mise exec -- hadolint Dockerfile
 	mise exec -- actionlint
-	mise exec -- shellcheck deploy/*.sh .githooks/pre-push
+	mise exec -- shellcheck deploy/*.sh scripts/*.sh .githooks/pre-push
+	scripts/check-file-length.sh
+	uv run python -m devtools.checks.mirrored_tests $(CHECKED)
 
 test: db
 ifeq ($(T),)
