@@ -57,7 +57,8 @@ lint:
 	mise exec -- pnpm --dir web lint
 	mise exec -- hadolint Dockerfile
 	mise exec -- actionlint
-	mise exec -- shellcheck deploy/*.sh .githooks/pre-push
+	mise exec -- shellcheck deploy/*.sh scripts/*.sh .githooks/pre-push
+	scripts/check-file-length.sh
 
 test: db
 ifeq ($(T),)
