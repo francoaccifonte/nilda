@@ -22,6 +22,8 @@ def write(path: str, source: str = "def f(): ...\n") -> str:
         ("apps/accounts/views/me.py", "apps/accounts/tests/views/test_me.py"),
         ("nilda/health.py", "nilda/tests/test_health.py"),
         ("web/src/components/Tabs.tsx", "web/src/components/Tabs.test.tsx"),
+        ("web/src/auth/context.ts", "web/src/auth/context.test.ts"),
+        ("web/src/auth/context.ts", "web/src/auth/context.test.tsx"),
     ],
 )
 def test_file_with_its_mirrored_test_passes(source: str, test: str) -> None:
