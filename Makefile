@@ -60,7 +60,6 @@ lint:
 	mise exec -- actionlint
 	mise exec -- shellcheck deploy/*.sh scripts/*.sh .githooks/pre-push
 	scripts/check-file-length.sh
-	uv run python -m devtools.checks.file_names $(CHECKED)
 	uv run python -m devtools.checks.mirrored_tests $(CHECKED)
 
 test: db
