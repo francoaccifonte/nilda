@@ -9,7 +9,15 @@ import re
 import sys
 from pathlib import Path
 
-EXEMPT = {"__init__.py", "__main__.py", "apps.py", "conftest.py", "urls.py", "wsgi.py"}
+EXEMPT = {
+    "__init__.py",
+    "__main__.py",
+    "apps.py",
+    "conftest.py",
+    "manage.py",
+    "urls.py",
+    "wsgi.py",
+}
 FRAMEWORK_BASES = {"Model", "AbstractBaseUser", "AbstractUser", "UseCase"}
 TS_EXPORT = re.compile(
     r"^export\s+(?:default\s+)?(?:async\s+)?"
