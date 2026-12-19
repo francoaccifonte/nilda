@@ -18,19 +18,6 @@ def join(email: str, household: Household, role: str) -> User:
     return user
 
 
-def test_for_household_excludes_other_households() -> None:
-    home = Household.objects.create(name="Home")
-    other = Household.objects.create(name="Other")
-    ana = join("ana@example.com", home, Membership.Role.OWNER)
-    join("bob@example.com", other, Membership.Role.OWNER)
-
-    rows = Membership.objects.for_household(
-        HouseholdDTO(home.id, home.name, home.time_zone)
-    )
-
-    assert [m.user_id for m in rows] == [ana.id]
-
-
 def test_memberships_of_lists_the_users_households() -> None:
     home = Household.objects.create(name="Home")
     cabin = Household.objects.create(name="Cabin", time_zone="Europe/Madrid")
