@@ -4,6 +4,7 @@ import pytest
 from django.db import IntegrityError
 
 from apps.accounts.models import Household
+from apps.accounts.public.dtos import HouseholdDTO
 from apps.catalog.models import Food
 
 pytestmark = pytest.mark.django_db
@@ -57,3 +58,23 @@ def test_a_custom_food_belongs_to_a_household() -> None:
 
 def test_is_shown_by_name() -> None:
     assert str(Food(name="Tomate")) == "Tomate"
+
+
+def test_visible_to_shows_curated_and_own_custom_foods() -> None:
+    home = Household.objects.create(name="Home")
+    other = Household.objects.create(name="Other")
+    tomate = Food.objects.create(name="Tomate", source="usda", usda_id=1)
+    mine = Food.objects.create(name="Alfajor", source="custom", household=home)
+    Food.objects.create(name="Budín", source="custom", household=other)
+
+    visible = Food.objects.visible_to(HouseholdDTO(home.id, home.name, "UTC"))
+
+    assert set(visible) == {tomate, mine}
+
+
+def test_without_a_household_only_curated_foods_are_visible() -> None:
+    home = Household.objects.create(name="Home")
+    tomate = Food.objects.create(name="Tomate", source="usda", usda_id=1)
+    Food.objects.create(name="Alfajor", source="custom", household=home)
+
+    assert list(Food.objects.visible_to(None)) == [tomate]
