@@ -126,7 +126,7 @@ Enforced by `tach.toml`.
 | B1D | User language | done |
 | B1E | Household name and time zone | todo |
 | B1F | Plan defaults | todo |
-| B2A | Food catalog (curated USDA foods) | todo |
+| B2A | Food catalog (curated USDA foods) | done |
 | B2B | Custom foods | todo |
 | B3 | Daily meal log | todo |
 | B4 | Recipe manager + home made meals | todo |
