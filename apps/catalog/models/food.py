@@ -1,0 +1,46 @@
+from typing import Any
+
+from django.db import models
+from django.db.models import Q
+
+from apps.catalog.domain.search_text import search_text
+
+
+class Food(models.Model):
+    """Nutrients are per 100 g; null means unknown."""
+
+    class Source(models.TextChoices):
+        USDA = "usda"
+        CUSTOM = "custom"
+
+    name = models.CharField(max_length=200)
+    search_name = models.CharField(max_length=200, editable=False)
+    source = models.CharField(max_length=10, choices=Source)
+    usda_id = models.PositiveIntegerField(null=True, unique=True)
+    household = models.ForeignKey(
+        "accounts.Household", null=True, on_delete=models.CASCADE
+    )
+    kcal = models.FloatField(null=True)
+    protein_g = models.FloatField(null=True)
+    carbs_g = models.FloatField(null=True)
+    fat_g = models.FloatField(null=True)
+    fiber_g = models.FloatField(null=True)
+    sugar_g = models.FloatField(null=True)
+    sat_fat_g = models.FloatField(null=True)
+    sodium_mg = models.FloatField(null=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(source="usda", usda_id__isnull=False, household=None)
+                | Q(source="custom", usda_id=None, household__isnull=False),
+                name="food_source_matches_owner",
+            )
+        ]
+
+    def __str__(self) -> str:
+        return self.name
+
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        self.search_name = search_text(self.name)
+        super().save(*args, **kwargs)

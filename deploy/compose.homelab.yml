@@ -5,7 +5,7 @@ services:
 
   migrate:
     image: ghcr.io/francoaccifonte/nilda:${NILDA_SHA:?}
-    command: ["python", "manage.py", "migrate", "--noinput"]
+    command: ["sh", "-c", "python manage.py migrate --noinput && python manage.py load_foods"]
     depends_on:
       db:
         condition: service_healthy

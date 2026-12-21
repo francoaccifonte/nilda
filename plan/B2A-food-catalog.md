@@ -17,3 +17,12 @@
 - Search answers in < 300 ms on the homelab host.
 
 ## Handoff notes
+- `catalog.Food` (one model file); `search_name` is the name lowercased without accents, set in `save()`.
+  A check constraint ties `source` to its owner: `usda` has `usda_id` and no household, `custom` the reverse.
+- Seed: `apps/catalog/seed/foods.csv` (390 foods, nutrients from USDA SR Legacy 2018-04). Edit a row and deploy
+  to fix it; `load_foods` upserts by `usda_id` in one query and never deletes. The homelab `migrate` service runs it;
+  so does `make run`. `.csv` files are exempt from the line-length check.
+- API: `GET /api/v1/foods?q=` (up to 50 `{id, name}`, blank query → `[]`), `GET /api/v1/foods/{id}` (nutrients
+  per 100 g, null = unknown). Both require a session and only see curated foods.
+- SPA: `pages/FoodsPage` (query kept in `?q=`, search on submit), `pages/FoodPage`; API calls in `api/foods.ts`;
+  "Foods" link in the header.
