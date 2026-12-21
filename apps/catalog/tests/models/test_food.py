@@ -1,0 +1,59 @@
+from typing import Any
+
+import pytest
+from django.db import IntegrityError
+
+from apps.accounts.models import Household
+from apps.catalog.models import Food
+
+pytestmark = pytest.mark.django_db
+
+
+def test_saving_stores_the_name_as_search_compares_it() -> None:
+    food = Food.objects.create(name="Puré de Tomate", source="usda", usda_id=1)
+
+    assert food.search_name == "pure de tomate"
+
+
+def test_nutrients_default_to_unknown() -> None:
+    food = Food.objects.create(name="Agua", source="usda", usda_id=1)
+
+    assert food.kcal is None
+    assert food.sodium_mg is None
+
+
+def test_a_usda_food_is_stored_once() -> None:
+    Food.objects.create(name="Tomate", source="usda", usda_id=1)
+
+    with pytest.raises(IntegrityError):
+        Food.objects.create(name="Tomate perita", source="usda", usda_id=1)
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {"source": "usda"},
+        {"source": "usda", "usda_id": 1, "household": True},
+        {"source": "custom"},
+        {"source": "custom", "usda_id": 1, "household": True},
+        {"source": "off", "usda_id": 1},
+    ],
+)
+def test_the_source_matches_the_owner(fields: dict[str, Any]) -> None:
+    if fields.pop("household", False):
+        fields["household"] = Household.objects.create(name="Home")
+
+    with pytest.raises(IntegrityError):
+        Food.objects.create(name="Tomate", **fields)
+
+
+def test_a_custom_food_belongs_to_a_household() -> None:
+    home = Household.objects.create(name="Home")
+
+    food = Food.objects.create(name="Alfajor", source="custom", household=home)
+
+    assert food.household == home
+
+
+def test_is_shown_by_name() -> None:
+    assert str(Food(name="Tomate")) == "Tomate"
