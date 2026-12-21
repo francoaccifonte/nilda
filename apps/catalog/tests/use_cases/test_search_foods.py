@@ -1,0 +1,63 @@
+import pytest
+
+from apps.accounts.models import Household
+from apps.catalog.models import Food
+from apps.catalog.tests.conftest import MakeFood
+from apps.catalog.use_cases.search_foods import LIMIT, SearchFoods
+
+pytestmark = pytest.mark.django_db
+
+
+def names(query: str) -> list[str]:
+    result = SearchFoods.perform_or_raise(query=query).result
+    assert result is not None
+    return [food.name for food in result]
+
+
+def test_matches_every_word_in_any_order(curated_food: MakeFood) -> None:
+    curated_food("Pechuga de pollo, cruda")
+    curated_food("Pechuga de pavo, cruda")
+    curated_food("Muslo de pollo, crudo")
+
+    assert names("pollo pechuga") == ["Pechuga de pollo, cruda"]
+    assert names("pechuga") == ["Pechuga de pavo, cruda", "Pechuga de pollo, cruda"]
+
+
+def test_ignores_case_and_accents(curated_food: MakeFood) -> None:
+    curated_food("Puré de tomate")
+
+    assert names("PURE") == ["Puré de tomate"]
+    assert names("puré") == ["Puré de tomate"]
+
+
+def test_matches_part_of_a_word(curated_food: MakeFood) -> None:
+    curated_food("Zanahoria")
+
+    assert names("zanah") == ["Zanahoria"]
+
+
+@pytest.mark.parametrize("query", ["", "   "])
+def test_a_blank_query_finds_nothing(curated_food: MakeFood, query: str) -> None:
+    curated_food("Tomate")
+
+    assert names(query) == []
+
+
+def test_finds_nothing_without_a_match(curated_food: MakeFood) -> None:
+    curated_food("Tomate")
+
+    assert names("pechuga") == []
+
+
+def test_leaves_out_custom_foods(curated_food: MakeFood) -> None:
+    home = Household.objects.create(name="Home")
+    Food.objects.create(name="Tomate de la huerta", source="custom", household=home)
+
+    assert names("tomate") == []
+
+
+def test_returns_at_most_the_limit(curated_food: MakeFood) -> None:
+    for number in range(LIMIT + 1):
+        curated_food(f"Queso {number:02}")
+
+    assert len(names("queso")) == LIMIT
