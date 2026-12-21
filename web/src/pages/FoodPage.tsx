@@ -1,33 +1,14 @@
-import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 
-import { errorDetail, GENERIC_ERROR } from "../api/errors";
-import { getFood, NUTRIENTS, type Food } from "../api/foods";
-import { useAuth } from "../auth/context";
+import { NUTRIENTS } from "../api/foods";
 import Card from "../components/Card";
+import { useFood } from "../foods/useFood";
 
 export default function FoodPage() {
   const { t, i18n } = useTranslation();
   const { id } = useParams();
-  const { setMe } = useAuth();
-  const [food, setFood] = useState<Food | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let current = true;
-    getFood(Number(id))
-      .then(({ status, data }) => {
-        if (!current) return;
-        if (status === 401) return setMe(null);
-        if (status !== 200) return setError(errorDetail(data));
-        setFood(data as Food);
-      })
-      .catch(() => current && setError(GENERIC_ERROR));
-    return () => {
-      current = false;
-    };
-  }, [id, setMe]);
+  const { food, error } = useFood(Number(id));
 
   const number = new Intl.NumberFormat(i18n.resolvedLanguage, {
     maximumFractionDigits: 1,
@@ -70,7 +51,14 @@ export default function FoodPage() {
           ))}
         </tbody>
       </table>
-      {back}
+      <div className="flex gap-3">
+        {back}
+        {food.source === "custom" && (
+          <Link to={`/foods/${food.id}/edit/`} className="underline">
+            {t("foods.edit")}
+          </Link>
+        )}
+      </div>
     </Card>
   );
 }
