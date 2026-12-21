@@ -25,3 +25,15 @@ export const searchFoods = (query: string) =>
   apiFetch(`/foods?q=${encodeURIComponent(query)}`);
 
 export const getFood = (id: number) => apiFetch(`/foods/${id}`);
+
+/** A package label: the nutrients are per `grams` g. */
+export type FoodLabel = { name: string; grams: number } & Record<
+  Nutrient,
+  number | null
+>;
+
+export const createFood = (body: FoodLabel) =>
+  apiFetch("/foods", { method: "POST", body });
+
+export const updateFood = (id: number, body: FoodLabel) =>
+  apiFetch(`/foods/${id}`, { method: "PATCH", body });

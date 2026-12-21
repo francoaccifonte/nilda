@@ -46,6 +46,22 @@ test("links back to the search", async () => {
   ).toHaveAttribute("href", "/foods/");
 });
 
+test("offers to edit a custom food only", async () => {
+  open([200, { ...TOMATE, source: "custom" }]);
+
+  expect(await screen.findByRole("link", { name: "Edit" })).toHaveAttribute(
+    "href",
+    "/foods/1/edit/",
+  );
+});
+
+test("a curated food offers no edit", async () => {
+  open([200, TOMATE]);
+
+  await screen.findByRole("heading", { name: "Tomate" });
+  expect(screen.queryByRole("link", { name: "Edit" })).toBeNull();
+});
+
 test.each<[string, Reply, string]>([
   ["a missing food", [404, { detail: "Not Found" }], "Not Found"],
   ["a server error", [500], "Something went wrong. Try again."],

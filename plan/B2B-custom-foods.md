@@ -13,3 +13,10 @@
 - Another household neither finds nor edits it (cross-household isolation test); curated foods reject edits.
 
 ## Handoff notes
+- API: `POST /api/v1/foods` and `PATCH /api/v1/foods/{id}` take a label `{name, grams = 100, <nutrients>}`; the
+  values are stored per 100 g (`catalog/domain/food_label.py`). A PATCH replaces every value: a nutrient left out
+  becomes unknown. Curated food → 403, another household's food → 404, no active household → 403.
+- `Food.objects.visible_to(household)`: curated foods plus the household's custom foods; search and detail use it.
+- SPA: `foods/FoodForm` (shared by `/foods/new/` and `/foods/:id/edit/`, opens the food once saved),
+  `foods/useFood` (loads a food; also used by `FoodPage`). "Edit" shows on custom foods only.
+- `renderWithAuth` renders any unlisted route as "at <path>", for tests that navigate.

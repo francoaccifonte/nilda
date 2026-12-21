@@ -1,6 +1,7 @@
 import pytest
 
 from apps.accounts.models import Household
+from apps.accounts.public.dtos import HouseholdDTO
 from apps.catalog.models import Food
 from apps.catalog.tests.conftest import MakeFood
 from apps.catalog.use_cases.search_foods import LIMIT, SearchFoods
@@ -8,8 +9,8 @@ from apps.catalog.use_cases.search_foods import LIMIT, SearchFoods
 pytestmark = pytest.mark.django_db
 
 
-def names(query: str) -> list[str]:
-    result = SearchFoods.perform_or_raise(query=query).result
+def names(query: str, household: HouseholdDTO | None = None) -> list[str]:
+    result = SearchFoods.perform_or_raise(query=query, household=household).result
     assert result is not None
     return [food.name for food in result]
 
@@ -49,11 +50,17 @@ def test_finds_nothing_without_a_match(curated_food: MakeFood) -> None:
     assert names("pechuga") == []
 
 
-def test_leaves_out_custom_foods(curated_food: MakeFood) -> None:
+def test_finds_the_households_custom_foods_only(curated_food: MakeFood) -> None:
     home = Household.objects.create(name="Home")
+    other = Household.objects.create(name="Other")
+    curated_food("Tomate")
     Food.objects.create(name="Tomate de la huerta", source="custom", household=home)
+    Food.objects.create(name="Tomate seco", source="custom", household=other)
 
-    assert names("tomate") == []
+    found = names("tomate", HouseholdDTO(home.id, home.name, home.time_zone))
+
+    assert found == ["Tomate", "Tomate de la huerta"]
+    assert names("tomate") == ["Tomate"]
 
 
 def test_returns_at_most_the_limit(curated_food: MakeFood) -> None:

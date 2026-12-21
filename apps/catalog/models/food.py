@@ -3,7 +3,17 @@ from typing import Any
 from django.db import models
 from django.db.models import Q
 
+from apps.accounts.public.dtos import HouseholdDTO
+from apps.accounts.public.tenancy import HouseholdQuerySet
 from apps.catalog.domain.search_text import search_text
+
+
+class FoodQuerySet(HouseholdQuerySet["Food"]):
+    def visible_to(self, household: HouseholdDTO | None) -> FoodQuerySet:
+        """Curated foods, plus the household's custom foods."""
+        if household is None:
+            return self.filter(household=None)
+        return self.filter(Q(household=None) | Q(household_id=household.id))
 
 
 class Food(models.Model):
@@ -28,6 +38,8 @@ class Food(models.Model):
     sugar_g = models.FloatField(null=True)
     sat_fat_g = models.FloatField(null=True)
     sodium_mg = models.FloatField(null=True)
+
+    objects = FoodQuerySet.as_manager()
 
     class Meta:
         constraints = [
