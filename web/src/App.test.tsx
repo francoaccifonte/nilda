@@ -3,7 +3,7 @@ import { MemoryRouter } from "react-router";
 
 import App from "./App";
 import AuthProvider from "./auth/AuthProvider";
-import { ME } from "./test-utils";
+import { ME, TOMATE } from "./test-utils";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -111,6 +111,26 @@ test("a logged-in user opens the settings page", async () => {
   fireEvent.click(await screen.findByRole("link", { name: "Settings" }));
 
   expect(await heading("Settings")).toBeInTheDocument();
+});
+
+test("a logged-in user searches foods and opens one", async () => {
+  renderAt("/", {
+    "/api/v1/auth/me": [200, ME],
+    "/api/v1/foods?q=tomate": [200, [{ id: 7, name: "Tomate" }]],
+    "/api/v1/foods/7": [200, { ...TOMATE, id: 7 }],
+  });
+
+  fireEvent.click(await screen.findByRole("link", { name: "Foods" }));
+  await submit("Search", { "Search foods": "tomate" });
+  fireEvent.click(await screen.findByRole("link", { name: "Tomate" }));
+
+  expect(await heading("Tomate")).toBeInTheDocument();
+});
+
+test("a visitor is sent from the foods page to the login page", async () => {
+  renderAt("/foods/");
+
+  expect(await heading("Log in")).toBeInTheDocument();
 });
 
 test("a visitor is sent from the settings page to the login page", async () => {

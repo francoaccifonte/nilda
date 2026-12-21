@@ -14,6 +14,21 @@ export const ME = {
   households: [CASA],
 };
 
+/** A curated food, as the API returns it. */
+export const TOMATE = {
+  id: 1,
+  name: "Tomate",
+  source: "usda",
+  kcal: 18,
+  protein_g: 0.88,
+  carbs_g: 3.89,
+  fat_g: 0.2,
+  fiber_g: 1.2,
+  sugar_g: null,
+  sat_fat_g: 0.028,
+  sodium_mg: 5,
+};
+
 /** A status and JSON body, or "offline" for a network failure. */
 export type Reply = [number, object?] | "offline";
 
