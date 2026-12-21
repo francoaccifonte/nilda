@@ -1,7 +1,9 @@
+from typing import Any
+
 import pytest
 from django.test import Client
 
-from apps.accounts.public.testing import MemberClient
+from apps.accounts.public.testing import AssertIsolated, MemberClient
 from apps.catalog.tests.conftest import MakeFood
 
 pytestmark = pytest.mark.django_db
@@ -62,6 +64,105 @@ def test_detail_of_a_missing_food_is_not_found(member_client: MemberClient) -> N
     assert response.json() == {"detail": "Not Found"}
 
 
+LABEL = {"name": "Alfajor", "grams": 30, "kcal": 120, "fat_g": 6}
+
+
+def create(client: Client, body: dict[str, Any]) -> Any:
+    return client.post("/api/v1/foods", body, content_type="application/json")
+
+
+def update(client: Client, food_id: int, body: dict[str, Any]) -> Any:
+    return client.patch(
+        f"/api/v1/foods/{food_id}", body, content_type="application/json"
+    )
+
+
+def test_a_label_is_saved_per_100_g(member_client: MemberClient) -> None:
+    client, _ = member_client("ana@example.com", "Home")
+
+    response = create(client, LABEL)
+
+    assert response.status_code == 201
+    food = response.json()
+    assert (food["name"], food["source"], food["kcal"], food["fat_g"]) == (
+        "Alfajor",
+        "custom",
+        400,
+        20,
+    )
+    assert food["protein_g"] is None
+    assert client.get("/api/v1/foods", {"q": "alfajor"}).json() == [
+        {"id": food["id"], "name": "Alfajor"}
+    ]
+
+
+def test_grams_default_to_100(member_client: MemberClient) -> None:
+    client, _ = member_client("ana@example.com", "Home")
+
+    assert create(client, {"name": "Alfajor", "kcal": 400}).json()["kcal"] == 400
+
+
+def test_an_invalid_label_is_rejected(member_client: MemberClient) -> None:
+    client, _ = member_client("ana@example.com", "Home")
+
+    response = create(client, LABEL | {"grams": 0})
+
+    assert response.status_code == 422
+    assert response.json() == {"detail": "Grams must be more than 0"}
+
+
+def test_a_member_edits_a_custom_food(member_client: MemberClient) -> None:
+    client, _ = member_client("ana@example.com", "Home")
+    food_id = create(client, LABEL).json()["id"]
+
+    response = update(client, food_id, {"name": "Alfajor triple", "kcal": 450})
+
+    assert response.status_code == 200
+    assert (response.json()["name"], response.json()["kcal"]) == ("Alfajor triple", 450)
+    assert response.json()["fat_g"] is None
+
+
+def test_a_curated_food_is_read_only(
+    member_client: MemberClient, curated_food: MakeFood
+) -> None:
+    client, _ = member_client("ana@example.com", "Home")
+    tomate = curated_food("Tomate")
+
+    response = update(client, tomate.id, LABEL)
+
+    assert response.status_code == 403
+    assert response.json() == {"detail": "Curated foods can't be edited"}
+
+
+def test_another_households_custom_food_is_isolated(
+    member_client: MemberClient, assert_isolated: AssertIsolated
+) -> None:
+    client, _ = member_client("ana@example.com", "Home")
+    other_client, _ = member_client("bob@example.com", "Other")
+    own_id = create(client, LABEL).json()["id"]
+    other_id = create(other_client, LABEL | {"name": "Alfajor de Bob"}).json()["id"]
+
+    assert_isolated(client, "/api/v1/foods/{id}", own_id, other_id)
+    assert client.get("/api/v1/foods", {"q": "bob"}).json() == []
+    assert update(client, other_id, LABEL).status_code == 404
+    assert other_client.get(f"/api/v1/foods/{other_id}").json()["name"] == (
+        "Alfajor de Bob"
+    )
+
+
 @pytest.mark.parametrize("path", ["/api/v1/foods?q=tomate", "/api/v1/foods/1"])
 def test_requires_a_session(path: str) -> None:
     assert Client().get(path).status_code == 401
+
+
+def test_saving_requires_a_session() -> None:
+    assert create(Client(), LABEL).status_code == 401
+    assert update(Client(), 1, LABEL).status_code == 401
+
+
+def test_saving_requires_a_csrf_token(member_client: MemberClient) -> None:
+    client, _ = member_client("ana@example.com", "Home")
+    strict = Client(enforce_csrf_checks=True)
+    strict.cookies = client.cookies
+
+    assert create(strict, LABEL).status_code == 403
