@@ -33,6 +33,15 @@ test("lists the foods matching the search, linked to their page", async () => {
   expect(link).toHaveAttribute("href", "/foods/3/");
 });
 
+test("links to the new food form", () => {
+  open();
+
+  expect(screen.getByRole("link", { name: "New food" })).toHaveAttribute(
+    "href",
+    "/foods/new/",
+  );
+});
+
 test("says so when nothing matches", async () => {
   open({ "/foods?q=xyz": [[200, []]] });
 

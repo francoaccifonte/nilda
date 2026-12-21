@@ -54,6 +54,9 @@ export default function FoodsPage() {
           action={<Button type="submit">{t("foods.searchButton")}</Button>}
         />
       </form>
+      <Link to="/foods/new/" className="mb-3 inline-block underline">
+        {t("foods.new")}
+      </Link>
       {error && (
         <p role="alert" className="text-red-700">
           {error}

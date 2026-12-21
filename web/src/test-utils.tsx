@@ -1,6 +1,6 @@
 import { render } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { MemoryRouter, Route, Routes } from "react-router";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 
 import type { Me } from "./api/auth";
 import { AuthContext } from "./auth/context";
@@ -51,6 +51,10 @@ export function stubApi(replies: Record<string, Reply[]> = {}) {
   return fetch;
 }
 
+function CurrentPath() {
+  return `at ${useLocation().pathname}`;
+}
+
 /**
  * Renders with a fake session, at "/start" or `path` matching `route`; other
  * routes show their path.
@@ -67,6 +71,7 @@ export function renderWithAuth(
           <Route path={route} element={ui} />
           <Route path="/" element="at /" />
           <Route path="/accounts/login/" element="at /accounts/login/" />
+          <Route path="*" element={<CurrentPath />} />
         </Routes>
       </MemoryRouter>
     </AuthContext>,

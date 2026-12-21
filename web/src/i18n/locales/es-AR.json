@@ -95,6 +95,12 @@
       "sugar_g": "Azúcares (g)",
       "sat_fat_g": "Grasas saturadas (g)",
       "sodium_mg": "Sodio (mg)"
-    }
+    },
+    "new": "Nuevo alimento",
+    "edit": "Editar",
+    "editTitle": "Editar {{name}}",
+    "name": "Nombre",
+    "grams": "Valores cada (g)",
+    "cancel": "Cancelar"
   }
 }

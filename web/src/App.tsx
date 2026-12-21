@@ -9,12 +9,14 @@ import RequireAuth from "./auth/RequireAuth";
 import BaseLayout from "./components/BaseLayout";
 import Button from "./components/Button";
 import DashboardPage from "./pages/DashboardPage";
+import EditFoodPage from "./pages/EditFoodPage";
 import FoodPage from "./pages/FoodPage";
 import FoodsPage from "./pages/FoodsPage";
 import HomePage from "./pages/HomePage";
 import HouseholdPickerPage from "./pages/HouseholdPickerPage";
 import InvitePage from "./pages/InvitePage";
 import LoginPage from "./pages/LoginPage";
+import NewFoodPage from "./pages/NewFoodPage";
 import SettingsPage from "./pages/SettingsPage";
 import SignUpPage from "./pages/SignUpPage";
 
@@ -82,6 +84,22 @@ export default function App() {
             element={
               <RequireAuth>
                 <FoodsPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/foods/new/"
+            element={
+              <RequireAuth>
+                <NewFoodPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/foods/:id/edit/"
+            element={
+              <RequireAuth>
+                <EditFoodPage />
               </RequireAuth>
             }
           />
