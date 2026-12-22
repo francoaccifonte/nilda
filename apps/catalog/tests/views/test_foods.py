@@ -4,6 +4,7 @@ import pytest
 from django.test import Client
 
 from apps.accounts.public.testing import AssertIsolated, MemberClient
+from apps.catalog.models import Portion
 from apps.catalog.tests.conftest import MakeFood
 
 pytestmark = pytest.mark.django_db
@@ -52,7 +53,20 @@ def test_detail_returns_nutrients_per_100_g(
         "sugar_g": None,
         "sat_fat_g": None,
         "sodium_mg": 5,
+        "portions": [],
     }
+
+
+def test_detail_lists_the_foods_portions(
+    member_client: MemberClient, curated_food: MakeFood
+) -> None:
+    client, _ = member_client("ana@example.com", "Home")
+    huevo = curated_food("Huevo")
+    large = Portion.objects.create(food=huevo, description="1 large", grams=50)
+
+    portions = client.get(f"/api/v1/foods/{huevo.id}").json()["portions"]
+
+    assert portions == [{"id": large.id, "description": "1 large", "grams": 50}]
 
 
 def test_detail_of_a_missing_food_is_not_found(member_client: MemberClient) -> None:
