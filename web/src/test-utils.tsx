@@ -83,3 +83,39 @@ export function renderWithAuth(
   );
   return { setMe };
 }
+
+const NO_TOTALS = {
+  kcal: 0,
+  protein_g: 0,
+  carbs_g: 0,
+  fat_g: 0,
+  incomplete: false,
+};
+
+/** A lunch line of 200 g of rice, as the API returns it. */
+export const ARROZ_LINE = {
+  id: 5,
+  meal_type: "lunch" as const,
+  ate_at: "13:00:00",
+  food_id: 3,
+  food_name: "Arroz blanco, cocido",
+  amount: 200,
+  totals: {
+    kcal: 260,
+    protein_g: 5.4,
+    carbs_g: 56.3,
+    fat_g: 0.6,
+    incomplete: false,
+  },
+};
+
+/** The log of `date`, as the API returns it: rice at lunch, else empty. */
+export function logDay(date = "2026-12-21") {
+  const meals = (["breakfast", "lunch", "dinner", "snack"] as const).map(
+    (meal_type) =>
+      meal_type === "lunch"
+        ? { meal_type, lines: [ARROZ_LINE], totals: ARROZ_LINE.totals }
+        : { meal_type, lines: [], totals: NO_TOTALS },
+  );
+  return { date, meals, totals: ARROZ_LINE.totals };
+}
