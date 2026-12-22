@@ -183,6 +183,27 @@ test("cancelling closes the edit without saving", () => {
   );
 });
 
+test("cancelling forgets the food picked", async () => {
+  stubApi({ "/foods?q=pera": [[200, [{ id: 4, name: "Pera" }]]] });
+  render(
+    <ul>
+      <LineItem line={ARROZ_LINE} apply={vi.fn(async () => true)} />
+    </ul>,
+  );
+  edit();
+  fireEvent.change(screen.getByRole("combobox", { name: "Food" }), {
+    target: { value: "pera" },
+  });
+  fireEvent.click(await screen.findByRole("option", { name: "Pera" }));
+
+  fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+  edit();
+
+  expect(screen.getByRole("combobox", { name: "Food" })).toHaveValue(
+    "Arroz blanco, cocido",
+  );
+});
+
 test("deletes without asking", async () => {
   const { fetch, apply } = open();
 

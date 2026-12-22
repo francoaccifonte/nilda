@@ -20,10 +20,8 @@ export default function LineItem({
 }) {
   const { t, i18n } = useTranslation();
   const [editing, setEditing] = useState(false);
-  const [food, setFood] = useState<FoodSummary | null>({
-    id: line.food_id,
-    name: line.food_name,
-  });
+  const ownFood = { id: line.food_id, name: line.food_name };
+  const [food, setFood] = useState<FoodSummary | null>(ownFood);
   const number = new Intl.NumberFormat(i18n.resolvedLanguage, {
     maximumFractionDigits: 1,
   });
@@ -78,7 +76,13 @@ export default function LineItem({
             <Button type="submit" disabled={!food}>
               {t("log.save")}
             </Button>
-            <Button variant="secondary" onClick={() => setEditing(false)}>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setFood(ownFood);
+                setEditing(false);
+              }}
+            >
               {t("log.cancel")}
             </Button>
           </div>
