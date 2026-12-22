@@ -29,3 +29,6 @@ infra/aws/terraform.tfvars
 
 # Claude Code worktrees
 .claude/worktrees/
+
+# Verification screenshots (devtools/browse.py)
+.screenshots/
