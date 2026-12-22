@@ -53,3 +53,4 @@ def test_grams_of_a_portion_of_another_food_is_none(
 
     assert grams_of(huevo.id, Unit.PORTION, 1, cup.id) is None
     assert grams_of(huevo.id, Unit.PORTION, 1, 0) is None
+    assert grams_of(huevo.id, Unit.PORTION, 1, None) is None

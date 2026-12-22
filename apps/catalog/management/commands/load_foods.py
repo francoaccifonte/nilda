@@ -56,7 +56,7 @@ def _food(row: dict[str, str]) -> Food:
     )
 
 
-def _portion(row: dict[str, str], food_ids: dict[int, int]) -> Portion:
+def _portion(row: dict[str, str], food_ids: dict[int | None, int]) -> Portion:
     return Portion(
         food_id=food_ids[int(row["usda_id"])],
         description=row["description"],

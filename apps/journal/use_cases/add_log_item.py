@@ -8,8 +8,8 @@ from apps.catalog.public.foods import nutrients_of
 from apps.catalog.public.portions import grams_of
 from apps.catalog.public.units import Unit
 from apps.journal.domain.amount import amount_error
-from apps.journal.domain.portion import portion_error
 from apps.journal.domain.day import Day
+from apps.journal.domain.portion import portion_error
 from apps.journal.models import LogItem
 from apps.journal.use_cases.day_log import DayLog
 from shared.use_case import UseCase
