@@ -3,7 +3,13 @@ import { addLine, deleteLine, getDay, updateLine } from "./log";
 
 afterEach(() => vi.unstubAllGlobals());
 
-const LINE = { meal_type: "lunch" as const, food_id: 3, amount: 200 };
+const LINE = {
+  meal_type: "lunch" as const,
+  food_id: 3,
+  amount: 2,
+  unit: "portion" as const,
+  portion_id: 9,
+};
 
 test.each([
   ["getDay", () => getDay("2026-12-21"), "GET", "/api/v1/log/2026-12-21"],
