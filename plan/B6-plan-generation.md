@@ -1,9 +1,11 @@
 # B6 — Plan generation, shuffle, swap
 
 ## Scope
+- `catalog.Recipe` gains the fields B4A deferred: prep minutes, tags, rating, favorite, in_rotation; the recipe
+  form edits them.
 - Pure domain generator `apps/planning/domain/generator.py`: inputs = slots, candidate recipes with preference
   (rating, favorite), last-cooked dates, constraints; output = assignment. Seeded RNG; seed stored on the plan.
-- Rules (household-editable in settings): only `in_rotation` complete recipes; weight by rating/favorite;
+- Rules (household-editable in settings): only `in_rotation` recipes that are not incomplete; weight by rating/favorite;
   no recipe repeated within N days (default 7) including recent history; optional max prep minutes per
   weekday meal type; recipe tags allowed per meal type; soft preference for plans close to member targets (once B9 exists, no-op before).
 - Leftover pattern (household setting, default dinner → next-day lunch): generator fills leftover slots from

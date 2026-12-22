@@ -23,7 +23,7 @@
     notes. The page and the dialog use the same form.
   - `/recipes/`: name search and an "incomplete" filter; `/recipes/new/`; `/recipes/:id/` (ingredients, totals and
     per-serving macros, notes, the incomplete badge, delete); `/recipes/:id/edit/`.
-- Deferred until the planner needs them, if ever: prep minutes, tags, rating, favorite, in_rotation, status.
+- Deferred to B6: prep minutes, tags, rating, favorite, in_rotation. No stored status: incomplete is computed.
 
 ## Acceptance criteria
 - A recipe "Tarta de jamón y queso" with servings = 2 shows total macros and per-serving macros of half the total,
