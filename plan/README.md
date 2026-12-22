@@ -95,15 +95,15 @@ Enforced by `tach.toml`.
   Volume → grams uses Food density/portion; if not convertible the line is flagged, never guessed.
 - Metric-first; dates in household time zone (default `America/Argentina/Buenos_Aires`).
 - Money is out of scope.
-- i18n: every UI string in `en` and `es-AR` from B0; user content (recipe/meal names) and error messages (English only) are not translated. No language prefix in URLs.
+- i18n: every UI string in `en` and `es-AR` from B0; user content (recipe/meal names), food names (Spanish only) and error messages (English only) are not translated. No language prefix in URLs.
 
 ### Routes (SPA; data from the JSON API under `/api/v1/`)
 `/healthz` · `/accounts/…` · `/foods/` · `/log/<date>/` · `/recipes/` · `/plans/` · `/plans/<id>/` ·
 `/plans/<id>/groceries/` · `/reports/` · `/calendar/<yyyy>/<mm>/` · `/settings/` · `/households/`
 
 ### External data sources
-- **USDA FoodData Central** (Foundation + SR Legacy, public domain): imported once into Postgres by
-  `manage.py import_usda <zip>`; generic ingredients. Names are English; Spanish aliases editable.
+- **USDA FoodData Central** (SR Legacy, public domain): a curated seed file of everyday ingredients with Spanish
+  names, loaded by `manage.py load_foods` on every deploy; nutrients copied from USDA, no runtime calls.
 - **Open Food Facts** (ODbL): barcode lookup via API, result cached as a `Food(source=off)`.
   ~14k Argentine products (Arcor, Ilolay, Terrabusi, …); misses fall back to manual entry from the label.
 - **Custom**: user-entered foods (from the package label).
@@ -126,7 +126,8 @@ Enforced by `tach.toml`.
 | B1D | User language | done |
 | B1E | Household name and time zone | todo |
 | B1F | Plan defaults | todo |
-| B2 | Food catalog (USDA + custom) | todo |
+| B2A | Food catalog (curated USDA foods) | done |
+| B2B | Custom foods | done |
 | B3 | Daily meal log | todo |
 | B4 | Recipe manager + home made meals | todo |
 | B5 | Meal plan (manual, with leftovers) | todo |

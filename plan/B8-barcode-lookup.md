@@ -6,6 +6,8 @@
 - Hit → create/reuse `Food(source=off, barcode=…)` with nutrients per 100 g; miss or missing nutrients →
   prefilled custom-food form with the barcode, saved household-scoped.
 - Usable from the food search, the meal log and recipe ingredient pickers.
+- Food search with no result offers "Search Open Food Facts" (explicit action, OFF allows 10 searches/min);
+  picking a product creates/reuses its `Food(source=off)`.
 - Attribution to Open Food Facts (ODbL) on OFF foods.
 
 ## Acceptance criteria

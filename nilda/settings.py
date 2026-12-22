@@ -20,6 +20,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.staticfiles",
     "apps.accounts",
+    "apps.catalog",
 ]
 MIDDLEWARE = [
     "nilda.middleware.RequestIdMiddleware",

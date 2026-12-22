@@ -76,5 +76,31 @@
   "household": {
     "title": "Household",
     "timeZone": "Time zone"
+  },
+  "foods": {
+    "link": "Foods",
+    "title": "Foods",
+    "search": "Search foods",
+    "searchButton": "Search",
+    "none": "No foods found.",
+    "per100g": "Per 100 g",
+    "unknown": "—",
+    "back": "All foods",
+    "nutrients": {
+      "kcal": "Energy (kcal)",
+      "protein_g": "Protein (g)",
+      "carbs_g": "Carbohydrates (g)",
+      "fat_g": "Fat (g)",
+      "fiber_g": "Fiber (g)",
+      "sugar_g": "Sugars (g)",
+      "sat_fat_g": "Saturated fat (g)",
+      "sodium_mg": "Sodium (mg)"
+    },
+    "new": "New food",
+    "edit": "Edit",
+    "editTitle": "Edit {{name}}",
+    "name": "Name",
+    "grams": "Values are per (g)",
+    "cancel": "Cancel"
   }
 }

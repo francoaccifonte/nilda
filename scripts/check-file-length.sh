@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Fails if a non-ignored text file has more than MAX lines. Generated files and docs are exempt.
+# Fails if a non-ignored text file has more than MAX lines. Generated files, docs and data are exempt.
 set -euo pipefail
 
 MAX=200
-EXEMPT='(\.md$|^uv\.lock$|^web/pnpm-lock\.yaml$|^db/schema\.sql$)'
+EXEMPT='(\.md$|\.csv$|^uv\.lock$|^web/pnpm-lock\.yaml$|^db/schema\.sql$)'
 
 cd "$(git rev-parse --show-toplevel)"
 status=0
