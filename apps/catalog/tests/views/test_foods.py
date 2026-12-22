@@ -125,7 +125,10 @@ def test_an_unstorable_label_is_rejected(
     client, _ = member_client("ana@example.com", "Home")
     food_id = create(client, LABEL).json()["id"]
 
-    for response in (create(client, LABEL | change), update(client, food_id, LABEL | change)):
+    for response in (
+        create(client, LABEL | change),
+        update(client, food_id, LABEL | change),
+    ):
         assert response.status_code == 422
         assert response.json() == {"detail": detail}
 
