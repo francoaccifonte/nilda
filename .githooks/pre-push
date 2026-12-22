@@ -2,7 +2,7 @@
 # Silent on success; full output on failure.
 log=$(mktemp)
 trap 'rm -f "$log"' EXIT
-make lint test >"$log" 2>&1 || {
+make -j2 --output-sync=target lint test >"$log" 2>&1 || {
   status=$?
   cat "$log"
   exit "$status"
