@@ -128,7 +128,8 @@ Enforced by `tach.toml`.
 | B1F | Plan defaults | todo |
 | B2A | Food catalog (curated USDA foods) | done |
 | B2B | Custom foods | done |
-| B3 | Daily meal log | todo |
+| B3A | Daily meal log (grams) | todo |
+| B3B | Portions | todo |
 | B4 | Recipe manager + home made meals | todo |
 | B5 | Meal plan (manual, with leftovers) | todo |
 | B6 | Plan generation, shuffle, swap | todo |
