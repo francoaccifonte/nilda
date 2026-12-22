@@ -131,5 +131,32 @@
     "protein": "Proteínas {{value}} g",
     "carbs": "Carbohidratos {{value}} g",
     "fat": "Grasas {{value}} g"
+  },
+  "recipes": {
+    "link": "Recetas",
+    "title": "Recetas",
+    "search": "Buscar recetas",
+    "searchButton": "Buscar",
+    "incompleteOnly": "Solo incompletas",
+    "none": "No se encontraron recetas.",
+    "new": "Nueva receta",
+    "edit": "Editar",
+    "editTitle": "Editar {{name}}",
+    "back": "Todas las recetas",
+    "name": "Nombre",
+    "servings": "Porciones",
+    "servingsHint": "Cuántas porciones de una persona rinde.",
+    "yields": "Rinde {{value}} porciones",
+    "ingredients": "Ingredientes",
+    "noIngredients": "Todavía no tiene ingredientes.",
+    "addIngredient": "Agregar ingrediente",
+    "removeIngredient": "Quitar ingrediente {{number}}",
+    "ingredient": "Ingrediente {{number}}",
+    "notes": "Notas",
+    "cancel": "Cancelar",
+    "total": "Total",
+    "perServing": "Por porción",
+    "delete": "Borrar receta",
+    "deleted": "Esta receta fue borrada."
   }
 }
