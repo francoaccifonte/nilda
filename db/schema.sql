@@ -435,15 +435,18 @@ CREATE TABLE public.journal_logitem (
     meal_type character varying(10) NOT NULL,
     ate_at time without time zone,
     amount double precision NOT NULL,
-    food_id bigint NOT NULL,
+    food_id bigint,
     household_id bigint NOT NULL,
     user_id bigint NOT NULL,
     portion_id bigint,
     unit character varying(10) NOT NULL,
+    recipe_id bigint,
     CONSTRAINT log_item_amount_is_finite_and_positive CHECK (((amount > (0.0)::double precision) AND (amount < 'Infinity'::double precision))),
+    CONSTRAINT log_item_food_xor_recipe CHECK ((((food_id IS NOT NULL) AND (recipe_id IS NULL)) OR ((food_id IS NULL) AND (recipe_id IS NOT NULL)))),
     CONSTRAINT log_item_meal_type_is_known CHECK (((meal_type)::text = ANY ((ARRAY['breakfast'::character varying, 'lunch'::character varying, 'dinner'::character varying, 'snack'::character varying])::text[]))),
     CONSTRAINT log_item_portion_iff_portion_unit CHECK ((((portion_id IS NOT NULL) AND ((unit)::text = 'portion'::text)) OR ((NOT ((unit)::text = 'portion'::text)) AND (portion_id IS NULL)))),
-    CONSTRAINT log_item_unit_is_known CHECK (((unit)::text = ANY ((ARRAY['g'::character varying, 'kg'::character varying, 'portion'::character varying])::text[])))
+    CONSTRAINT log_item_serving_iff_recipe CHECK ((((recipe_id IS NOT NULL) AND ((unit)::text = 'serving'::text)) OR ((NOT ((unit)::text = 'serving'::text)) AND (recipe_id IS NULL)))),
+    CONSTRAINT log_item_unit_is_known CHECK (((unit)::text = ANY ((ARRAY['g'::character varying, 'kg'::character varying, 'portion'::character varying, 'serving'::character varying])::text[])))
 );
 
 
@@ -831,6 +834,13 @@ CREATE INDEX journal_logitem_portion_id_dcdf69c7 ON public.journal_logitem USING
 
 
 --
+-- Name: journal_logitem_recipe_id_eef4ce7f; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX journal_logitem_recipe_id_eef4ce7f ON public.journal_logitem USING btree (recipe_id);
+
+
+--
 -- Name: journal_logitem_user_id_f0456593; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -979,6 +989,14 @@ ALTER TABLE ONLY public.journal_logitem
 
 ALTER TABLE ONLY public.journal_logitem
     ADD CONSTRAINT journal_logitem_portion_id_dcdf69c7_fk_catalog_portion_id FOREIGN KEY (portion_id) REFERENCES public.catalog_portion(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: journal_logitem journal_logitem_recipe_id_eef4ce7f_fk_catalog_recipe_id; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.journal_logitem
+    ADD CONSTRAINT journal_logitem_recipe_id_eef4ce7f_fk_catalog_recipe_id FOREIGN KEY (recipe_id) REFERENCES public.catalog_recipe(id) DEFERRABLE INITIALLY DEFERRED;
 
 
 --

@@ -40,7 +40,8 @@ const saveButton = () => screen.getByRole("button", { name: "Save" });
 test("sends the name, servings, notes and each ingredient", async () => {
   const tomate = { ...TARTA, ingredients: [TARTA.ingredients[0]] };
   const { save, onSaved } = open({ status: 200, data: TARTA }, tomate);
-  await screen.findByRole("option", { name: "1 cherry" });
+  // Saving waits for the ingredient's portions.
+  await waitFor(() => expect(saveButton()).toBeEnabled());
 
   type("Name", "Tarta de tomate");
   type("Servings", "1.5");

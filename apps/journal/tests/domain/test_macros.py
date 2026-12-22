@@ -1,4 +1,4 @@
-from apps.journal.domain.macros import Macros, eaten, total
+from apps.journal.domain.macros import Macros, eaten, eaten_servings, total
 
 ARROZ = {"kcal": 130, "protein_g": 2.5, "carbs_g": 28, "fat_g": 0.25}
 
@@ -23,3 +23,16 @@ def test_total_sums_the_known_values_only() -> None:
 
 def test_total_of_nothing_is_zero_and_complete() -> None:
     assert total([]) == Macros(0, 0, 0, 0, incomplete=False)
+
+
+def test_eaten_servings_scales_the_values_per_serving() -> None:
+    assert eaten_servings(ARROZ, 1.5, incomplete=False) == Macros(
+        195, 3.75, 42, 0.375, incomplete=False
+    )
+
+
+def test_eaten_servings_of_an_incomplete_recipe_is_incomplete() -> None:
+    assert eaten_servings(ARROZ, 1, incomplete=True).incomplete
+    assert eaten_servings(ARROZ | {"kcal": None}, 1, incomplete=False) == Macros(
+        None, 2.5, 28, 0.25, incomplete=True
+    )
