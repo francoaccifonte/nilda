@@ -4,7 +4,7 @@ from apps.catalog.public.dtos import PortionDTO
 
 
 def portions_of(food_id: int) -> list[PortionDTO]:
-    portions = Portion.objects.filter(food_id=food_id).order_by("id")
+    portions = Portion.objects.filter(food_id=food_id)
     return [PortionDTO(p.id, p.description, p.grams) for p in portions]
 
 

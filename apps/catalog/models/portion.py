@@ -12,6 +12,8 @@ class Portion(models.Model):
     grams = models.FloatField()
 
     class Meta:
+        # The seed's order: USDA lists a food's usual measure first.
+        ordering = ["id"]
         constraints = [
             models.UniqueConstraint(
                 fields=["food", "description"], name="portion_food_description"
