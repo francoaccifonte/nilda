@@ -6,30 +6,36 @@ import type { Portion } from "../api/foods";
 import TextField from "../components/TextField";
 
 /**
- * The `amount` field, then its `unit`: g, kg or one of the food's portions.
- * Give it a new key when the food changes, so a portion of another food isn't kept.
+ * The `amount` field, then its `unit`: g, kg or one of the food's portions, or
+ * servings of a recipe. Give it a new key when the food changes, so a portion of
+ * another food isn't kept.
  */
 export default function QuantityFields({
   portions,
+  recipe = false,
   amount,
-  unit = "g",
+  unit = recipe ? "serving" : "g",
 }: {
   /** The food's portions; null while they load. */
   portions: Portion[] | null;
+  /** For a recipe: servings only. */
+  recipe?: boolean;
   amount?: number;
   /** A picker value, as `choiceOf` gives it. */
   unit?: string;
 }) {
   const { t } = useTranslation();
   const [choice, setChoice] = useState(unit);
-  const options = [
-    { value: "g", label: t("log.unitG") },
-    { value: "kg", label: t("log.unitKg") },
-    ...(portions ?? []).map((p) => ({
-      value: `portion:${p.id}`,
-      label: p.description,
-    })),
-  ];
+  const options = recipe
+    ? [{ value: "serving", label: t("log.unitServings") }]
+    : [
+        { value: "g", label: t("log.unitG") },
+        { value: "kg", label: t("log.unitKg") },
+        ...(portions ?? []).map((p) => ({
+          value: `portion:${p.id}`,
+          label: p.description,
+        })),
+      ];
 
   return (
     <>
