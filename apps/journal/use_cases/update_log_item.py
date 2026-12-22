@@ -34,7 +34,7 @@ class LogItemChanges(TypedDict, total=False):
 
 
 @dataclass(frozen=True)
-class _Line:
+class _ChangedLine:
     food_id: int | None
     recipe_id: int | None
     unit: LineUnit
@@ -77,7 +77,7 @@ class UpdateLogItem(UseCase[Day]):
             self.add_error(ValidationError("Unknown recipe"))
         self._validate_quantity()
 
-    def _changed(self) -> _Line:
+    def _changed(self) -> _ChangedLine:
         """The line as changed. A new food drops the recipe and a new recipe the
         food; switching between them resets what the changes leave out: the unit
         to its default, and no portion."""
@@ -95,7 +95,7 @@ class UpdateLogItem(UseCase[Day]):
         )
         portion_id = changes.get("portion_id", None if switched else item.portion_id)
         amount = changes.get("amount", item.amount)
-        return _Line(food_id, recipe_id, unit, portion_id, amount)
+        return _ChangedLine(food_id, recipe_id, unit, portion_id, amount)
 
     def _validate_quantity(self) -> None:
         """The line as changed: its portion must go with its unit and its food."""
