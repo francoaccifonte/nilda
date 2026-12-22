@@ -1,6 +1,7 @@
 from datetime import date, time
 
 from apps.accounts.public.meal_types import MealType
+from apps.catalog.public.units import Unit
 from apps.journal.domain.day import Line, day_of
 from apps.journal.domain.macros import Macros
 
@@ -12,7 +13,7 @@ UNKNOWN_KCAL = Macros(None, 1, 2, 0.5, incomplete=True)
 def line(
     id: int, meal_type: MealType, ate_at: time | None = None, totals: Macros = KNOWN
 ) -> Line:
-    return Line(id, meal_type, ate_at, 1, "Arroz", 100, totals)
+    return Line(id, meal_type, ate_at, 1, "Arroz", 100, Unit.G, None, 100, totals)
 
 
 def test_every_meal_type_is_shown_in_order_even_when_empty() -> None:

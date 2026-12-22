@@ -4,6 +4,8 @@ from datetime import date
 from apps.accounts.public.meal_types import MealType
 from apps.accounts.public.tenancy import HouseholdRequest
 from apps.catalog.public.foods import nutrients_of
+from apps.catalog.public.portions import grams_of, portions_of
+from apps.catalog.public.units import Unit
 from apps.journal.domain.day import Day, Line, day_of
 from apps.journal.domain.macros import eaten
 from apps.journal.models import LogItem
@@ -31,16 +33,28 @@ class DayLog(UseCase[Day]):
             )
         )
         foods = nutrients_of(household, {item.food_id for item in items})
-        lines = [
-            Line(
-                item.id,
-                MealType(item.meal_type),
-                item.ate_at,
-                item.food_id,
-                foods[item.food_id].name,
-                item.amount,
-                eaten(asdict(foods[item.food_id]), item.amount),
+        portions = {
+            portion.id: portion
+            for food_id in {item.food_id for item in items if item.portion_id}
+            for portion in portions_of(food_id)
+        }
+        lines = []
+        for item in items:
+            unit = Unit(item.unit)
+            grams = grams_of(item.food_id, unit, item.amount, item.portion_id)
+            assert grams is not None
+            lines.append(
+                Line(
+                    item.id,
+                    MealType(item.meal_type),
+                    item.ate_at,
+                    item.food_id,
+                    foods[item.food_id].name,
+                    item.amount,
+                    unit,
+                    portions[item.portion_id] if item.portion_id else None,
+                    grams,
+                    eaten(asdict(foods[item.food_id]), grams),
+                )
             )
-            for item in items
-        ]
         self.result = day_of(self.day, lines)

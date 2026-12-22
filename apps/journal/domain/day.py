@@ -2,6 +2,8 @@ from dataclasses import dataclass
 from datetime import date, time
 
 from apps.accounts.public.meal_types import MealType
+from apps.catalog.public.dtos import PortionDTO
+from apps.catalog.public.units import Unit
 from apps.journal.domain.macros import Macros, total
 
 
@@ -12,7 +14,11 @@ class Line:
     ate_at: time | None
     food_id: int
     food_name: str
+    # As entered: `amount` `unit`s, or `amount` × `portion`.
     amount: float
+    unit: Unit
+    portion: PortionDTO | None
+    grams: float
     totals: Macros
 
 
