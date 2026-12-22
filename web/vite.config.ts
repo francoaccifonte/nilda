@@ -8,6 +8,7 @@ export default defineConfig({
   build: { outDir: "dist" },
   test: {
     environment: "jsdom",
+    pool: "vmThreads",
     globals: true,
     setupFiles: ["./src/test-setup.ts"],
     testTimeout: 1000,
