@@ -1,45 +1,39 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 
-import { stubApi, TOMATE } from "../test-utils";
+import { TOMATE } from "../test-utils";
 import QuantityFields from "./QuantityFields";
-
-afterEach(() => vi.unstubAllGlobals());
 
 const options = () =>
   screen.getAllByRole("option").map((option) => option.textContent);
 
-test("offers grams, kilograms, then the food's portions", async () => {
-  stubApi({ "/foods/1": [[200, TOMATE]] });
+test("offers grams, kilograms, then the food's portions", () => {
+  render(<QuantityFields portions={TOMATE.portions} />);
 
-  render(<QuantityFields foodId={1} />);
-
-  expect(await screen.findByRole("option", { name: "1 cherry" })).toBeVisible();
   expect(options()).toEqual(["g", "kg", "1 cherry"]);
   expect(screen.getByLabelText("Unit")).toHaveValue("g");
   expect(screen.getByLabelText("Amount")).toHaveValue(null);
 });
 
-test("without a food it offers grams and kilograms", () => {
-  stubApi();
-
-  render(<QuantityFields foodId={null} />);
+test.each([
+  ["without portions", []],
+  ["while portions load", null],
+])("%s it offers grams and kilograms", (_, portions) => {
+  render(<QuantityFields portions={portions} />);
 
   expect(options()).toEqual(["g", "kg"]);
 });
 
-test("starts at the given amount and portion", async () => {
-  stubApi({ "/foods/1": [[200, TOMATE]] });
+test("starts at the given amount and portion", () => {
+  render(
+    <QuantityFields portions={TOMATE.portions} amount={2} unit="portion:9" />,
+  );
 
-  render(<QuantityFields foodId={1} amount={2} unit="portion:9" />);
-
-  await screen.findByRole("option", { name: "1 cherry" });
   expect(screen.getByLabelText("Unit")).toHaveValue("portion:9");
   expect(screen.getByLabelText("Amount")).toHaveValue(2);
 });
 
 test("picks another unit", () => {
-  stubApi();
-  render(<QuantityFields foodId={null} />);
+  render(<QuantityFields portions={[]} />);
 
   fireEvent.change(screen.getByLabelText("Unit"), { target: { value: "kg" } });
 

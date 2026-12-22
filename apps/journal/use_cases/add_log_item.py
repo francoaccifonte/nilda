@@ -50,8 +50,13 @@ class AddLogItem(UseCase[Day]):
             self.add_error(ValidationError("Unknown food"))
         if error := portion_error(self.unit, self.portion_id):
             self.add_error(ValidationError(error))
-        elif grams_of(self.food_id, self.unit, self.amount, self.portion_id) is None:
+        elif (
+            grams := grams_of(self.food_id, self.unit, self.amount, self.portion_id)
+        ) is None:
             self.add_error(ValidationError("Unknown portion"))
+        elif not amount_error(self.amount) and (error := amount_error(grams)):
+            # A finite amount of kilograms or portions can weigh more than floats hold.
+            self.add_error(ValidationError(error))
 
     def _perform(self) -> None:
         household = self.request.household

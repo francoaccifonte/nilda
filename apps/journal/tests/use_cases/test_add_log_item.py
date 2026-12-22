@@ -51,6 +51,15 @@ def test_rejects_an_invalid_amount(
     assert not LogItem.objects.exists()
 
 
+def test_rejects_kilograms_that_weigh_more_than_a_float_holds(
+    ana: User, home: Household, tomate: Food
+) -> None:
+    with pytest.raises(ValidationError, match="finite number"):
+        add(ana, home, food_id=tomate.id, amount=1e306, unit=Unit.KG)
+
+    assert not LogItem.objects.exists()
+
+
 def test_rejects_a_food_the_household_cannot_see(ana: User, home: Household) -> None:
     other = Household.objects.create(name="Other")
     theirs = Food.objects.create(name="Theirs", source="custom", household=other)
