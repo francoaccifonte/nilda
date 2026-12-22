@@ -102,5 +102,29 @@
     "name": "Nombre",
     "grams": "Valores cada (g)",
     "cancel": "Cancelar"
+  },
+  "log": {
+    "link": "Registro",
+    "previous": "Día anterior",
+    "next": "Día siguiente",
+    "today": "Hoy",
+    "dayTotal": "Total del día",
+    "food": "Alimento",
+    "grams": "Gramos",
+    "time": "Hora",
+    "add": "Agregar",
+    "addTo": "Agregar a {{meal}}",
+    "edit": "Editar",
+    "editLine": "Editar {{food}}",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "delete": "Borrar",
+    "deleteLine": "Borrar {{food}}",
+    "incomplete": "Incompleto",
+    "amount": "{{value}} g",
+    "kcal": "{{value}} kcal",
+    "protein": "Proteínas {{value}} g",
+    "carbs": "Carbohidratos {{value}} g",
+    "fat": "Grasas {{value}} g"
   }
 }

@@ -22,6 +22,7 @@ def test_a_visitor_signs_up_through_an_invite(client: Client) -> None:
         "id": home,
         "name": "Home",
         "role": "member",
+        "time_zone": "America/Argentina/Buenos_Aires",
     }
     assert bob.get("/api/v1/auth/me").json() == response.json()
     assert bob.get(f"/api/v1/invites/{token}").status_code == 404

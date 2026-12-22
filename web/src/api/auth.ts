@@ -1,7 +1,12 @@
 import type { Language } from "../i18n";
 import { apiFetch } from "./client";
 
-export type Membership = { id: number; name: string; role: string };
+export type Membership = {
+  id: number;
+  name: string;
+  role: string;
+  time_zone: string;
+};
 
 export type Me = {
   email: string;

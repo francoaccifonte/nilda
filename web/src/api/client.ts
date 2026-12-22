@@ -7,7 +7,7 @@ export async function apiFetch(
   {
     method = "GET",
     body,
-  }: { method?: "GET" | "POST" | "PATCH"; body?: object } = {},
+  }: { method?: "GET" | "POST" | "PATCH" | "DELETE"; body?: object } = {},
 ): Promise<{ status: number; data: unknown }> {
   const headers: Record<string, string> = {};
   if (body) headers["Content-Type"] = "application/json";

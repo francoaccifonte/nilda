@@ -27,3 +27,30 @@
 - Usable on a phone viewport (360 px) without horizontal scroll (each line wraps: name, then grams + kcal).
 
 ## Handoff notes
+- `journal.LogItem` (one model file): user, household, date, `meal_type` (`accounts.public` `MealType`), nullable
+  `ate_at`, food (FK to `catalog.Food`), `amount` in grams. DB checks: amount finite and > 0, meal type in the enum.
+  Read rows only through `LogItem.objects.owned_by(household, user_id)` (`for_household` + `user_id`).
+- `catalog.public.foods`: `search_foods(household, q) -> list[FoodDTO]` and
+  `nutrients_of(household, food_ids) -> {id: NutrientsDTO}` (one query; foods the household can't see are left out,
+  which is also how journal checks that a food is visible). `NutrientsDTO` extends `FoodDTO(id, name)` with the
+  eight nutrients per 100 g. journal imports only `catalog.public`.
+- Domain (pure): `journal/domain/macros.py` (`MACROS` = kcal, protein_g, carbs_g, fat_g; `eaten(per_100_g, grams)`,
+  `total(parts)`: sums of known values, None when no part knows it, `incomplete` if any part is), `domain/day.py`
+  (`Line`, `Meal`, `Day`, `day_of(date, lines)`: all four meal types in enum order, lines by `ate_at`, untimed last,
+  then id), `domain/amount.py` (`amount_error(grams)`). B3B converts portions to grams before these.
+- Use cases: `DayLog`, `AddLogItem`, `UpdateLogItem` (`changes: LogItemChanges`, any of food_id, amount, ate_at,
+  meal_type), `DeleteLogItem`. Mutations chain `DayLog` and return the whole day. No active household → 403;
+  another user's or household's line → 404; bad amount or unknown food → 422 ("Amount must be more than 0",
+  "Amount must be a finite number", "Unknown food").
+- API: `GET /api/v1/log/{date}`, `POST /api/v1/log/{date}/items` `{meal_type, food_id, amount, ate_at?}`,
+  `PATCH`/`DELETE /api/v1/log/items/{id}`. All answer `{date, meals: [{meal_type, lines, totals}], totals}`;
+  a line is `{id, meal_type, ate_at ("HH:MM:SS" | null), food_id, food_name, amount, totals}` and totals are
+  `{kcal, protein_g, carbs_g, fat_g, incomplete}`. In a PATCH a left-out field stays; only `ate_at` accepts null.
+- `/auth/me` memberships carry `time_zone`.
+- SPA: `api/log.ts`; `apiFetch` sends DELETE. `log/dates.ts` (`todayIn(timeZone)`, `addDays`), `log/useDay.ts`
+  (loads a day; `apply(request)` shows the day a mutation answers with, or its error), `log/MealSection`,
+  `log/LineItem` (inline edit of food, grams, time; delete), `log/AddLineForm` (food, then grams), `log/Totals`.
+  Pages: `TodayLogPage` (`/log/` → `/log/<today>/`), `LogPage` (`/log/:date/`). "Log" link in the header, which
+  now wraps on narrow screens. Test fixtures `ARROZ_LINE` and `logDay()` in `test-utils.tsx`.
+- Design system: `components/FoodCombobox` (`label`, `value`, `onChange(food | null)`), searching from 2
+  characters after 250 ms; arrows, Enter and Escape; typing again reports null.

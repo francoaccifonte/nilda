@@ -3,7 +3,8 @@ import { MemoryRouter } from "react-router";
 
 import App from "./App";
 import AuthProvider from "./auth/AuthProvider";
-import { ME, TOMATE } from "./test-utils";
+import { todayIn } from "./log/dates";
+import { logDay, ME, TOMATE } from "./test-utils";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -127,6 +128,26 @@ test("a logged-in user searches foods and opens one", async () => {
   expect(await heading("Tomate")).toBeInTheDocument();
 });
 
+test("a logged-in user opens today's log from the header", async () => {
+  const today = todayIn(ME.household.time_zone);
+  renderAt("/", {
+    "/api/v1/auth/me": [200, ME],
+    [`/api/v1/log/${today}`]: [200, logDay(today)],
+  });
+
+  fireEvent.click(await screen.findByRole("link", { name: "Log" }));
+
+  expect(
+    await screen.findByRole("heading", { name: "Lunch" }),
+  ).toBeInTheDocument();
+});
+
+test("a visitor is sent from the log to the login page", async () => {
+  renderAt("/log/2026-12-21/");
+
+  expect(await heading("Log in")).toBeInTheDocument();
+});
+
 test("a visitor is sent from the foods page to the login page", async () => {
   renderAt("/foods/");
 
@@ -139,7 +160,7 @@ test("a visitor is sent from the settings page to the login page", async () => {
   expect(await heading("Log in")).toBeInTheDocument();
 });
 
-const CABIN = { id: 2, name: "Cabin", role: "member" };
+const CABIN = { id: 2, name: "Cabin", role: "member", time_zone: "UTC" };
 
 test("a member of several households picks one, and can switch", async () => {
   const households = [...ME.households, CABIN];
