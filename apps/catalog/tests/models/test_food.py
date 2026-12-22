@@ -48,6 +48,18 @@ def test_the_source_matches_the_owner(fields: dict[str, Any]) -> None:
         Food.objects.create(name="Tomate", **fields)
 
 
+@pytest.mark.parametrize("kcal", [-1, float("nan"), float("inf")])
+def test_nutrients_are_finite_and_non_negative(kcal: float) -> None:
+    with pytest.raises(IntegrityError):
+        Food.objects.create(name="Tomate", source="usda", usda_id=1, kcal=kcal)
+
+
+def test_a_name_that_grows_when_normalized_is_searchable() -> None:
+    food = Food.objects.create(name="ﬁ" * 200, source="usda", usda_id=1)
+
+    assert food.search_name == "fi" * 200
+
+
 def test_a_custom_food_belongs_to_a_household() -> None:
     home = Household.objects.create(name="Home")
 
