@@ -17,7 +17,7 @@ type Props = {
   /** The food picked at first; its name fills the input. */
   value?: Picked | null;
   /** Called with the picked food, or null once the text changes again. */
-  onChange: (food: Picked | null) => void;
+  onChange: (picked: Picked | null) => void;
   /** Also lists the household's recipes, first. */
   withRecipes?: boolean;
   /** Ends the list with "New home-made recipe", which calls this. */

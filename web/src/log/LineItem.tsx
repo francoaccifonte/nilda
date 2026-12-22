@@ -25,16 +25,16 @@ export default function LineItem({
   const { t, i18n } = useTranslation();
   const [editing, setEditing] = useState(false);
   const name = line.recipe_name ?? line.food_name ?? "";
-  const ownFood: Picked = line.recipe_id
+  const linePick: Picked = line.recipe_id
     ? { id: line.recipe_id, name, recipe: true }
     : { id: line.food_id!, name };
-  const [food, setFood] = useState<Picked | null>(ownFood);
+  const [picked, setPicked] = useState<Picked | null>(linePick);
   const portions = usePortions(
-    editing && food && !food.recipe ? food.id : null,
+    editing && picked && !picked.recipe ? picked.id : null,
   );
   const sameAsLine =
-    food?.id === ownFood.id &&
-    Boolean(food?.recipe) === Boolean(ownFood.recipe);
+    picked?.id === linePick.id &&
+    Boolean(picked?.recipe) === Boolean(linePick.recipe);
   const number = new Intl.NumberFormat(i18n.resolvedLanguage, {
     maximumFractionDigits: 1,
   });
@@ -46,10 +46,10 @@ export default function LineItem({
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!food) return;
+    if (!picked) return;
     const fields = new FormData(event.currentTarget);
     const changes = {
-      ...(food.recipe ? { recipe_id: food.id } : { food_id: food.id }),
+      ...(picked.recipe ? { recipe_id: picked.id } : { food_id: picked.id }),
       ...readQuantity(fields),
       ate_at: (fields.get("ate_at") as string) || null,
     };
@@ -67,15 +67,15 @@ export default function LineItem({
           <div className="min-w-0 flex-1 basis-48">
             <FoodCombobox
               label={t("log.food")}
-              value={food}
-              onChange={setFood}
+              value={picked}
+              onChange={setPicked}
               withRecipes
             />
           </div>
           <QuantityFields
-            key={`${food?.recipe ? "recipe" : "food"}-${food?.id}`}
+            key={`${picked?.recipe ? "recipe" : "food"}-${picked?.id}`}
             portions={portions}
-            recipe={food?.recipe}
+            recipe={picked?.recipe}
             amount={line.amount}
             unit={sameAsLine ? choiceOf(line) : undefined}
           />
@@ -88,13 +88,13 @@ export default function LineItem({
             />
           </div>
           <div className="mb-3 flex gap-2">
-            <Button type="submit" disabled={!food || !portions}>
+            <Button type="submit" disabled={!picked || !portions}>
               {t("log.save")}
             </Button>
             <Button
               variant="secondary"
               onClick={() => {
-                setFood(ownFood);
+                setPicked(linePick);
                 setEditing(false);
               }}
             >

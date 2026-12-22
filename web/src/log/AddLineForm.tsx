@@ -26,8 +26,8 @@ export default function AddLineForm({
   apply: Apply;
 }) {
   const { t } = useTranslation();
-  const [food, setFood] = useState<Picked | null>(null);
-  const portions = usePortions(food && !food.recipe ? food.id : null);
+  const [picked, setPicked] = useState<Picked | null>(null);
+  const portions = usePortions(picked && !picked.recipe ? picked.id : null);
   // A new key empties the fields once a line is added.
   const [added, setAdded] = useState(0);
   const [creating, setCreating] = useState(false);
@@ -36,19 +36,21 @@ export default function AddLineForm({
   const stopCreating = useCallback(() => setCreating(false), []);
 
   function pickCreated(recipe: Recipe) {
-    setFood({ id: recipe.id, name: recipe.name, recipe: true });
+    setPicked({ id: recipe.id, name: recipe.name, recipe: true });
     setCreated(created + 1);
     setCreating(false);
   }
 
   async function add(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!food) return;
+    if (!picked) return;
     const quantity = readQuantity(new FormData(event.currentTarget));
-    const eaten = food.recipe ? { recipe_id: food.id } : { food_id: food.id };
+    const eaten = picked.recipe
+      ? { recipe_id: picked.id }
+      : { food_id: picked.id };
     const line = { meal_type: mealType, ...eaten, ...quantity };
     if (await apply(addLine(date, line))) {
-      setFood(null);
+      setPicked(null);
       setAdded(added + 1);
     }
   }
@@ -66,19 +68,19 @@ export default function AddLineForm({
         <FoodCombobox
           key={created}
           label={t("log.food")}
-          value={food}
-          onChange={setFood}
+          value={picked}
+          onChange={setPicked}
           withRecipes
           onNewRecipe={() => setCreating(true)}
         />
       </div>
       <QuantityFields
-        key={`${food?.recipe ? "recipe" : "food"}-${food?.id}`}
+        key={`${picked?.recipe ? "recipe" : "food"}-${picked?.id}`}
         portions={portions}
-        recipe={food?.recipe}
-        amount={food?.recipe ? 1 : undefined}
+        recipe={picked?.recipe}
+        amount={picked?.recipe ? 1 : undefined}
       />
-      <Button type="submit" className="mb-3" disabled={!food || !portions}>
+      <Button type="submit" className="mb-3" disabled={!picked || !portions}>
         {t("log.add")}
       </Button>
       {creating && (
