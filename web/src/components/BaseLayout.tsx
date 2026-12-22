@@ -13,7 +13,7 @@ export default function BaseLayout({
   return (
     <div className="min-h-screen bg-brand-50 font-sans text-gray-900">
       <header className="bg-brand-600 px-6 py-4 text-xl font-semibold text-white">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           {t("app.name")}
           <div className="text-base font-normal">{actions}</div>
         </div>
