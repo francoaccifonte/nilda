@@ -15,7 +15,8 @@ description: Run nilda and drive it in a real browser to observe a change, savin
    with browse() as run:  # Chromium, signed up as a fresh user with its own household
        run.page.goto(run.url("/log/"))
        run.shot("empty-day")  # saves NN-empty-day.png and prints its path
-       run.api("POST", "/households/1/invites")  # JSON API under /api/v1, CSRF header included
+       # JSON API under /api/v1, CSRF header included
+       run.api("POST", "/households/1/invites")
        other = run.other_user()  # second, signed-out user; call other.sign_up() if needed
    ```
 
