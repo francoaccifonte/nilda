@@ -29,7 +29,7 @@ export default function IngredientRow({
   onRemove: () => void;
 }) {
   const { t } = useTranslation();
-  const portions = usePortions(food?.id ?? null);
+  const { portions, error: portionsError } = usePortions(food?.id ?? null);
   const loading = portions === null;
 
   useEffect(() => onLoading(loading), [loading, onLoading]);
@@ -43,6 +43,7 @@ export default function IngredientRow({
       <QuantityFields
         key={food?.id}
         portions={portions}
+        portionsError={portionsError}
         amount={amount}
         unit={unit}
       />

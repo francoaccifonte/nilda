@@ -15,9 +15,12 @@ export default function QuantityFields({
   recipe = false,
   amount,
   unit = recipe ? "serving" : "g",
+  portionsError = null,
 }: {
   /** The food's portions; null while they load. */
   portions: Portion[] | null;
+  /** Why the food's portions couldn't load. */
+  portionsError?: string | null;
   /** For a recipe: servings only. */
   recipe?: boolean;
   amount?: number;
@@ -57,6 +60,11 @@ export default function QuantityFields({
           onChange={(event) => setChoice(event.target.value)}
           options={options}
         />
+        {portionsError && (
+          <p role="alert" className="mb-3 text-red-700">
+            {portionsError}
+          </p>
+        )}
       </div>
     </>
   );

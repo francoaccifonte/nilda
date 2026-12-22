@@ -47,3 +47,10 @@ test("a recipe is counted in servings only, from 1", () => {
   expect(screen.getByLabelText("Unit")).toHaveValue("serving");
   expect(screen.getByLabelText("Amount")).toHaveValue(1);
 });
+
+test("says why the portions couldn't load", () => {
+  render(<QuantityFields portions={[]} portionsError="Not Found" />);
+
+  expect(screen.getByRole("alert")).toHaveTextContent("Not Found");
+  expect(options()).toEqual(["g", "kg"]);
+});

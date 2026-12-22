@@ -29,7 +29,7 @@ export default function LineItem({
     ? { id: line.recipe_id, name, recipe: true }
     : { id: line.food_id!, name };
   const [picked, setPicked] = useState<Picked | null>(linePick);
-  const portions = usePortions(
+  const { portions, error: portionsError } = usePortions(
     editing && picked && !picked.recipe ? picked.id : null,
   );
   const sameAsLine =
@@ -75,6 +75,7 @@ export default function LineItem({
           <QuantityFields
             key={`${picked?.recipe ? "recipe" : "food"}-${picked?.id}`}
             portions={portions}
+            portionsError={portionsError}
             recipe={picked?.recipe}
             amount={line.amount}
             unit={sameAsLine ? choiceOf(line) : undefined}

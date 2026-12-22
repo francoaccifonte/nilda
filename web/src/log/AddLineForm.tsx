@@ -27,7 +27,9 @@ export default function AddLineForm({
 }) {
   const { t } = useTranslation();
   const [picked, setPicked] = useState<Picked | null>(null);
-  const portions = usePortions(picked && !picked.recipe ? picked.id : null);
+  const { portions, error: portionsError } = usePortions(
+    picked && !picked.recipe ? picked.id : null,
+  );
   // A new key empties the fields once a line is added.
   const [added, setAdded] = useState(0);
   const [creating, setCreating] = useState(false);
@@ -77,6 +79,7 @@ export default function AddLineForm({
       <QuantityFields
         key={`${picked?.recipe ? "recipe" : "food"}-${picked?.id}`}
         portions={portions}
+        portionsError={portionsError}
         recipe={picked?.recipe}
         amount={picked?.recipe ? 1 : undefined}
       />
