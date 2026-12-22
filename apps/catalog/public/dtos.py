@@ -1,0 +1,21 @@
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class FoodDTO:
+    id: int
+    name: str
+
+
+@dataclass(frozen=True)
+class NutrientsDTO(FoodDTO):
+    """A food's nutrients per 100 g; None means unknown."""
+
+    kcal: float | None
+    protein_g: float | None
+    carbs_g: float | None
+    fat_g: float | None
+    fiber_g: float | None
+    sugar_g: float | None
+    sat_fat_g: float | None
+    sodium_mg: float | None
