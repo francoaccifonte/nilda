@@ -6,9 +6,11 @@ import { deleteLine, updateLine, type LogLine } from "../api/log";
 import Button from "../components/Button";
 import FoodCombobox from "../components/FoodCombobox";
 import TextField from "../components/TextField";
+import { choiceOf, readQuantity } from "./quantity";
+import QuantityFields from "./QuantityFields";
 import type { Apply } from "./useDay";
 
-/** One log line: its food, then grams and kcal; edited in place. */
+/** One log line: its food, then what was entered, grams and kcal; edited in place. */
 export default function LineItem({
   line,
   apply,
@@ -26,6 +28,10 @@ export default function LineItem({
     maximumFractionDigits: 1,
   });
   const kcal = line.totals.kcal;
+  const amount = number.format(line.amount);
+  const entered = line.portion
+    ? t("log.portions", { value: amount, portion: line.portion.description })
+    : line.unit === "kg" && t("log.kilograms", { value: amount });
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -33,7 +39,7 @@ export default function LineItem({
     const fields = new FormData(event.currentTarget);
     const changes = {
       food_id: food.id,
-      amount: Number(fields.get("amount")),
+      ...readQuantity(fields),
       ate_at: (fields.get("ate_at") as string) || null,
     };
     if (await apply(updateLine(line.id, changes))) setEditing(false);
@@ -54,16 +60,12 @@ export default function LineItem({
               onChange={setFood}
             />
           </div>
-          <div className="w-24">
-            <TextField
-              label={t("log.grams")}
-              name="amount"
-              type="number"
-              step="any"
-              required
-              defaultValue={line.amount}
-            />
-          </div>
+          <QuantityFields
+            key={food?.id}
+            foodId={food?.id ?? null}
+            amount={line.amount}
+            unit={food?.id === line.food_id ? choiceOf(line) : "g"}
+          />
           <div className="w-32">
             <TextField
               label={t("log.time")}
@@ -90,7 +92,8 @@ export default function LineItem({
         <p className="break-words">{line.food_name}</p>
         <p className="flex flex-wrap gap-x-2 text-sm text-gray-700">
           {line.ate_at && <span>{line.ate_at.slice(0, 5)}</span>}
-          <span>{t("log.amount", { value: number.format(line.amount) })}</span>
+          {entered && <span>{entered}</span>}
+          <span>{t("log.amount", { value: number.format(line.grams) })}</span>
           <span>
             {t("log.kcal", {
               value: kcal === null ? t("foods.unknown") : number.format(kcal),
