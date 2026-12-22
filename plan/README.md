@@ -128,6 +128,7 @@ Enforced by `tach.toml`.
 | B1F | Plan defaults | todo |
 | B2A | Food catalog (curated USDA foods) | done |
 | B2B | Custom foods | done |
+| B2C | USDA review aids (FDC link, English names) | todo |
 | B3 | Daily meal log | todo |
 | B4 | Recipe manager + home made meals | todo |
 | B5 | Meal plan (manual, with leftovers) | todo |
