@@ -25,10 +25,11 @@ class UpdateRecipe(SaveRecipe):
         self._check_draft(household)
 
     def _perform(self) -> None:
-        assert self.recipe is not None
+        household = self.request.household
+        assert household is not None and self.recipe is not None
         self.recipe.name = self.draft.name.strip()
         self.recipe.servings = self.draft.servings
         self.recipe.notes = self.draft.notes
         self.recipe.save()
         self._save_ingredients(self.recipe)
-        self.result = self.recipe
+        self._read(self.recipe, household)

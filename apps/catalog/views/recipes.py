@@ -17,13 +17,6 @@ router = Router(auth=django_auth)
 ERRORS = {403: Message, 404: Message, 422: Message}
 
 
-def _detail(request: HouseholdRequest, recipe_id: int) -> RecipeCard | None:
-    # Read again, so the answer has the saved ingredients with their foods.
-    return render_use_case(
-        RecipeDetail, recipe_id=recipe_id, household=request.household
-    )
-
-
 @router.get("/recipes", response={200: list[RecipeSummary], 403: Message})
 def search_recipes(
     request: HouseholdRequest, q: str = "", incomplete: bool | None = None
@@ -39,25 +32,27 @@ def create_recipe(
     request: HouseholdRequest, data: RecipeIn
 ) -> Status[RecipeCard | None]:
     recipe = render_use_case(CreateRecipe, request=request, draft=data.draft())
-    assert recipe is not None
-    return Status(201, _detail(request, recipe.id))
+    return Status(201, recipe)
 
 
 @router.get("/recipes/{recipe_id}", response={200: RecipeOut} | ERRORS)
 def recipe_detail(
     request: HouseholdRequest, recipe_id: int
 ) -> Status[RecipeCard | None]:
-    return Status(200, _detail(request, recipe_id))
+    recipe = render_use_case(
+        RecipeDetail, recipe_id=recipe_id, household=request.household
+    )
+    return Status(200, recipe)
 
 
 @router.patch("/recipes/{recipe_id}", response={200: RecipeOut} | ERRORS)
 def update_recipe(
     request: HouseholdRequest, recipe_id: int, data: RecipeIn
 ) -> Status[RecipeCard | None]:
-    render_use_case(
+    recipe = render_use_case(
         UpdateRecipe, request=request, recipe_id=recipe_id, draft=data.draft()
     )
-    return Status(200, _detail(request, recipe_id))
+    return Status(200, recipe)
 
 
 @router.delete("/recipes/{recipe_id}", response={204: None} | ERRORS)

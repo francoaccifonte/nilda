@@ -28,4 +28,4 @@ class CreateRecipe(SaveRecipe):
             notes=self.draft.notes,
         )
         self._save_ingredients(recipe)
-        self.result = recipe
+        self._read(recipe, household)

@@ -16,11 +16,12 @@ def test_saves_the_recipe_with_its_ingredients(curated_food: MakeFood) -> None:
     papa = curated_food("Papa")
     draft = RecipeDraft(" Puré ", 2, "Pisar", [IngredientDraft(papa.id, 500)])
 
-    recipe = CreateRecipe.perform_or_raise(
+    card = CreateRecipe.perform_or_raise(
         request=member_request(home), draft=draft
     ).result
 
-    assert recipe is not None
+    assert card is not None
+    recipe = Recipe.objects.get(id=card.id)
     assert (recipe.household, recipe.name, recipe.servings, recipe.notes) == (
         home,
         "Puré",
@@ -29,6 +30,7 @@ def test_saves_the_recipe_with_its_ingredients(curated_food: MakeFood) -> None:
     )
     [ingredient] = recipe.ingredients.all()
     assert (ingredient.food, ingredient.amount, ingredient.unit) == (papa, 500, "g")
+    assert [i.grams for i in card.ingredients] == [500]
 
 
 def test_an_invalid_draft_saves_nothing(curated_food: MakeFood) -> None:

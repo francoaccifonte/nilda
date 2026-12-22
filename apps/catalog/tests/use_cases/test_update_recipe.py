@@ -22,9 +22,9 @@ def test_replaces_fields_and_ingredients(
         "Tarta de papa", 4, "Al horno", [IngredientDraft(huevo.id, 1, Unit.KG)]
     )
 
-    UpdateRecipe.perform_or_raise(
+    card = UpdateRecipe.perform_or_raise(
         request=member_request(home), recipe_id=tarta.id, draft=draft
-    )
+    ).result
 
     tarta.refresh_from_db()
     assert (tarta.name, tarta.search_name, tarta.servings, tarta.notes) == (
@@ -34,6 +34,8 @@ def test_replaces_fields_and_ingredients(
         "Al horno",
     )
     assert [(i.food, i.unit) for i in tarta.ingredients.all()] == [(huevo, "kg")]
+    assert card is not None
+    assert [i.grams for i in card.ingredients] == [1000]
 
 
 def test_an_invalid_draft_changes_nothing(

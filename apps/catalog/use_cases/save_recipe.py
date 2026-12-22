@@ -5,13 +5,15 @@ from django.core.exceptions import ValidationError
 from apps.accounts.public.dtos import HouseholdDTO
 from apps.catalog.domain.quantity import Quantity, Unit
 from apps.catalog.domain.recipe import RecipeDraft, recipe_errors
+from apps.catalog.domain.recipe_card import RecipeCard
 from apps.catalog.models import Food, Portion, Recipe, RecipeIngredient
+from apps.catalog.use_cases.recipe_detail import RecipeDetail
 from shared.use_case import UseCase
 
 
-class SaveRecipe(UseCase[Recipe]):
+class SaveRecipe(UseCase[RecipeCard]):
     """What creating and editing a recipe share: checking `draft`, saving its
-    ingredients."""
+    ingredients, and answering with the saved recipe."""
 
     draft: RecipeDraft
 
@@ -64,3 +66,8 @@ class SaveRecipe(UseCase[Recipe]):
             )
             for i in self.draft.ingredients
         )
+
+    def _read(self, recipe: Recipe, household: HouseholdDTO) -> None:
+        self.result = self.chain(
+            RecipeDetail, recipe_id=recipe.id, household=household
+        ).result
