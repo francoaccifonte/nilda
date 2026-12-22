@@ -74,6 +74,17 @@ test("a failed delete shows the API's error", async () => {
   expect(await screen.findByRole("alert")).toHaveTextContent("Not Found");
 });
 
+test("delete is disabled until the API replies", async () => {
+  open([200, TARTA], [404, { detail: "Not Found" }]);
+  const button = await screen.findByRole("button", { name: "Delete recipe" });
+
+  fireEvent.click(button);
+
+  expect(button).toBeDisabled();
+  await screen.findByRole("alert");
+  expect(button).toBeEnabled();
+});
+
 test("a delete that can't reach the API shows the generic error", async () => {
   open([200, TARTA], "offline");
 

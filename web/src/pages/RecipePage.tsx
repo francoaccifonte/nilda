@@ -18,6 +18,7 @@ export default function RecipePage() {
   const id = Number(useParams().id);
   const { recipe, error: loadError } = useRecipe(id);
   const [error, setError] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const back = (
     <Link to="/recipes/" className="underline">
@@ -26,6 +27,7 @@ export default function RecipePage() {
   );
 
   async function remove() {
+    setDeleting(true);
     try {
       const { status, data } = await deleteRecipe(id);
       if (status === 401) return setMe(null);
@@ -33,6 +35,8 @@ export default function RecipePage() {
       setError(errorDetail(data));
     } catch {
       setError(GENERIC_ERROR);
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -88,7 +92,11 @@ export default function RecipePage() {
             <Link to={`/recipes/${id}/edit/`} className="underline">
               {t("recipes.edit")}
             </Link>
-            <Button variant="secondary" onClick={() => void remove()}>
+            <Button
+              variant="secondary"
+              disabled={deleting}
+              onClick={() => void remove()}
+            >
               {t("recipes.delete")}
             </Button>
           </>
