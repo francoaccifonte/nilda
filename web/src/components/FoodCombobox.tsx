@@ -1,79 +1,117 @@
 import { useEffect, useId, useState, type KeyboardEvent } from "react";
+import { useTranslation } from "react-i18next";
 
-import { searchFoods, type FoodSummary } from "../api/foods";
+import type { FoodSummary } from "../api/foods";
+import { useAuth } from "../auth/context";
+import { searchPicks } from "./searchPicks";
 
 export const DEBOUNCE_MS = 250;
 export const MIN_QUERY = 2;
 
+/** A food, or a recipe when `recipe` is set. */
+export type Picked = FoodSummary & { recipe?: boolean };
+
 type Props = {
   label: string;
   /** The food picked at first; its name fills the input. */
-  value?: FoodSummary | null;
+  value?: Picked | null;
   /** Called with the picked food, or null once the text changes again. */
-  onChange: (food: FoodSummary | null) => void;
+  onChange: (picked: Picked | null) => void;
+  /** Also lists the household's recipes, first. */
+  withRecipes?: boolean;
+  /** Ends the list with "New home-made recipe", which calls this. */
+  onNewRecipe?: () => void;
 };
 
 /** A text input that searches foods as you type and lists them to pick one. */
-export default function FoodCombobox({ label, value = null, onChange }: Props) {
+export default function FoodCombobox({
+  label,
+  value = null,
+  onChange,
+  withRecipes = false,
+  onNewRecipe,
+}: Props) {
+  const { t } = useTranslation();
+  const { setMe } = useAuth();
   const id = useId();
   const listId = `${id}-list`;
   const [query, setQuery] = useState(value?.name ?? "");
   // Searching starts on typing and stops once a food is picked.
   const [typing, setTyping] = useState(false);
-  const [options, setOptions] = useState<FoodSummary[]>([]);
+  const [options, setOptions] = useState<Picked[]>([]);
+  // A search answered: the new recipe option shows even without results.
+  const [searched, setSearched] = useState(false);
   const [active, setActive] = useState(-1);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const q = query.trim();
     if (!typing || q.length < MIN_QUERY) return;
     let current = true;
-    const show = (found: FoodSummary[]) => {
+    const show = (picks: Picked[], failure: string | null = null) => {
       if (!current) return;
-      setOptions(found);
+      setOptions(picks);
+      setSearched(true);
       setActive(-1);
+      setError(failure);
     };
     const timer = setTimeout(() => {
-      searchFoods(q)
-        .then(({ status, data }) =>
-          show(status === 200 ? (data as FoodSummary[]) : []),
-        )
-        .catch(() => show([]));
+      void searchPicks(q, withRecipes).then(({ picks, error, unauthorized }) =>
+        unauthorized ? setMe(null) : show(picks, error),
+      );
     }, DEBOUNCE_MS);
     return () => {
       current = false;
       clearTimeout(timer);
     };
-  }, [query, typing]);
+  }, [query, typing, withRecipes, setMe]);
 
   function type(text: string) {
     setQuery(text);
     setTyping(true);
-    if (text.trim().length < MIN_QUERY) setOptions([]);
+    if (text.trim().length < MIN_QUERY) close();
     onChange(null);
   }
 
-  function pick(food: FoodSummary) {
+  function close() {
+    setOptions([]);
+    setSearched(false);
+    setError(null);
+  }
+
+  function pick(food: Picked) {
     setQuery(food.name);
     setTyping(false);
-    setOptions([]);
+    close();
     onChange(food);
   }
 
+  function newRecipe() {
+    close();
+    onNewRecipe?.();
+  }
+
+  const withNew = onNewRecipe !== undefined && searched;
+  const count = options.length + (withNew ? 1 : 0);
+
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    if (!options.length) return;
+    if (!count) return;
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       const step = event.key === "ArrowDown" ? 1 : -1;
-      setActive((active + step + options.length) % options.length);
+      setActive((active + step + count) % count);
     } else if (event.key === "Enter" && active >= 0) {
       event.preventDefault();
-      pick(options[active]);
+      if (active < options.length) pick(options[active]);
+      else newRecipe();
     } else if (event.key === "Escape") {
-      setOptions([]);
+      close();
     }
   }
 
-  const open = options.length > 0;
+  const open = count > 0;
+  const option = (index: number) =>
+    `cursor-pointer px-3 py-1 break-words ${index === active ? "bg-brand-50" : ""}`;
 
   return (
     <div className="relative mb-3 flex min-w-0 flex-col gap-1">
@@ -90,7 +128,7 @@ export default function FoodCombobox({ label, value = null, onChange }: Props) {
         value={query}
         onChange={(event) => type(event.target.value)}
         onKeyDown={onKeyDown}
-        onBlur={() => setOptions([])}
+        onBlur={close}
       />
       {open && (
         <ul
@@ -101,19 +139,41 @@ export default function FoodCombobox({ label, value = null, onChange }: Props) {
         >
           {options.map((food, index) => (
             <li
-              key={food.id}
+              key={`${food.recipe ? "recipe" : "food"}-${food.id}`}
               id={`${listId}-${index}`}
               role="option"
               aria-selected={index === active}
-              className={`cursor-pointer px-3 py-1 break-words ${index === active ? "bg-brand-50" : ""}`}
+              className={option(index)}
               // Keeps the focus in the input, so blurring doesn't close the list first.
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => pick(food)}
             >
               {food.name}
+              {food.recipe && (
+                <span className="ml-2 text-sm text-gray-700">
+                  {t("log.recipe")}
+                </span>
+              )}
             </li>
           ))}
+          {withNew && (
+            <li
+              id={`${listId}-${options.length}`}
+              role="option"
+              aria-selected={active === options.length}
+              className={`${option(options.length)} font-semibold text-brand-700`}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={newRecipe}
+            >
+              {t("log.newRecipe")}
+            </li>
+          )}
         </ul>
+      )}
+      {error && (
+        <p role="alert" className="text-red-700">
+          {error}
+        </p>
       )}
     </div>
   );

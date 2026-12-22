@@ -1,12 +1,12 @@
-import { render, screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 
-import { logDay } from "../test-utils";
+import { logDay, renderWithAuth } from "../test-utils";
 import MealSection from "./MealSection";
 
 const [breakfast, lunch] = logDay().meals;
 
 function open(meal: typeof lunch, name: string) {
-  render(<MealSection meal={meal} date="2026-12-21" apply={vi.fn()} />);
+  renderWithAuth(<MealSection meal={meal} date="2026-12-21" apply={vi.fn()} />);
   return screen.getByRole("region", { name });
 }
 

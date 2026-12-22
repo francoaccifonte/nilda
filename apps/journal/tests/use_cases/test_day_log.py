@@ -7,8 +7,8 @@ from django.test.utils import CaptureQueriesContext
 from apps.accounts.models import Household, User
 from apps.catalog.models import Food, Portion
 from apps.catalog.public.dtos import PortionDTO
-from apps.catalog.public.units import Unit
 from apps.journal.domain.day import Day
+from apps.journal.domain.line_unit import LineUnit
 from apps.journal.domain.macros import Macros
 from apps.journal.tests.conftest import DAY, LogLine, member_request
 from apps.journal.use_cases.day_log import DayLog
@@ -81,8 +81,8 @@ def test_a_line_shows_what_was_entered_and_totals_its_grams(
 
     kg, cherries = day_log(ana, home).meals[1].lines
 
-    assert (kg.amount, kg.unit, kg.portion, kg.grams) == (0.5, Unit.KG, None, 500)
+    assert (kg.amount, kg.unit, kg.portion, kg.grams) == (0.5, LineUnit.KG, None, 500)
     assert kg.totals.kcal == 90
-    assert (cherries.amount, cherries.unit, cherries.grams) == (3, Unit.PORTION, 51)
+    assert (cherries.amount, cherries.unit, cherries.grams) == (3, LineUnit.PORTION, 51)
     assert cherries.portion == PortionDTO(cherry.id, "1 cherry", 17)
     assert cherries.totals.kcal == pytest.approx(9.18)

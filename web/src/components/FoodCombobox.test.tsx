@@ -1,7 +1,7 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 
 import type { FoodSummary } from "../api/foods";
-import { stubApi, type Reply } from "../test-utils";
+import { stubApi, type Reply, renderWithAuth } from "../test-utils";
 import FoodCombobox, { DEBOUNCE_MS } from "./FoodCombobox";
 
 beforeEach(() => vi.useFakeTimers());
@@ -22,8 +22,10 @@ function open(
     ...replies,
   });
   const onChange = vi.fn();
-  render(<FoodCombobox label="Food" value={value} onChange={onChange} />);
-  return { fetch, onChange, input: screen.getByRole("combobox") };
+  const { setMe } = renderWithAuth(
+    <FoodCombobox label="Food" value={value} onChange={onChange} />,
+  );
+  return { fetch, onChange, setMe, input: screen.getByRole("combobox") };
 }
 
 async function type(input: HTMLElement, text: string) {
@@ -104,13 +106,25 @@ test.each(["Escape", "blur"])("%s closes the list", async (how) => {
   expect(screen.queryByRole("listbox")).toBeNull();
 });
 
-test.each<[string, Reply]>([
-  ["500", [500]],
-  ["network failure", "offline"],
-])("a search that gets a %s lists nothing", async (_, reply) => {
-  const { input } = open({ "/foods?q=ar": [reply] });
+test.each<[string, Reply, string]>([
+  ["500", [500, { detail: "Server error" }], "Server error"],
+  ["network failure", "offline", "Something went wrong. Try again."],
+])(
+  "a search that gets a %s lists nothing and says why",
+  async (_, reply, why) => {
+    const { input } = open({ "/foods?q=ar": [reply] });
+
+    await type(input, "ar");
+
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(screen.getByRole("alert")).toHaveTextContent(why);
+  },
+);
+
+test("a lost session while searching logs out", async () => {
+  const { input, setMe } = open({ "/foods?q=ar": [[401, { detail: "No" }]] });
 
   await type(input, "ar");
 
-  expect(screen.queryByRole("listbox")).toBeNull();
+  expect(setMe).toHaveBeenCalledWith(null);
 });

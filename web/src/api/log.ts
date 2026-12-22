@@ -4,8 +4,8 @@ export const MEAL_TYPES = ["breakfast", "lunch", "dinner", "snack"] as const;
 
 export type MealType = (typeof MEAL_TYPES)[number];
 
-/** Grams, kilograms, or portions of the line's food. */
-export type Unit = "g" | "kg" | "portion";
+/** Grams, kilograms, or portions of the line's food; servings of its recipe. */
+export type Unit = "g" | "kg" | "portion" | "serving";
 
 /** Sums of the known values; null when no line knows it. */
 export type Totals = {
@@ -22,13 +22,16 @@ export type LogLine = {
   meal_type: MealType;
   /** "HH:MM:SS", or null when the time wasn't logged. */
   ate_at: string | null;
-  food_id: number;
-  food_name: string;
+  /** A recipe line has a recipe in place of a food, and no grams. */
+  food_id: number | null;
+  food_name: string | null;
+  recipe_id: number | null;
+  recipe_name: string | null;
   /** As entered: `amount` `unit`s, or `amount` × `portion`. */
   amount: number;
   unit: Unit;
   portion: { id: number; description: string } | null;
-  grams: number;
+  grams: number | null;
   totals: Totals;
 };
 
@@ -43,11 +46,16 @@ export type Quantity = {
   portion_id: number | null;
 };
 
-export type NewLine = { meal_type: MealType; food_id: number } & Quantity;
+/** What a line is of: a food or a recipe. */
+export type Eaten = { food_id: number } | { recipe_id: number };
 
+export type NewLine = { meal_type: MealType } & Eaten & Quantity;
+
+/** A food replaces the line's recipe, and a recipe its food. */
 export type LineChanges = Partial<
   {
     food_id: number;
+    recipe_id: number;
     meal_type: MealType;
     ate_at: string | null;
   } & Quantity

@@ -6,9 +6,15 @@ from apps.accounts.public.meal_types import MealType
 from apps.accounts.public.tenancy import HouseholdRequest
 from apps.catalog.public.foods import nutrients_of
 from apps.catalog.public.portions import grams_of
-from apps.catalog.public.units import Unit
+from apps.catalog.public.recipes import is_listed
 from apps.journal.domain.amount import amount_error
 from apps.journal.domain.day import Day
+from apps.journal.domain.line_unit import (
+    LineUnit,
+    default_unit,
+    food_unit,
+    line_error,
+)
 from apps.journal.domain.portion import portion_error
 from apps.journal.models import LogItem
 from apps.journal.use_cases.day_log import DayLog
@@ -16,7 +22,8 @@ from shared.use_case import UseCase
 
 
 class AddLogItem(UseCase[Day]):
-    """Logs `amount` `unit`s of a food; the result is the whole day."""
+    """Logs `amount` `unit`s of a food, or servings of a recipe; the result is the
+    whole day. The unit defaults to grams for a food, servings for a recipe."""
 
     def __init__(
         self,
@@ -24,9 +31,10 @@ class AddLogItem(UseCase[Day]):
         request: HouseholdRequest,
         day: date,
         meal_type: MealType,
-        food_id: int,
         amount: float,
-        unit: Unit = Unit.G,
+        food_id: int | None = None,
+        recipe_id: int | None = None,
+        unit: LineUnit | None = None,
         portion_id: int | None = None,
         ate_at: time | None = None,
     ) -> None:
@@ -35,8 +43,9 @@ class AddLogItem(UseCase[Day]):
         self.day = day
         self.meal_type = meal_type
         self.food_id = food_id
+        self.recipe_id = recipe_id
         self.amount = amount
-        self.unit = unit
+        self.unit = unit or default_unit(recipe_id)
         self.portion_id = portion_id
         self.ate_at = ate_at
 
@@ -46,12 +55,23 @@ class AddLogItem(UseCase[Day]):
             return self.add_forbidden_error("Choose a household first")
         if error := amount_error(self.amount):
             self.add_error(ValidationError(error))
+        if error := line_error(self.food_id, self.recipe_id, self.unit):
+            return self.add_error(ValidationError(error))
+        if self.recipe_id is not None:
+            if not is_listed(household, self.recipe_id):
+                self.add_error(ValidationError("Unknown recipe"))
+            if error := portion_error(self.unit, self.portion_id):
+                self.add_error(ValidationError(error))
+            return
+        assert self.food_id is not None
         if not nutrients_of(household, [self.food_id]):
             self.add_error(ValidationError("Unknown food"))
         if error := portion_error(self.unit, self.portion_id):
             self.add_error(ValidationError(error))
         elif (
-            grams := grams_of(self.food_id, self.unit, self.amount, self.portion_id)
+            grams := grams_of(
+                self.food_id, food_unit(self.unit), self.amount, self.portion_id
+            )
         ) is None:
             self.add_error(ValidationError("Unknown portion"))
         elif not amount_error(self.amount) and (error := amount_error(grams)):
@@ -68,6 +88,7 @@ class AddLogItem(UseCase[Day]):
             meal_type=self.meal_type,
             ate_at=self.ate_at,
             food_id=self.food_id,
+            recipe_id=self.recipe_id,
             amount=self.amount,
             unit=self.unit,
             portion_id=self.portion_id,

@@ -6,7 +6,7 @@ import pytest
 from apps.accounts.models import Household
 from apps.accounts.public.dtos import HouseholdDTO
 from apps.accounts.public.tenancy import HouseholdRequest
-from apps.catalog.models import Food
+from apps.catalog.models import Food, Recipe, RecipeIngredient
 
 MakeFood = Callable[..., Food]
 
@@ -33,3 +33,28 @@ def member_request(household: Household | None) -> HouseholdRequest:
         else None
     )
     return request
+
+
+MakeRecipe = Callable[..., Recipe]
+
+
+@pytest.fixture
+def recipe(db: None) -> MakeRecipe:
+    """Saves a recipe of `household` with `(food, grams)` ingredients."""
+
+    def make(
+        household: Household,
+        name: str,
+        ingredients: list[tuple[Food, float]] = [],  # noqa: B006
+        **fields: Any,
+    ) -> Recipe:
+        saved = Recipe.objects.create(
+            household=household, name=name, **{"servings": 1} | fields
+        )
+        for food, grams in ingredients:
+            RecipeIngredient.objects.create(
+                recipe=saved, food=food, amount=grams, unit="g"
+            )
+        return saved
+
+    return make

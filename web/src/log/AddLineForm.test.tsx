@@ -1,6 +1,6 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 
-import { stubApi, TOMATE } from "../test-utils";
+import { stubApi, TOMATE, renderWithAuth } from "../test-utils";
 import AddLineForm from "./AddLineForm";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -13,7 +13,9 @@ function open(applied = true) {
     "/foods/3": [[200, { ...TOMATE, ...ARROZ }]],
   });
   const apply = vi.fn(async () => applied);
-  render(<AddLineForm date="2026-12-21" mealType="lunch" apply={apply} />);
+  renderWithAuth(
+    <AddLineForm date="2026-12-21" mealType="lunch" apply={apply} />,
+  );
   return { fetch, apply };
 }
 

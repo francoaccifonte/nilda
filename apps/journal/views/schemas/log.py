@@ -4,7 +4,7 @@ from ninja import Schema
 from pydantic import field_validator
 
 from apps.accounts.public.meal_types import MealType
-from apps.catalog.public.units import Unit
+from apps.journal.domain.line_unit import LineUnit
 
 
 class TotalsOut(Schema):
@@ -23,17 +23,20 @@ class LinePortionOut(Schema):
 
 
 class LineOut(Schema):
-    """As entered (`amount` `unit`s, or `amount` × `portion`), and its `grams`."""
+    """As entered (`amount` `unit`s, or `amount` × `portion`), and its `grams`.
+    A recipe line has a recipe in place of a food, and no grams."""
 
     id: int
     meal_type: MealType
     ate_at: time | None
-    food_id: int
-    food_name: str
+    food_id: int | None
+    food_name: str | None
+    recipe_id: int | None
+    recipe_name: str | None
     amount: float
-    unit: Unit
+    unit: LineUnit
     portion: LinePortionOut | None
-    grams: float
+    grams: float | None
     totals: TotalsOut
 
 
@@ -50,26 +53,31 @@ class DayOut(Schema):
 
 
 class LogItemIn(Schema):
+    """A food or a recipe; the unit defaults to grams for a food, servings for a
+    recipe."""
+
     meal_type: MealType
-    food_id: int
+    food_id: int | None = None
+    recipe_id: int | None = None
     amount: float
-    unit: Unit = Unit.G
+    unit: LineUnit | None = None
     portion_id: int | None = None
     ate_at: time | None = None
 
 
 class LogItemUpdate(Schema):
     """Fields left out stay as they are; only `ate_at` and `portion_id` can be
-    cleared with null."""
+    cleared with null. A food replaces the line's recipe, and a recipe its food."""
 
     food_id: int | None = None
+    recipe_id: int | None = None
     amount: float | None = None
-    unit: Unit | None = None
+    unit: LineUnit | None = None
     portion_id: int | None = None
     meal_type: MealType | None = None
     ate_at: time | None = None
 
-    @field_validator("food_id", "amount", "unit", "meal_type")
+    @field_validator("food_id", "recipe_id", "amount", "unit", "meal_type")
     @classmethod
     def not_null(cls, value: object) -> object:
         # Runs on given values only: a left-out field keeps its default.

@@ -9,6 +9,7 @@ import RequireAuth from "./auth/RequireAuth";
 import BaseLayout from "./components/BaseLayout";
 import Button from "./components/Button";
 import DashboardPage from "./pages/DashboardPage";
+import EditRecipePage from "./pages/EditRecipePage";
 import EditFoodPage from "./pages/EditFoodPage";
 import FoodPage from "./pages/FoodPage";
 import FoodsPage from "./pages/FoodsPage";
@@ -18,6 +19,9 @@ import InvitePage from "./pages/InvitePage";
 import LoginPage from "./pages/LoginPage";
 import LogPage from "./pages/LogPage";
 import NewFoodPage from "./pages/NewFoodPage";
+import NewRecipePage from "./pages/NewRecipePage";
+import RecipePage from "./pages/RecipePage";
+import RecipesPage from "./pages/RecipesPage";
 import SettingsPage from "./pages/SettingsPage";
 import SignUpPage from "./pages/SignUpPage";
 import TodayLogPage from "./pages/TodayLogPage";
@@ -33,6 +37,9 @@ export default function App() {
       </Link>
       <Link to="/foods/" className="underline">
         {t("foods.link")}
+      </Link>
+      <Link to="/recipes/" className="underline">
+        {t("recipes.link")}
       </Link>
       <Link to="/settings/" className="underline">
         {t("settings.link")}
@@ -113,6 +120,38 @@ export default function App() {
             element={
               <RequireAuth>
                 <FoodPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/recipes/"
+            element={
+              <RequireAuth>
+                <RecipesPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/recipes/new/"
+            element={
+              <RequireAuth>
+                <NewRecipePage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/recipes/:id/edit/"
+            element={
+              <RequireAuth>
+                <EditRecipePage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/recipes/:id/"
+            element={
+              <RequireAuth>
+                <RecipePage />
               </RequireAuth>
             }
           />

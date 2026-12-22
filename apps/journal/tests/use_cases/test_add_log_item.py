@@ -7,7 +7,7 @@ from django.core.exceptions import ValidationError
 from apps.accounts.models import Household, User
 from apps.accounts.public.meal_types import MealType
 from apps.catalog.models import Food, Portion
-from apps.catalog.public.units import Unit
+from apps.journal.domain.line_unit import LineUnit
 from apps.journal.models import LogItem
 from apps.journal.tests.conftest import DAY, member_request
 from apps.journal.use_cases.add_log_item import AddLogItem
@@ -55,7 +55,7 @@ def test_rejects_kilograms_that_weigh_more_than_a_float_holds(
     ana: User, home: Household, tomate: Food
 ) -> None:
     with pytest.raises(ValidationError, match="finite number"):
-        add(ana, home, food_id=tomate.id, amount=1e306, unit=Unit.KG)
+        add(ana, home, food_id=tomate.id, amount=1e306, unit=LineUnit.KG)
 
     assert not LogItem.objects.exists()
 
@@ -74,9 +74,14 @@ def test_logs_kilograms_and_portions_as_entered(
 ) -> None:
     cherry = Portion.objects.create(food=tomate, description="1 cherry", grams=17)
 
-    add(ana, home, food_id=tomate.id, amount=0.2, unit=Unit.KG)
+    add(ana, home, food_id=tomate.id, amount=0.2, unit=LineUnit.KG)
     day = add(
-        ana, home, food_id=tomate.id, amount=3, unit=Unit.PORTION, portion_id=cherry.id
+        ana,
+        home,
+        food_id=tomate.id,
+        amount=3,
+        unit=LineUnit.PORTION,
+        portion_id=cherry.id,
     ).result
 
     kg, cherries = LogItem.objects.order_by("id")
@@ -94,7 +99,13 @@ def test_rejects_a_portion_of_another_food(
 
     for portion_id in (cup.id, 0):
         with pytest.raises(ValidationError, match="Unknown portion"):
-            add(ana, home, food_id=tomate.id, unit=Unit.PORTION, portion_id=portion_id)
+            add(
+                ana,
+                home,
+                food_id=tomate.id,
+                unit=LineUnit.PORTION,
+                portion_id=portion_id,
+            )
 
     assert not LogItem.objects.exists()
 
@@ -102,12 +113,17 @@ def test_rejects_a_portion_of_another_food(
 @pytest.mark.parametrize(
     ("unit", "portion", "message"),
     [
-        (Unit.PORTION, False, "Portion is required for the portion unit"),
-        (Unit.G, True, "Portion is only allowed with the portion unit"),
+        (LineUnit.PORTION, False, "Portion is required for the portion unit"),
+        (LineUnit.G, True, "Portion is only allowed with the portion unit"),
     ],
 )
 def test_rejects_a_portion_that_does_not_go_with_the_unit(
-    ana: User, home: Household, tomate: Food, unit: Unit, portion: bool, message: str
+    ana: User,
+    home: Household,
+    tomate: Food,
+    unit: LineUnit,
+    portion: bool,
+    message: str,
 ) -> None:
     cherry = Portion.objects.create(food=tomate, description="1 cherry", grams=17)
     portion_id = cherry.id if portion else None

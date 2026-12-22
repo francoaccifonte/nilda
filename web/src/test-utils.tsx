@@ -100,6 +100,8 @@ export const ARROZ_LINE = {
   ate_at: "13:00:00",
   food_id: 3,
   food_name: "Arroz blanco, cocido",
+  recipe_id: null,
+  recipe_name: null,
   amount: 200,
   unit: "g" as const,
   portion: null,
@@ -123,3 +125,33 @@ export function logDay(date = "2026-12-21") {
   );
   return { date, meals, totals: ARROZ_LINE.totals };
 }
+
+/** A 2-serving recipe of 2 cherry tomatoes and 0.2 kg of rice, as the API returns it. */
+export const TARTA = {
+  id: 4,
+  name: "Tarta de papa",
+  incomplete: false,
+  servings: 2,
+  notes: "Horno fuerte\n40 minutos",
+  deleted: false,
+  ingredients: [
+    {
+      food_id: 1,
+      food_name: "Tomate",
+      amount: 2,
+      unit: "portion" as const,
+      portion: { id: 9, description: "1 cherry" },
+      grams: 34,
+    },
+    {
+      food_id: 3,
+      food_name: "Arroz blanco, cocido",
+      amount: 0.2,
+      unit: "kg" as const,
+      portion: null,
+      grams: 200,
+    },
+  ],
+  total: { kcal: 266.1, protein_g: 5.7, carbs_g: 57.7, fat_g: 0.6 },
+  per_serving: { kcal: 133.1, protein_g: 2.9, carbs_g: 28.9, fat_g: 0.3 },
+};
