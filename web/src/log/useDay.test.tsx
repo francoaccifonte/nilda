@@ -100,3 +100,24 @@ test("apply ends the session when it expired", async () => {
 
   expect(setMe).toHaveBeenCalledWith(null);
 });
+
+test("apply is pending until its mutation answers", async () => {
+  const { result } = load([[200, DAY]]);
+  await waitFor(() => expect(result.current.day).toEqual(DAY));
+  let answerIt = () => {};
+  const request = new Promise<{ status: number; data: unknown }>((resolve) => {
+    answerIt = () => resolve({ status: 200, data: DAY });
+  });
+
+  let applying: Promise<boolean> = Promise.resolve(true);
+  act(() => {
+    applying = result.current.apply(request);
+  });
+  expect(result.current.pending).toBe(true);
+
+  await act(async () => {
+    answerIt();
+    await applying;
+  });
+  expect(result.current.pending).toBe(false);
+});

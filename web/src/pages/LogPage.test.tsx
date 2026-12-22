@@ -54,6 +54,35 @@ test("links to the previous and next days, and today", async () => {
   );
 });
 
+test("the day links are locked until a change answers", async () => {
+  const fetch = open();
+  const previous = await screen.findByRole("link", { name: "Previous day" });
+  let answerIt = () => {};
+  fetch.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        answerIt = () => resolve(Response.json(DAY));
+      }),
+  );
+
+  fireEvent.click(
+    screen.getByRole("button", { name: "Delete Arroz blanco, cocido" }),
+  );
+
+  await waitFor(() =>
+    expect(previous).toHaveAttribute("aria-disabled", "true"),
+  );
+  fireEvent.click(previous);
+  expect(fetch).not.toHaveBeenCalledWith(
+    "/api/v1/log/2026-12-20",
+    expect.anything(),
+  );
+  answerIt();
+  await waitFor(() =>
+    expect(previous).toHaveAttribute("aria-disabled", "false"),
+  );
+});
+
 test("a deleted line leaves the page without reloading the day", async () => {
   const emptied = logDay();
   emptied.meals[1] = { ...emptied.meals[1], lines: [] };

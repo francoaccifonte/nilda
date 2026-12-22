@@ -1,3 +1,4 @@
+import type { MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 
@@ -10,7 +11,12 @@ import { useDay } from "../log/useDay";
 export default function LogPage() {
   const { t, i18n } = useTranslation();
   const { date = "" } = useParams();
-  const { day, error, apply } = useDay(date);
+  const { day, error, apply, pending } = useDay(date);
+  // Leaving the day before a mutation answers would show its reply on the next one.
+  const locked = {
+    "aria-disabled": pending,
+    onClick: (event: MouseEvent) => pending && event.preventDefault(),
+  };
 
   const title =
     day &&
@@ -32,17 +38,23 @@ export default function LogPage() {
             <Link
               to={`/log/${addDays(date, -1)}/`}
               aria-label={t("log.previous")}
-              className="underline"
+              className="underline aria-disabled:opacity-50"
+              {...locked}
             >
               {"←"}
             </Link>
-            <Link to="/log/" className="underline">
+            <Link
+              to="/log/"
+              className="underline aria-disabled:opacity-50"
+              {...locked}
+            >
               {t("log.today")}
             </Link>
             <Link
               to={`/log/${addDays(date, 1)}/`}
               aria-label={t("log.next")}
-              className="underline"
+              className="underline aria-disabled:opacity-50"
+              {...locked}
             >
               {"→"}
             </Link>
