@@ -26,3 +26,17 @@ class PortionDTO:
     id: int
     description: str
     grams: float
+
+
+@dataclass(frozen=True)
+class ServingDTO:
+    """A recipe's macros per serving; None means no ingredient knows it."""
+
+    id: int
+    name: str
+    kcal: float | None
+    protein_g: float | None
+    carbs_g: float | None
+    fat_g: float | None
+    # No ingredients, or one with an unknown macro.
+    incomplete: bool
