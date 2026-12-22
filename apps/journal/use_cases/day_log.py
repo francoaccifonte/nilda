@@ -6,7 +6,7 @@ from apps.accounts.public.tenancy import HouseholdRequest
 from apps.catalog.public.dtos import ServingDTO
 from apps.catalog.public.foods import nutrients_of
 from apps.catalog.public.portions import grams_of, portions_of
-from apps.catalog.public.recipes import servings_of
+from apps.catalog.public.recipes import per_serving_of
 from apps.journal.domain.day import Day, Line, day_of
 from apps.journal.domain.line_unit import LineUnit, food_unit
 from apps.journal.domain.macros import eaten, eaten_servings
@@ -35,7 +35,7 @@ class DayLog(UseCase[Day]):
             )
         )
         foods = nutrients_of(household, {i.food_id for i in items if i.food_id})
-        recipes = servings_of(household, {i.recipe_id for i in items if i.recipe_id})
+        recipes = per_serving_of(household, {i.recipe_id for i in items if i.recipe_id})
         portions = {
             portion.id: portion
             for food_id in {i.food_id for i in items if i.portion_id and i.food_id}

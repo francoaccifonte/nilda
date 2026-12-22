@@ -12,7 +12,7 @@ def is_listed(household: HouseholdDTO, recipe_id: int) -> bool:
     return Recipe.objects.listed(household).filter(id=recipe_id).exists()
 
 
-def servings_of(
+def per_serving_of(
     household: HouseholdDTO, recipe_ids: Iterable[int]
 ) -> dict[int, ServingDTO]:
     """The household's recipes among `recipe_ids`, deleted ones included."""
