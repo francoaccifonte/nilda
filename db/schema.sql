@@ -380,9 +380,9 @@ CREATE TABLE public.journal_logitem (
     portion_id bigint,
     unit character varying(10) NOT NULL,
     CONSTRAINT log_item_amount_is_finite_and_positive CHECK (((amount > (0.0)::double precision) AND (amount < 'Infinity'::double precision))),
-    CONSTRAINT log_item_meal_type_is_known CHECK (((meal_type)::text = ANY ((ARRAY['breakfast'::character varying, 'lunch'::character varying, 'dinner'::character varying, 'snack'::character varying])::text[]))),
+    CONSTRAINT log_item_meal_type_is_known CHECK (((meal_type)::text = ANY (ARRAY[('breakfast'::character varying)::text, ('lunch'::character varying)::text, ('dinner'::character varying)::text, ('snack'::character varying)::text]))),
     CONSTRAINT log_item_portion_iff_portion_unit CHECK ((((portion_id IS NOT NULL) AND ((unit)::text = 'portion'::text)) OR ((NOT ((unit)::text = 'portion'::text)) AND (portion_id IS NULL)))),
-    CONSTRAINT log_item_unit_is_known CHECK (((unit)::text = ANY ((ARRAY['g'::character varying, 'kg'::character varying, 'portion'::character varying])::text[])))
+    CONSTRAINT log_item_unit_is_known CHECK (((unit)::text = ANY (ARRAY[('g'::character varying)::text, ('kg'::character varying)::text, ('portion'::character varying)::text])))
 );
 
 
