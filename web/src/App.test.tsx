@@ -4,7 +4,7 @@ import { MemoryRouter } from "react-router";
 import App from "./App";
 import AuthProvider from "./auth/AuthProvider";
 import { todayIn } from "./log/dates";
-import { logDay, ME, TOMATE } from "./test-utils";
+import { logDay, ME, TARTA, TOMATE } from "./test-utils";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -140,6 +140,28 @@ test("a logged-in user opens today's log from the header", async () => {
   expect(
     await screen.findByRole("heading", { name: "Lunch" }),
   ).toBeInTheDocument();
+});
+
+test("a logged-in user opens the recipes from the header, then one", async () => {
+  renderAt("/", {
+    "/api/v1/auth/me": [200, ME],
+    "/api/v1/recipes?q=": [
+      200,
+      [{ id: 4, name: "Tarta de papa", incomplete: false }],
+    ],
+    "/api/v1/recipes/4": [200, TARTA],
+  });
+
+  fireEvent.click(await screen.findByRole("link", { name: "Recipes" }));
+  fireEvent.click(await screen.findByRole("link", { name: "Tarta de papa" }));
+
+  expect(await heading("Tarta de papa")).toBeInTheDocument();
+});
+
+test("a visitor is sent from the recipes page to the login page", async () => {
+  renderAt("/recipes/");
+
+  expect(await heading("Log in")).toBeInTheDocument();
 });
 
 test("a visitor is sent from the log to the login page", async () => {
