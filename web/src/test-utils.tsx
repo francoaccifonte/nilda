@@ -100,6 +100,8 @@ export const ARROZ_LINE = {
   ate_at: "13:00:00",
   food_id: 3,
   food_name: "Arroz blanco, cocido",
+  recipe_id: null,
+  recipe_name: null,
   amount: 200,
   unit: "g" as const,
   portion: null,
