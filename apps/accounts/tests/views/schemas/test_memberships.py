@@ -7,4 +7,4 @@ def test_a_membership_is_shown_as_its_household_with_the_role() -> None:
 
     shown = MembershipOut.from_orm(membership).model_dump()
 
-    assert shown == {"id": 7, "name": "Home", "role": "owner"}
+    assert shown == {"id": 7, "name": "Home", "role": "owner", "time_zone": "UTC"}

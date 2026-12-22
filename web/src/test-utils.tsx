@@ -5,7 +5,12 @@ import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import type { Me } from "./api/auth";
 import { AuthContext } from "./auth/context";
 
-const CASA = { id: 1, name: "Casa", role: "owner" };
+const CASA = {
+  id: 1,
+  name: "Casa",
+  role: "owner",
+  time_zone: "America/Argentina/Buenos_Aires",
+};
 
 export const ME = {
   email: "ana@example.com",

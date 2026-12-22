@@ -139,7 +139,7 @@ test("a visitor is sent from the settings page to the login page", async () => {
   expect(await heading("Log in")).toBeInTheDocument();
 });
 
-const CABIN = { id: 2, name: "Cabin", role: "member" };
+const CABIN = { id: 2, name: "Cabin", role: "member", time_zone: "UTC" };
 
 test("a member of several households picks one, and can switch", async () => {
   const households = [...ME.households, CABIN];
