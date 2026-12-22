@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 
 import type { Ingredient } from "../api/recipes";
+import { enteredLabel } from "../log/quantity";
 
 /** Each ingredient's food, then what was entered and its grams. */
 export default function IngredientList({
@@ -19,12 +20,12 @@ export default function IngredientList({
     <ul className="flex flex-col gap-1">
       {ingredients.map((ingredient, index) => {
         const amount = number.format(ingredient.amount);
-        const entered = ingredient.portion
-          ? t("log.portions", {
-              value: amount,
-              portion: ingredient.portion.description,
-            })
-          : ingredient.unit === "kg" && t("log.kilograms", { value: amount });
+        const entered = enteredLabel(
+          t,
+          amount,
+          ingredient.unit,
+          ingredient.portion,
+        );
         return (
           <li key={index} className="flex flex-wrap gap-x-2">
             <span className="break-words">{ingredient.food_name}</span>

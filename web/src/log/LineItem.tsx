@@ -6,7 +6,7 @@ import { deleteLine, updateLine, type LogLine } from "../api/log";
 import Button from "../components/Button";
 import FoodCombobox, { type Picked } from "../components/FoodCombobox";
 import TextField from "../components/TextField";
-import { choiceOf, readQuantity } from "./quantity";
+import { choiceOf, enteredLabel, readQuantity } from "./quantity";
 import QuantityFields from "./QuantityFields";
 import { usePortions } from "./usePortions";
 import type { Apply } from "./useDay";
@@ -42,9 +42,7 @@ export default function LineItem({
   const amount = number.format(line.amount);
   const entered = line.recipe_id
     ? t("log.servings", { count: line.amount, value: amount })
-    : line.portion
-      ? t("log.portions", { value: amount, portion: line.portion.description })
-      : line.unit === "kg" && t("log.kilograms", { value: amount });
+    : enteredLabel(t, amount, line.unit, line.portion);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
