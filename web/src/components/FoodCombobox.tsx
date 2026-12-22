@@ -1,10 +1,9 @@
 import { useEffect, useId, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 
-import { errorDetail, GENERIC_ERROR } from "../api/errors";
-import { searchFoods, type FoodSummary } from "../api/foods";
-import { searchRecipes, type RecipeSummary } from "../api/recipes";
+import type { FoodSummary } from "../api/foods";
 import { useAuth } from "../auth/context";
+import { searchPicks } from "./searchPicks";
 
 export const DEBOUNCE_MS = 250;
 export const MIN_QUERY = 2;
@@ -23,11 +22,6 @@ type Props = {
   /** Ends the list with "New home-made recipe", which calls this. */
   onNewRecipe?: () => void;
 };
-
-type Reply = { status: number; data: unknown };
-
-const found = <T,>({ status, data }: Reply) =>
-  status === 200 ? (data as T[]) : [];
 
 /** A text input that searches foods as you type and lists them to pick one. */
 export default function FoodCombobox({
@@ -62,27 +56,9 @@ export default function FoodCombobox({
       setError(failure);
     };
     const timer = setTimeout(() => {
-      const none: Reply = { status: 200, data: [] };
-      Promise.all([
-        withRecipes ? searchRecipes(q) : Promise.resolve(none),
-        searchFoods(q),
-      ])
-        .then(([recipes, foods]) => {
-          const failed = [recipes, foods].find((r) => r.status !== 200);
-          if (failed?.status === 401) return setMe(null);
-          show(
-            [
-              ...found<RecipeSummary>(recipes).map(({ id, name }) => ({
-                id,
-                name,
-                recipe: true,
-              })),
-              ...found<FoodSummary>(foods),
-            ],
-            failed ? errorDetail(failed.data) : null,
-          );
-        })
-        .catch(() => show([], GENERIC_ERROR));
+      void searchPicks(q, withRecipes).then(({ picks, error, unauthorized }) =>
+        unauthorized ? setMe(null) : show(picks, error),
+      );
     }, DEBOUNCE_MS);
     return () => {
       current = false;
