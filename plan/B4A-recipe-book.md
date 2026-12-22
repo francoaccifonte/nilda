@@ -33,3 +33,25 @@
 - Recipes are shared among household members and invisible to other households.
 
 ## Handoff notes
+- `catalog.Recipe` (`models/recipe.py`): household, name (not unique), `search_name`, servings (float,
+  DB check > 0 and finite), notes, `deleted_at`. `Recipe.objects.listed(household)` leaves out deleted recipes;
+  `for_household` keeps them. `recipe.nutrition` (cached) needs `ingredients__food` and `ingredients__portion`
+  prefetched for a list.
+- `catalog.RecipeIngredient` (`models/recipe_ingredient.py`): recipe (`related_name="ingredients"`), food, amount,
+  unit (`g|kg|portion`), portion; ordered by id; `.grams`. DB checks as on log lines.
+- Domain (pure): `domain/recipe.py` (`RecipeDraft`, `IngredientDraft`, `recipe_errors`: name, servings, each
+  ingredient's amount and portion/unit pairing; an error shared by ingredients is reported once) and
+  `domain/recipe_nutrition.py` (`nutrition_of(ingredients, servings)` → `Nutrition(total, per_serving, incomplete)`
+  over kcal, protein, carbs and fat, the same four macros the log reports).
+- `use_cases/recipe_ingredients.py`: checks foods are visible to the household and portions are their food's, and
+  that grams fit in a float; `replace_ingredients` deletes and re-creates them. Foods are looked up only once the
+  draft's own errors are fixed.
+- API (`views/recipes.py`): `GET /recipes?q=&incomplete=` (all recipes for an empty `q`, by name), `POST` (201),
+  `GET`/`PATCH`/`DELETE /recipes/{id}` (DELETE answers 204). A recipe answers `servings, notes, deleted,
+  ingredients [{food_id, food_name, amount, unit, portion, grams}], total, per_serving, incomplete`. Editing a
+  deleted recipe is 404; reading it is not.
+- SPA: `api/recipes.ts`; `recipes/RecipeForm` (`save`, `onSaved`, `cancel` node; stops its submit from reaching an
+  outer form), `recipes/IngredientRow` (fields named `amount` and `unit`, read in row order by
+  `recipes/ingredients.ts`), `recipes/IngredientList`, `recipes/useRecipe`; pages `RecipesPage` (filters in the URL:
+  `q`, `incomplete=1`), `NewRecipePage`, `RecipePage`, `EditRecipePage`; `components/TextAreaField`. Save waits until
+  every row has a food and its portions loaded.

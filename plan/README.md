@@ -130,8 +130,8 @@ Enforced by `tach.toml`.
 | B2B | Custom foods | done |
 | B3A | Daily meal log (grams) | todo |
 | B3B | Portions | todo |
-| B4A | Recipe book | todo |
-| B4B | Home made in the log | todo |
+| B4A | Recipe book | done |
+| B4B | Home made in the log | done |
 | B5 | Meal plan (manual, with leftovers) | todo |
 | B6 | Plan generation, shuffle, swap | todo |
 | B7 | Grocery list | todo |
