@@ -41,7 +41,7 @@ export default function AddLineForm({
         meal: t(`planDefaults.mealType.${mealType}`),
       })}
       onSubmit={add}
-      className="flex flex-wrap items-end gap-x-2"
+      className="mt-3 flex flex-wrap items-end gap-x-2"
     >
       <div className="min-w-0 flex-1 basis-48">
         <FoodCombobox label={t("log.food")} onChange={setFood} />
