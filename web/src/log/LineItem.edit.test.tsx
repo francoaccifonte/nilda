@@ -1,7 +1,7 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 
 import type { LogLine } from "../api/log";
-import { ARROZ_LINE, stubApi, TOMATE } from "../test-utils";
+import { ARROZ_LINE, stubApi, TOMATE, renderWithAuth } from "../test-utils";
 import LineItem from "./LineItem";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -17,7 +17,7 @@ const CHERRIES = {
 function open(line: LogLine = ARROZ_LINE, applied = true) {
   const fetch = stubApi({ "/foods/3": [[200, { ...TOMATE, id: 3 }]] });
   const apply = vi.fn(async () => applied);
-  render(
+  renderWithAuth(
     <ul>
       <LineItem line={line} apply={apply} />
     </ul>,
@@ -93,7 +93,7 @@ test("another food starts again at grams", async () => {
     "/foods/3": [[200, { ...TOMATE, id: 3 }]],
     "/foods?q=pera": [[200, [{ id: 4, name: "Pera" }]]],
   });
-  render(
+  renderWithAuth(
     <ul>
       <LineItem line={CHERRIES} apply={vi.fn(async () => true)} />
     </ul>,
@@ -171,7 +171,7 @@ test("cancelling closes the edit without saving", () => {
 
 test("cancelling forgets the food picked", async () => {
   stubApi({ "/foods?q=pera": [[200, [{ id: 4, name: "Pera" }]]] });
-  render(
+  renderWithAuth(
     <ul>
       <LineItem line={ARROZ_LINE} apply={vi.fn(async () => true)} />
     </ul>,

@@ -1,6 +1,6 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 
-import { stubApi, type Reply } from "../test-utils";
+import { stubApi, type Reply, renderWithAuth } from "../test-utils";
 import FoodCombobox, { DEBOUNCE_MS } from "./FoodCombobox";
 
 beforeEach(() => vi.useFakeTimers());
@@ -20,7 +20,7 @@ function open(replies: Record<string, Reply[]> = {}, withNew = true) {
   });
   const onChange = vi.fn();
   const onNewRecipe = vi.fn();
-  render(
+  renderWithAuth(
     <FoodCombobox
       label="Food"
       onChange={onChange}
@@ -87,10 +87,13 @@ test("the new recipe option is picked with the keyboard too", async () => {
   expect(onNewRecipe).toHaveBeenCalled();
 });
 
-test("a failed recipe search still lists the foods", async () => {
+test("a failed recipe search still lists the foods, and says why", async () => {
   const { input } = open({ "/recipes?q=papa": [[500, {}]] }, false);
 
   await type(input, "papa");
 
   expect(options()).toEqual(["Papa"]);
+  expect(screen.getByRole("alert")).toHaveTextContent(
+    "Something went wrong. Try again.",
+  );
 });

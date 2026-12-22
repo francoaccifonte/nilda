@@ -1,6 +1,6 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 
-import { stubApi, TOMATE } from "../test-utils";
+import { stubApi, TOMATE, renderWithAuth } from "../test-utils";
 import IngredientRow from "./IngredientRow";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -11,7 +11,7 @@ function open(food: { id: number; name: string } | null = null) {
     "/foods/1": [[200, TOMATE]],
   });
   const props = { onFood: vi.fn(), onLoading: vi.fn(), onRemove: vi.fn() };
-  render(
+  renderWithAuth(
     <IngredientRow
       number={2}
       food={food}

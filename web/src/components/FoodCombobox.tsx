@@ -1,8 +1,10 @@
 import { useEffect, useId, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 
+import { errorDetail, GENERIC_ERROR } from "../api/errors";
 import { searchFoods, type FoodSummary } from "../api/foods";
 import { searchRecipes, type RecipeSummary } from "../api/recipes";
+import { useAuth } from "../auth/context";
 
 export const DEBOUNCE_MS = 250;
 export const MIN_QUERY = 2;
@@ -22,7 +24,9 @@ type Props = {
   onNewRecipe?: () => void;
 };
 
-const found = <T,>({ status, data }: { status: number; data: unknown }) =>
+type Reply = { status: number; data: unknown };
+
+const found = <T,>({ status, data }: Reply) =>
   status === 200 ? (data as T[]) : [];
 
 /** A text input that searches foods as you type and lists them to pick one. */
@@ -34,6 +38,7 @@ export default function FoodCombobox({
   onNewRecipe,
 }: Props) {
   const { t } = useTranslation();
+  const { setMe } = useAuth();
   const id = useId();
   const listId = `${id}-list`;
   const [query, setQuery] = useState(value?.name ?? "");
@@ -43,36 +48,47 @@ export default function FoodCombobox({
   // A search answered: the new recipe option shows even without results.
   const [searched, setSearched] = useState(false);
   const [active, setActive] = useState(-1);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const q = query.trim();
     if (!typing || q.length < MIN_QUERY) return;
     let current = true;
-    const show = (picks: Picked[]) => {
+    const show = (picks: Picked[], failure: string | null = null) => {
       if (!current) return;
       setOptions(picks);
       setSearched(true);
       setActive(-1);
+      setError(failure);
     };
     const timer = setTimeout(() => {
-      const recipes = withRecipes
-        ? searchRecipes(q).then((reply) =>
-            found<RecipeSummary>(reply).map(({ id, name }) => ({
-              id,
-              name,
-              recipe: true,
-            })),
-          )
-        : Promise.resolve([]);
-      Promise.all([recipes, searchFoods(q).then(found<FoodSummary>)])
-        .then((lists) => show(lists.flat()))
-        .catch(() => show([]));
+      const none: Reply = { status: 200, data: [] };
+      Promise.all([
+        withRecipes ? searchRecipes(q) : Promise.resolve(none),
+        searchFoods(q),
+      ])
+        .then(([recipes, foods]) => {
+          const failed = [recipes, foods].find((r) => r.status !== 200);
+          if (failed?.status === 401) return setMe(null);
+          show(
+            [
+              ...found<RecipeSummary>(recipes).map(({ id, name }) => ({
+                id,
+                name,
+                recipe: true,
+              })),
+              ...found<FoodSummary>(foods),
+            ],
+            failed ? errorDetail(failed.data) : null,
+          );
+        })
+        .catch(() => show([], GENERIC_ERROR));
     }, DEBOUNCE_MS);
     return () => {
       current = false;
       clearTimeout(timer);
     };
-  }, [query, typing, withRecipes]);
+  }, [query, typing, withRecipes, setMe]);
 
   function type(text: string) {
     setQuery(text);
@@ -84,6 +100,7 @@ export default function FoodCombobox({
   function close() {
     setOptions([]);
     setSearched(false);
+    setError(null);
   }
 
   function pick(food: Picked) {
@@ -176,6 +193,11 @@ export default function FoodCombobox({
             </li>
           )}
         </ul>
+      )}
+      {error && (
+        <p role="alert" className="text-red-700">
+          {error}
+        </p>
       )}
     </div>
   );

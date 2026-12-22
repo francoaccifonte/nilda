@@ -1,7 +1,6 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { MemoryRouter } from "react-router";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 
-import { ARROZ_LINE, stubApi } from "../test-utils";
+import { ARROZ_LINE, stubApi, renderWithAuth } from "../test-utils";
 import LineItem from "./LineItem";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -20,12 +19,10 @@ const TARTA_LINE = {
 function open(line = TARTA_LINE) {
   const fetch = stubApi();
   const apply = vi.fn(async () => true);
-  render(
-    <MemoryRouter>
-      <ul>
-        <LineItem line={line} apply={apply} />
-      </ul>
-    </MemoryRouter>,
+  renderWithAuth(
+    <ul>
+      <LineItem line={line} apply={apply} />
+    </ul>,
   );
   return { fetch, apply };
 }
