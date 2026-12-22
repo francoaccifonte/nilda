@@ -35,6 +35,8 @@ def add_log_item(
         meal_type=data.meal_type,
         food_id=data.food_id,
         amount=data.amount,
+        unit=data.unit,
+        portion_id=data.portion_id,
         ate_at=data.ate_at,
     )
     return Status(200, log)
