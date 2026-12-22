@@ -5,7 +5,7 @@ from django.db import IntegrityError, transaction
 
 from apps.accounts.models import Household, User
 from apps.accounts.public.dtos import HouseholdDTO
-from apps.catalog.models import Food, Portion
+from apps.catalog.models import Food, Portion, Recipe
 from apps.journal.models import LogItem
 from apps.journal.tests.conftest import LogLine
 
@@ -81,3 +81,50 @@ def test_str_names_the_portion(
     line = log_line(ana, home, tomate, amount=2, unit="portion", portion=cherry)
 
     assert str(line) == f"2 × portion {cherry.id} of food {tomate.id} on 2026-12-21"
+
+
+def test_a_recipe_line_is_counted_in_servings(
+    ana: User, home: Household, tarta: Recipe
+) -> None:
+    item = LogItem.objects.create(
+        user=ana,
+        household=home,
+        date="2026-12-21",
+        meal_type="lunch",
+        recipe=tarta,
+        amount=0.5,
+        unit="serving",
+    )
+
+    assert str(item) == f"0.5 serving of recipe {tarta.id} on 2026-12-21"
+
+
+@pytest.mark.parametrize(
+    ("with_food", "with_recipe", "unit"),
+    [
+        (True, True, "g"),
+        (False, False, "g"),
+        (False, True, "g"),
+        (True, False, "serving"),
+    ],
+)
+def test_a_line_has_a_food_or_a_recipe_in_servings(
+    ana: User,
+    home: Household,
+    tomate: Food,
+    tarta: Recipe,
+    with_food: bool,
+    with_recipe: bool,
+    unit: str,
+) -> None:
+    with pytest.raises(IntegrityError), transaction.atomic():
+        LogItem.objects.create(
+            user=ana,
+            household=home,
+            date="2026-12-21",
+            meal_type="lunch",
+            food=tomate if with_food else None,
+            recipe=tarta if with_recipe else None,
+            amount=1,
+            unit=unit,
+        )
