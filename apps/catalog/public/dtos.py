@@ -19,3 +19,10 @@ class NutrientsDTO(FoodDTO):
     sugar_g: float | None
     sat_fat_g: float | None
     sodium_mg: float | None
+
+
+@dataclass(frozen=True)
+class PortionDTO:
+    id: int
+    description: str
+    grams: float
