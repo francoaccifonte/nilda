@@ -3,7 +3,7 @@
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
-MACROS = ("kcal", "protein_g", "carbs_g", "fat_g")
+from apps.catalog.domain.macros import MACROS, sum_known
 
 
 @dataclass(frozen=True)
@@ -29,14 +29,15 @@ Ingredient = tuple[Mapping[str, float | None], float]
 
 
 def nutrition_of(ingredients: Sequence[Ingredient], servings: float) -> Nutrition:
-    total: dict[str, float | None] = {}
-    for macro in MACROS:
-        known = [
-            value * grams / 100
-            for per_100_g, grams in ingredients
-            if (value := per_100_g[macro]) is not None
-        ]
-        total[macro] = sum(known) if known or not ingredients else None
+    total = {
+        macro: sum_known(
+            [
+                None if (value := per_100_g[macro]) is None else value * grams / 100
+                for per_100_g, grams in ingredients
+            ]
+        )
+        for macro in MACROS
+    }
     per_serving = {m: None if v is None else v / servings for m, v in total.items()}
     unknown = any(per_100_g[m] is None for per_100_g, _ in ingredients for m in MACROS)
     return Nutrition(Macros(**total), Macros(**per_serving), not ingredients or unknown)

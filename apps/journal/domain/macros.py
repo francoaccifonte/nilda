@@ -3,7 +3,7 @@
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
-MACROS = ("kcal", "protein_g", "carbs_g", "fat_g")
+from apps.catalog.public.macros import MACROS, sum_known
 
 
 @dataclass(frozen=True)
@@ -36,8 +36,5 @@ def eaten_servings(
 
 
 def total(parts: Sequence[Macros]) -> Macros:
-    sums: dict[str, float | None] = {}
-    for macro in MACROS:
-        known = [v for p in parts if (v := getattr(p, macro)) is not None]
-        sums[macro] = sum(known) if known or not parts else None
+    sums = {m: sum_known([getattr(p, m) for p in parts]) for m in MACROS}
     return Macros(**sums, incomplete=any(p.incomplete for p in parts))
