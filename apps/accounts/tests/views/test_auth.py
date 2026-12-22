@@ -16,7 +16,12 @@ def test_sign_up_logs_the_owner_into_a_new_household(client: Client) -> None:
 
     assert response.status_code == 201
     household_id = response.json()["household"]["id"]
-    membership = {"id": household_id, "name": "Home", "role": "owner"}
+    membership = {
+        "id": household_id,
+        "name": "Home",
+        "role": "owner",
+        "time_zone": "America/Argentina/Buenos_Aires",
+    }
     assert response.json() == {
         "email": "ana@example.com",
         "language": "en",

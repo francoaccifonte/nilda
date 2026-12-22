@@ -5,7 +5,7 @@ import HouseholdPickerPage from "./HouseholdPickerPage";
 
 afterEach(() => vi.unstubAllGlobals());
 
-const CABIN = { id: 2, name: "Cabin", role: "member" };
+const CABIN = { id: 2, name: "Cabin", role: "member", time_zone: "UTC" };
 const BOTH = { ...ME, household: null, households: [...ME.households, CABIN] };
 
 function pickCabin(reply: Reply) {

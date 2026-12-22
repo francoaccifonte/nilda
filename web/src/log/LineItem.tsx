@@ -1,0 +1,133 @@
+import { useState, type FormEvent } from "react";
+import { useTranslation } from "react-i18next";
+
+import type { FoodSummary } from "../api/foods";
+import { deleteLine, updateLine, type LogLine } from "../api/log";
+import Button from "../components/Button";
+import FoodCombobox from "../components/FoodCombobox";
+import TextField from "../components/TextField";
+import { choiceOf, readQuantity } from "./quantity";
+import QuantityFields from "./QuantityFields";
+import { usePortions } from "./usePortions";
+import type { Apply } from "./useDay";
+
+/** One log line: its food, then what was entered, grams and kcal; edited in place. */
+export default function LineItem({
+  line,
+  apply,
+}: {
+  line: LogLine;
+  apply: Apply;
+}) {
+  const { t, i18n } = useTranslation();
+  const [editing, setEditing] = useState(false);
+  const ownFood = { id: line.food_id, name: line.food_name };
+  const [food, setFood] = useState<FoodSummary | null>(ownFood);
+  const portions = usePortions(editing ? (food?.id ?? null) : null);
+  const number = new Intl.NumberFormat(i18n.resolvedLanguage, {
+    maximumFractionDigits: 1,
+  });
+  const kcal = line.totals.kcal;
+  const amount = number.format(line.amount);
+  const entered = line.portion
+    ? t("log.portions", { value: amount, portion: line.portion.description })
+    : line.unit === "kg" && t("log.kilograms", { value: amount });
+
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!food) return;
+    const fields = new FormData(event.currentTarget);
+    const changes = {
+      food_id: food.id,
+      ...readQuantity(fields),
+      ate_at: (fields.get("ate_at") as string) || null,
+    };
+    if (await apply(updateLine(line.id, changes))) setEditing(false);
+  }
+
+  if (editing)
+    return (
+      <li>
+        <form
+          aria-label={t("log.editLine", { food: line.food_name })}
+          onSubmit={save}
+          className="flex flex-wrap items-end gap-x-2"
+        >
+          <div className="min-w-0 flex-1 basis-48">
+            <FoodCombobox
+              label={t("log.food")}
+              value={food}
+              onChange={setFood}
+            />
+          </div>
+          <QuantityFields
+            key={food?.id}
+            portions={portions}
+            amount={line.amount}
+            unit={food?.id === line.food_id ? choiceOf(line) : "g"}
+          />
+          <div className="w-32">
+            <TextField
+              label={t("log.time")}
+              name="ate_at"
+              type="time"
+              defaultValue={line.ate_at?.slice(0, 5) ?? ""}
+            />
+          </div>
+          <div className="mb-3 flex gap-2">
+            <Button type="submit" disabled={!food || !portions}>
+              {t("log.save")}
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setFood(ownFood);
+                setEditing(false);
+              }}
+            >
+              {t("log.cancel")}
+            </Button>
+          </div>
+        </form>
+      </li>
+    );
+
+  return (
+    <li className="flex flex-wrap items-center justify-between gap-2">
+      <div className="min-w-0">
+        <p className="break-words">{line.food_name}</p>
+        <p className="flex flex-wrap gap-x-2 text-sm text-gray-700">
+          {line.ate_at && <span>{line.ate_at.slice(0, 5)}</span>}
+          {entered && <span>{entered}</span>}
+          <span>{t("log.amount", { value: number.format(line.grams) })}</span>
+          <span>
+            {t("log.kcal", {
+              value: kcal === null ? t("foods.unknown") : number.format(kcal),
+            })}
+          </span>
+          {line.totals.incomplete && (
+            <span className="font-semibold text-amber-700">
+              {t("log.incomplete")}
+            </span>
+          )}
+        </p>
+      </div>
+      <div className="flex gap-2">
+        <Button
+          variant="secondary"
+          aria-label={t("log.editLine", { food: line.food_name })}
+          onClick={() => setEditing(true)}
+        >
+          {t("log.edit")}
+        </Button>
+        <Button
+          variant="secondary"
+          aria-label={t("log.deleteLine", { food: line.food_name })}
+          onClick={() => apply(deleteLine(line.id))}
+        >
+          {t("log.delete")}
+        </Button>
+      </div>
+    </li>
+  );
+}

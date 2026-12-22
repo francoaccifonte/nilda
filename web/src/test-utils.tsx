@@ -5,7 +5,12 @@ import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import type { Me } from "./api/auth";
 import { AuthContext } from "./auth/context";
 
-const CASA = { id: 1, name: "Casa", role: "owner" };
+const CASA = {
+  id: 1,
+  name: "Casa",
+  role: "owner",
+  time_zone: "America/Argentina/Buenos_Aires",
+};
 
 export const ME = {
   email: "ana@example.com",
@@ -27,6 +32,7 @@ export const TOMATE = {
   sugar_g: null,
   sat_fat_g: 0.028,
   sodium_mg: 5,
+  portions: [{ id: 9, description: "1 cherry", grams: 17 }],
 };
 
 /** A status and JSON body, or "offline" for a network failure. */
@@ -77,4 +83,43 @@ export function renderWithAuth(
     </AuthContext>,
   );
   return { setMe };
+}
+
+const NO_TOTALS = {
+  kcal: 0,
+  protein_g: 0,
+  carbs_g: 0,
+  fat_g: 0,
+  incomplete: false,
+};
+
+/** A lunch line of 200 g of rice, as the API returns it. */
+export const ARROZ_LINE = {
+  id: 5,
+  meal_type: "lunch" as const,
+  ate_at: "13:00:00",
+  food_id: 3,
+  food_name: "Arroz blanco, cocido",
+  amount: 200,
+  unit: "g" as const,
+  portion: null,
+  grams: 200,
+  totals: {
+    kcal: 260,
+    protein_g: 5.4,
+    carbs_g: 56.3,
+    fat_g: 0.6,
+    incomplete: false,
+  },
+};
+
+/** The log of `date`, as the API returns it: rice at lunch, else empty. */
+export function logDay(date = "2026-12-21") {
+  const meals = (["breakfast", "lunch", "dinner", "snack"] as const).map(
+    (meal_type) =>
+      meal_type === "lunch"
+        ? { meal_type, lines: [ARROZ_LINE], totals: ARROZ_LINE.totals }
+        : { meal_type, lines: [], totals: NO_TOTALS },
+  );
+  return { date, meals, totals: ARROZ_LINE.totals };
 }

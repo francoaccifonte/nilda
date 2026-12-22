@@ -3,7 +3,7 @@
 ## Scope
 - `GroceryList` (per plan), `GroceryItem` (food or free text, quantity grams + display unit, aisle, checked, manual).
 - Build from plan: ingredients of non-leftover slots × (cooked servings / recipe servings), summed per Food, converted to friendly
-  units (g→kg, ml→l, pieces when the Food has a "unit" portion); non-convertible lines listed separately with original text.
+  units (g→kg, pieces via the Food's portions); non-convertible lines listed separately with original text.
 - Pantry staples (household list, e.g. salt, oil) excluded and shown collapsed.
 - Aisle grouping from Food category (mapping table, editable per household).
 - Mobile check-off (HTMX), manual items, "Copy as text" (WhatsApp-friendly).

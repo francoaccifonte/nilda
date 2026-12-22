@@ -16,16 +16,21 @@ import HomePage from "./pages/HomePage";
 import HouseholdPickerPage from "./pages/HouseholdPickerPage";
 import InvitePage from "./pages/InvitePage";
 import LoginPage from "./pages/LoginPage";
+import LogPage from "./pages/LogPage";
 import NewFoodPage from "./pages/NewFoodPage";
 import SettingsPage from "./pages/SettingsPage";
 import SignUpPage from "./pages/SignUpPage";
+import TodayLogPage from "./pages/TodayLogPage";
 
 export default function App() {
   const { t } = useTranslation();
   const { me, status, retry } = useAuth();
 
   const actions = me && (
-    <div className="flex items-center gap-3">
+    <div className="flex flex-wrap items-center gap-3">
+      <Link to="/log/" className="underline">
+        {t("log.link")}
+      </Link>
       <Link to="/foods/" className="underline">
         {t("foods.link")}
       </Link>
@@ -108,6 +113,22 @@ export default function App() {
             element={
               <RequireAuth>
                 <FoodPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/log/"
+            element={
+              <RequireAuth>
+                <TodayLogPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/log/:date/"
+            element={
+              <RequireAuth>
+                <LogPage />
               </RequireAuth>
             }
           />

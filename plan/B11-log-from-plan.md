@@ -2,9 +2,9 @@
 
 ## Scope
 - On the day log, planned slots for that date appear as suggestions: "Ate as planned" logs the recipe via `journal.public`
-  (1 serving by default, editable) and links the entry to the slot.
+  (1 serving by default, editable) and links the log line to the slot.
 - "Ate something else" opens normal logging; slot marked as skipped.
-- "Repeat a previous meal": copy a past meal entry to today.
+- "Repeat a previous meal": copy a past meal's log lines to today.
 - Plan view shows per-slot status: planned / eaten / skipped.
 - Recipe `last_cooked` updated via `catalog.public` from eaten slots (feeds B6 repetition rule).
 

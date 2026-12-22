@@ -7,6 +7,7 @@
   `under | ok | over` with tolerance (default ±10%, configurable), chart of daily values vs target line.
 - Top 5 contributing foods/recipes for each nutrient over target and for protein/fiber under target.
 - Days without logs excluded from averages and listed.
+- Reports read stored per-user, per-day nutrient aggregates, refreshed on log writes; history is never recomputed.
 - Plan view (B5) shows, via `journal.public`, planned per-person macros vs targets; generator soft preference (B6) activated.
 
 ## Acceptance criteria

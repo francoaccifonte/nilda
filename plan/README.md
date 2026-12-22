@@ -57,7 +57,7 @@ plan/                  this plan
 |---|---|
 | `accounts` | User, Household (tenant), Membership, Invite, household settings, user language |
 | `catalog` | Food, Nutrients, Portion, food sources (USDA, Open Food Facts, custom), Recipe, RecipeIngredient, tags, preference (rating, favorite, in rotation) |
-| `journal` | MealEntry, MealItem (what a user ate), NutritionTarget, reports |
+| `journal` | LogItem (what a user ate), NutritionTarget, reports |
 | `planning` | MealPlan, PlanSlot (incl. leftovers), generator, GroceryList, GroceryItem, pantry staples |
 
 Calendar is a SPA page composing the `journal` and `planning` APIs (no app).
@@ -72,12 +72,12 @@ Enforced by `tach.toml`.
 - **Active household**: the membership in use, picked in the session when a user has several.
 - **Invite**: a single-use link, valid 7 days, that makes whoever opens it a member.
 - **Food**: an ingredient or product with nutrients per 100 g. Source: `usda`, `off` (barcode), `custom`.
-- **Portion**: a named household measure of a Food with its gram weight ("1 cup", "1 unit").
-- **Quantity**: amount + unit, always convertible to grams for a given Food.
+- **Portion**: a named measure of a Food with its gram weight (from USDA: "1 large", "1 cup").
+- **Quantity**: amount + unit (`g`, `kg` or a portion of the line's Food), always convertible to grams.
 - **Recipe**: dish the household can cook. `status`: `placeholder` | `complete`. Yields N servings.
 - **Meal type**: `breakfast` | `lunch` | `dinner` | `snack`.
-- **Meal entry**: one meal a user ate on a date, with a meal type; contains **meal items** (Food or Recipe + quantity/servings).
-- **Home made**: a meal entry flagged as cooked at home; produces/links a Recipe.
+- **Log line** (`LogItem`): one thing a user ate on a date, with a meal type and optional time (`ate_at`): Food + quantity, or Recipe + servings.
+- **Home made**: log lines turned into a Recipe cooked at home.
 - **Meal plan**: plan for a household over a **period** (start date + length in days).
 - **Slot**: (date, meal type) in a plan; holds a Recipe + servings, can be **locked**.
 - **Leftovers**: a slot eating servings cooked in an earlier slot (`leftover_of`); the source slot cooks for both.
@@ -88,11 +88,10 @@ Enforced by `tach.toml`.
 ### Data rules
 - Tenancy: every household-owned row has `household_id`; every query goes through
   `Model.objects.for_household(h)`. Each slice adds a test proving cross-household isolation.
-  Per-user rows (meal entries, targets) additionally filter by `user_id`.
+  Per-user rows (log lines, targets) additionally filter by `user_id`.
 - Nutrients stored per 100 g on Food: `kcal, protein_g, carbs_g, fat_g, fiber_g, sugar_g, sat_fat_g, sodium_mg`
   (nullable = unknown; reports show "incomplete" rather than treating unknown as 0).
-- Quantities: canonical unit is grams. Units: `g, kg, ml, l, tsp, tbsp, cup, unit` + Food portions.
-  Volume → grams uses Food density/portion; if not convertible the line is flagged, never guessed.
+- Quantities: canonical unit is grams. Units: `g, kg` + Food portions. No volume units.
 - Metric-first; dates in household time zone (default `America/Argentina/Buenos_Aires`).
 - Money is out of scope.
 - i18n: every UI string in `en` and `es-AR` from B0; user content (recipe/meal names), food names (Spanish only) and error messages (English only) are not translated. No language prefix in URLs.
@@ -128,7 +127,8 @@ Enforced by `tach.toml`.
 | B1F | Plan defaults | todo |
 | B2A | Food catalog (curated USDA foods) | done |
 | B2B | Custom foods | done |
-| B3 | Daily meal log | todo |
+| B3A | Daily meal log (grams) | todo |
+| B3B | Portions | todo |
 | B4 | Recipe manager + home made meals | todo |
 | B5 | Meal plan (manual, with leftovers) | todo |
 | B6 | Plan generation, shuffle, swap | todo |
