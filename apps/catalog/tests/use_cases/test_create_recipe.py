@@ -3,6 +3,7 @@ from django.core.exceptions import ValidationError
 
 from apps.accounts.models import Household
 from apps.catalog.domain.recipe import IngredientDraft, RecipeDraft
+from apps.catalog.models import Recipe
 from apps.catalog.tests.conftest import MakeFood, member_request
 from apps.catalog.use_cases.create_recipe import CreateRecipe
 from shared.use_case_errrors_mixin import ForbiddenError
@@ -42,7 +43,7 @@ def test_an_invalid_draft_saves_nothing(curated_food: MakeFood) -> None:
     assert [str(e.messages[0]) for e in errors if isinstance(e, ValidationError)] == [
         "Servings must be more than 0"
     ]
-    assert not home.recipe_set.exists()
+    assert not Recipe.objects.filter(household=home).exists()
 
 
 def test_an_unknown_food_saves_nothing() -> None:
@@ -55,7 +56,7 @@ def test_an_unknown_food_saves_nothing() -> None:
 
     assert isinstance(error, ValidationError)
     assert error.messages == ["Unknown food"]
-    assert not home.recipe_set.exists()
+    assert not Recipe.objects.filter(household=home).exists()
 
 
 def test_needs_a_household() -> None:
