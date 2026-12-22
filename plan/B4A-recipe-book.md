@@ -18,7 +18,7 @@
   The body has name, servings, notes and ingredients `[{food_id, amount, unit, portion_id}]`; PATCH replaces the
   ingredients.
 - SPA:
-  - Design system: `Dialog` (a native `<dialog>`, modal).
+  - Design system: `TextAreaField`.
   - `recipes/RecipeForm`: name, servings, ingredient rows (food combobox and quantity fields, add and remove rows),
     notes. The page and the dialog use the same form.
   - `/recipes/`: name search and an "incomplete" filter; `/recipes/new/`; `/recipes/:id/` (ingredients, totals and

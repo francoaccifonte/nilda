@@ -11,6 +11,7 @@
 - API: POST and PATCH of a line accept `recipe_id` in place of `food_id`. A line adds `recipe_id` and `recipe_name`;
   `food_id` and `food_name` are null on a recipe line.
 - SPA:
+  - Design system: `Dialog` (a native `<dialog>`, modal, in a portal so its form isn't nested in the log's).
   - The log's food combobox also lists the household's recipes, marked as recipes. Its last option, "New home-made
     recipe", opens the recipe form in a `Dialog`, empty.
   - Saving the dialog creates the recipe and selects it with 1 serving. The line is logged with the usual Add button.
