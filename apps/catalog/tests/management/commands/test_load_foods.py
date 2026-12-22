@@ -98,12 +98,21 @@ def test_a_missing_file_loads_nothing(tmp_path: Path) -> None:
     assert not Food.objects.exists()
 
 
-def test_a_portion_of_a_food_not_loaded_is_rejected(tmp_path: Path) -> None:
-    with pytest.raises(KeyError):
-        call_command(
-            "load_foods",
-            path=seed(tmp_path, "1,A,,,,,,,,"),
-            portions=portions(tmp_path, "2,1 cup,100"),
-        )
+def test_a_portion_of_a_food_not_loaded_is_skipped(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    call_command(
+        "load_foods",
+        path=seed(tmp_path, "1,A,,,,,,,,"),
+        portions=portions(tmp_path, "1,1 cup,100", "2,1 cup,100"),
+    )
 
-    assert not Portion.objects.exists()
+    assert list(Portion.objects.values_list("food__usda_id", flat=True)) == [1]
+    assert capsys.readouterr().out == "Loaded 1 foods, 1 portions\n"
+
+
+def test_a_smaller_seed_loads_with_the_default_portions(tmp_path: Path) -> None:
+    call_command("load_foods", path=seed(tmp_path, "171287,Huevo,,,,,,,,"))
+
+    assert Portion.objects.filter(food__usda_id=171287).exists()
+    assert not Portion.objects.exclude(food__usda_id=171287).exists()

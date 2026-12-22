@@ -34,13 +34,19 @@ class Command(BaseCommand):
         food_ids = dict(
             Food.objects.filter(usda_id__isnull=False).values_list("usda_id", "id")
         )
+        # A portion of a food not loaded, as with a smaller --path, is skipped.
+        loaded = [
+            _portion(row, food_ids)
+            for row in portion_rows
+            if int(row["usda_id"]) in food_ids
+        ]
         Portion.objects.bulk_create(
-            [_portion(row, food_ids) for row in portion_rows],
+            loaded,
             update_conflicts=True,
             unique_fields=["food", "description"],
             update_fields=["grams"],
         )
-        self.stdout.write(f"Loaded {len(foods)} foods, {len(portion_rows)} portions")
+        self.stdout.write(f"Loaded {len(foods)} foods, {len(loaded)} portions")
 
 
 def _food(row: dict[str, str]) -> Food:
