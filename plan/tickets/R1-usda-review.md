@@ -1,4 +1,4 @@
-# B2C — USDA review aids
+# R1 — USDA review aids
 
 ## Scope
 - Seed: `apps/catalog/seed/foods.csv` gains `usda_name` (USDA's English description, e.g. "Tomato products,
