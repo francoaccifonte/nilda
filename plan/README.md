@@ -74,10 +74,11 @@ Enforced by `tach.toml`.
 - **Food**: an ingredient or product with nutrients per 100 g. Source: `usda`, `off` (barcode), `custom`.
 - **Portion**: a named measure of a Food with its gram weight (from USDA: "1 large", "1 cup").
 - **Quantity**: amount + unit (`g`, `kg` or a portion of the line's Food), always convertible to grams.
-- **Recipe**: dish the household can cook. `status`: `placeholder` | `complete`. Yields N servings.
+- **Recipe**: dish the household can cook. Yields N servings (one person's portion each; fractions allowed).
+  **Incomplete** when it has no ingredients or an ingredient's food has an unknown macro.
 - **Meal type**: `breakfast` | `lunch` | `dinner` | `snack`.
 - **Log line** (`LogItem`): one thing a user ate on a date, with a meal type and optional time (`ate_at`): Food + quantity, or Recipe + servings.
-- **Home made**: log lines turned into a Recipe cooked at home.
+- **Home made**: a Recipe created from the day log, while logging what was cooked at home.
 - **Meal plan**: plan for a household over a **period** (start date + length in days).
 - **Slot**: (date, meal type) in a plan; holds a Recipe + servings, can be **locked**.
 - **Leftovers**: a slot eating servings cooked in an earlier slot (`leftover_of`); the source slot cooks for both.
@@ -129,7 +130,8 @@ Enforced by `tach.toml`.
 | B2B | Custom foods | done |
 | B3A | Daily meal log (grams) | todo |
 | B3B | Portions | todo |
-| B4 | Recipe manager + home made meals | todo |
+| B4A | Recipe book | todo |
+| B4B | Home made in the log | todo |
 | B5 | Meal plan (manual, with leftovers) | todo |
 | B6 | Plan generation, shuffle, swap | todo |
 | B7 | Grocery list | todo |
