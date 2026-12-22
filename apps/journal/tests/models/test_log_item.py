@@ -12,21 +12,6 @@ from apps.journal.tests.conftest import LogLine
 pytestmark = pytest.mark.django_db
 
 
-@pytest.fixture
-def ana() -> User:
-    return User.objects.create_user("ana@example.com")
-
-
-@pytest.fixture
-def home() -> Household:
-    return Household.objects.create(name="Home")
-
-
-@pytest.fixture
-def tomate() -> Food:
-    return Food.objects.create(name="Tomate", source="usda", usda_id=1)
-
-
 def test_owned_by_reads_the_users_lines_in_the_household(
     log_line: LogLine, ana: User, home: Household, tomate: Food
 ) -> None:
