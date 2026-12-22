@@ -5,7 +5,8 @@ from django.core.exceptions import ValidationError
 
 from apps.accounts.models import Household, User
 from apps.accounts.public.meal_types import MealType
-from apps.catalog.models import Food
+from apps.catalog.models import Food, Portion
+from apps.catalog.public.units import Unit
 from apps.journal.models import LogItem
 from apps.journal.tests.conftest import LogLine, member_request
 from apps.journal.use_cases.update_log_item import LogItemChanges, UpdateLogItem
@@ -65,6 +66,46 @@ def test_rejects_an_invalid_amount_or_food(
 
     item.refresh_from_db()
     assert (item.food_id, item.amount) == (tomate.id, 100)
+
+
+def test_switches_between_grams_and_a_portion(
+    log_line: LogLine, ana: User, home: Household, tomate: Food
+) -> None:
+    item = log_line(ana, home, tomate)
+    cherry = Portion.objects.create(food=tomate, description="1 cherry", grams=17)
+
+    update(
+        ana,
+        home,
+        item,
+        {"amount": 2, "unit": Unit.PORTION, "portion_id": cherry.id},
+    )
+    item.refresh_from_db()
+    assert (item.amount, item.unit, item.portion) == (2, "portion", cherry)
+
+    update(ana, home, item, {"unit": Unit.KG, "portion_id": None})
+    item.refresh_from_db()
+    assert (item.amount, item.unit, item.portion) == (2, "kg", None)
+
+
+def test_rejects_a_portion_of_another_food(
+    log_line: LogLine, ana: User, home: Household, tomate: Food
+) -> None:
+    cherry = Portion.objects.create(food=tomate, description="1 cherry", grams=17)
+    item = log_line(ana, home, tomate, amount=2, unit="portion", portion=cherry)
+    arroz = Food.objects.create(name="Arroz", source="usda", usda_id=2)
+    cup = Portion.objects.create(food=arroz, description="1 cup", grams=158)
+
+    with pytest.raises(ValidationError, match="Unknown portion"):
+        update(ana, home, item, {"portion_id": cup.id})
+    # The portion stays the old food's.
+    with pytest.raises(ValidationError, match="Unknown portion"):
+        update(ana, home, item, {"food_id": arroz.id})
+    with pytest.raises(ValidationError, match="only allowed with the portion unit"):
+        update(ana, home, item, {"unit": Unit.G})
+
+    item.refresh_from_db()
+    assert (item.food_id, item.unit, item.portion) == (tomate.id, "portion", cherry)
 
 
 def test_another_users_line_is_not_found(
