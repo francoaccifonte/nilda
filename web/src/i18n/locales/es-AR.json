@@ -130,7 +130,12 @@
     "kcal": "{{value}} kcal",
     "protein": "Proteínas {{value}} g",
     "carbs": "Carbohidratos {{value}} g",
-    "fat": "Grasas {{value}} g"
+    "fat": "Grasas {{value}} g",
+    "recipe": "Receta",
+    "newRecipe": "Nueva receta casera",
+    "unitServings": "porciones",
+    "servings_one": "{{value}} porción",
+    "servings_other": "{{value}} porciones"
   },
   "recipes": {
     "link": "Recetas",
