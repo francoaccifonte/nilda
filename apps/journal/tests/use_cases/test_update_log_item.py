@@ -6,7 +6,7 @@ from django.core.exceptions import ValidationError
 from apps.accounts.models import Household, User
 from apps.accounts.public.meal_types import MealType
 from apps.catalog.models import Food, Portion
-from apps.catalog.public.units import Unit
+from apps.journal.domain.line_unit import LineUnit
 from apps.journal.models import LogItem
 from apps.journal.tests.conftest import LogLine, member_request
 from apps.journal.use_cases.update_log_item import LogItemChanges, UpdateLogItem
@@ -74,7 +74,7 @@ def test_rejects_kilograms_that_weigh_more_than_a_float_holds(
     item = log_line(ana, home, tomate)
 
     with pytest.raises(ValidationError, match="finite number"):
-        update(ana, home, item, {"amount": 1e306, "unit": Unit.KG})
+        update(ana, home, item, {"amount": 1e306, "unit": LineUnit.KG})
 
     item.refresh_from_db()
     assert (item.amount, item.unit) == (100, "g")
@@ -90,12 +90,12 @@ def test_switches_between_grams_and_a_portion(
         ana,
         home,
         item,
-        {"amount": 2, "unit": Unit.PORTION, "portion_id": cherry.id},
+        {"amount": 2, "unit": LineUnit.PORTION, "portion_id": cherry.id},
     )
     item.refresh_from_db()
     assert (item.amount, item.unit, item.portion) == (2, "portion", cherry)
 
-    update(ana, home, item, {"unit": Unit.KG, "portion_id": None})
+    update(ana, home, item, {"unit": LineUnit.KG, "portion_id": None})
     item.refresh_from_db()
     assert (item.amount, item.unit, item.portion) == (2, "kg", None)
 
@@ -114,7 +114,7 @@ def test_rejects_a_portion_of_another_food(
     with pytest.raises(ValidationError, match="Unknown portion"):
         update(ana, home, item, {"food_id": arroz.id})
     with pytest.raises(ValidationError, match="only allowed with the portion unit"):
-        update(ana, home, item, {"unit": Unit.G})
+        update(ana, home, item, {"unit": LineUnit.G})
 
     item.refresh_from_db()
     assert (item.food_id, item.unit, item.portion) == (tomate.id, "portion", cherry)

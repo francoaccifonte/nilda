@@ -24,6 +24,17 @@ def eaten(per_100_g: Mapping[str, float | None], grams: float) -> Macros:
     )
 
 
+def eaten_servings(
+    per_serving: Mapping[str, float | None], servings: float, incomplete: bool
+) -> Macros:
+    """`servings` of a recipe; `incomplete` when the recipe is."""
+    values = {m: per_serving[m] for m in MACROS}
+    return Macros(
+        **{m: None if v is None else v * servings for m, v in values.items()},
+        incomplete=incomplete or None in values.values(),
+    )
+
+
 def total(parts: Sequence[Macros]) -> Macros:
     sums: dict[str, float | None] = {}
     for macro in MACROS:

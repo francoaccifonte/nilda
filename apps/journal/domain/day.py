@@ -3,7 +3,7 @@ from datetime import date, time
 
 from apps.accounts.public.meal_types import MealType
 from apps.catalog.public.dtos import PortionDTO
-from apps.catalog.public.units import Unit
+from apps.journal.domain.line_unit import LineUnit
 from apps.journal.domain.macros import Macros, total
 
 
@@ -12,14 +12,17 @@ class Line:
     id: int
     meal_type: MealType
     ate_at: time | None
-    food_id: int
-    food_name: str
+    # A recipe line has no food, nor grams.
+    food_id: int | None
+    food_name: str | None
     # As entered: `amount` `unit`s, or `amount` × `portion`.
     amount: float
-    unit: Unit
+    unit: LineUnit
     portion: PortionDTO | None
-    grams: float
+    grams: float | None
     totals: Macros
+    recipe_id: int | None = None
+    recipe_name: str | None = None
 
 
 @dataclass(frozen=True)

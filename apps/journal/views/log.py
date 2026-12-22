@@ -34,6 +34,7 @@ def add_log_item(
         day=day,
         meal_type=data.meal_type,
         food_id=data.food_id,
+        recipe_id=data.recipe_id,
         amount=data.amount,
         unit=data.unit,
         portion_id=data.portion_id,
