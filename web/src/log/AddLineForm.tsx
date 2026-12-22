@@ -5,10 +5,11 @@ import type { FoodSummary } from "../api/foods";
 import { addLine, type MealType } from "../api/log";
 import Button from "../components/Button";
 import FoodCombobox from "../components/FoodCombobox";
-import TextField from "../components/TextField";
+import { readQuantity } from "./quantity";
+import QuantityFields from "./QuantityFields";
 import type { Apply } from "./useDay";
 
-/** Picks a food, then its grams, and logs it in the meal. */
+/** Picks a food, then its amount and unit, and logs it in the meal. */
 export default function AddLineForm({
   date,
   mealType,
@@ -26,8 +27,8 @@ export default function AddLineForm({
   async function add(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!food) return;
-    const amount = Number(new FormData(event.currentTarget).get("amount"));
-    const line = { meal_type: mealType, food_id: food.id, amount };
+    const quantity = readQuantity(new FormData(event.currentTarget));
+    const line = { meal_type: mealType, food_id: food.id, ...quantity };
     if (await apply(addLine(date, line))) {
       setFood(null);
       setAdded(added + 1);
@@ -46,15 +47,7 @@ export default function AddLineForm({
       <div className="min-w-0 flex-1 basis-48">
         <FoodCombobox label={t("log.food")} onChange={setFood} />
       </div>
-      <div className="w-24">
-        <TextField
-          label={t("log.grams")}
-          name="amount"
-          type="number"
-          step="any"
-          required
-        />
-      </div>
+      <QuantityFields key={food?.id} foodId={food?.id ?? null} />
       <Button type="submit" className="mb-3" disabled={!food}>
         {t("log.add")}
       </Button>

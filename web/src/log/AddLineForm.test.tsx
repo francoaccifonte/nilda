@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
-import { stubApi } from "../test-utils";
+import { stubApi, TOMATE } from "../test-utils";
 import AddLineForm from "./AddLineForm";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -8,22 +8,37 @@ afterEach(() => vi.unstubAllGlobals());
 const ARROZ = { id: 3, name: "Arroz blanco, cocido" };
 
 function open(applied = true) {
-  const fetch = stubApi({ "/foods?q=arroz": [[200, [ARROZ]]] });
+  const fetch = stubApi({
+    "/foods?q=arroz": [[200, [ARROZ]]],
+    "/foods/3": [[200, { ...TOMATE, ...ARROZ }]],
+  });
   const apply = vi.fn(async () => applied);
   render(<AddLineForm date="2026-12-21" mealType="lunch" apply={apply} />);
   return { fetch, apply };
 }
 
-async function fill(grams: string) {
+async function pick() {
   fireEvent.change(screen.getByRole("combobox", { name: "Food" }), {
     target: { value: "arroz" },
   });
   fireEvent.click(await screen.findByRole("option", { name: ARROZ.name }));
-  fireEvent.change(screen.getByLabelText("Grams"), {
-    target: { value: grams },
+}
+
+async function fill(amount: string, unit = "g") {
+  await pick();
+  if (unit !== "g") await screen.findByRole("option", { name: "1 cherry" });
+  fireEvent.change(screen.getByLabelText("Amount"), {
+    target: { value: amount },
   });
+  fireEvent.change(screen.getByLabelText("Unit"), { target: { value: unit } });
   fireEvent.click(screen.getByRole("button", { name: "Add" }));
 }
+
+const posted = (fetch: ReturnType<typeof stubApi>) =>
+  JSON.parse(
+    fetch.mock.calls.find(([, init]) => init?.method === "POST")![1]!
+      .body as string,
+  );
 
 test("logs the picked food's grams in the meal and empties the fields", async () => {
   const { fetch, apply } = open();
@@ -38,13 +53,46 @@ test("logs the picked food's grams in the meal and empties the fields", async ()
     "/api/v1/log/2026-12-21/items",
     expect.objectContaining({
       method: "POST",
-      body: JSON.stringify({ meal_type: "lunch", food_id: 3, amount: 200 }),
+      body: JSON.stringify({
+        meal_type: "lunch",
+        food_id: 3,
+        amount: 200,
+        unit: "g",
+        portion_id: null,
+      }),
     }),
   );
   await waitFor(() =>
     expect(screen.getByRole("combobox", { name: "Food" })).toHaveValue(""),
   );
-  expect(screen.getByLabelText("Grams")).toHaveValue(null);
+  expect(screen.getByLabelText("Amount")).toHaveValue(null);
+});
+
+test.each([
+  ["kg", { amount: 2, unit: "kg", portion_id: null }],
+  ["portion:9", { amount: 2, unit: "portion", portion_id: 9 }],
+])("logs an amount in %s", async (unit, quantity) => {
+  const { fetch, apply } = open();
+
+  await fill("2", unit);
+
+  await waitFor(() => expect(apply).toHaveBeenCalledTimes(1));
+  expect(posted(fetch)).toEqual({
+    meal_type: "lunch",
+    food_id: 3,
+    ...quantity,
+  });
+});
+
+test("offers the picked food's portions", async () => {
+  open();
+  expect(screen.queryByRole("option", { name: "1 cherry" })).toBeNull();
+
+  await pick();
+
+  expect(
+    await screen.findByRole("option", { name: "1 cherry" }),
+  ).toBeInTheDocument();
 });
 
 test("adding waits for a food to be picked", () => {
@@ -62,5 +110,5 @@ test("a failed add keeps the fields", async () => {
   expect(screen.getByRole("combobox", { name: "Food" })).toHaveValue(
     ARROZ.name,
   );
-  expect(screen.getByLabelText("Grams")).toHaveValue(200);
+  expect(screen.getByLabelText("Amount")).toHaveValue(200);
 });
