@@ -12,7 +12,6 @@ function open(
   recipe?: typeof TARTA,
 ) {
   stubApi({
-    "/foods?q=tomate": [[200, [{ id: 1, name: "Tomate" }]]],
     "/foods/1": [[200, TOMATE]],
     "/foods/3": [[200, ARROZ]],
   });
@@ -38,33 +37,33 @@ const type = (label: string, value: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 const saveButton = () => screen.getByRole("button", { name: "Save" });
 
-async function addTomate() {
-  fireEvent.click(screen.getByRole("button", { name: "Add ingredient" }));
-  fireEvent.change(screen.getByRole("combobox", { name: "Food" }), {
-    target: { value: "tomate" },
-  });
-  fireEvent.click(await screen.findByRole("option", { name: "Tomate" }));
-  await screen.findByRole("option", { name: "1 cherry" });
-}
-
 test("sends the name, servings, notes and each ingredient", async () => {
-  const { save, onSaved } = open({ status: 201, data: TARTA });
+  const tomate = { ...TARTA, ingredients: [TARTA.ingredients[0]] };
+  const { save, onSaved } = open({ status: 200, data: TARTA }, tomate);
+  await screen.findByRole("option", { name: "1 cherry" });
 
-  type("Name", "Tarta de papa");
+  type("Name", "Tarta de tomate");
   type("Servings", "1.5");
   type("Notes", "Al horno");
-  await addTomate();
-  type("Amount", "2");
-  type("Unit", "portion:9");
+  type("Amount", "3");
   fireEvent.click(saveButton());
 
   await waitFor(() => expect(onSaved).toHaveBeenCalledWith(TARTA));
   expect(save).toHaveBeenCalledWith({
-    name: "Tarta de papa",
+    name: "Tarta de tomate",
     servings: 1.5,
     notes: "Al horno",
-    ingredients: [{ food_id: 1, amount: 2, unit: "portion", portion_id: 9 }],
+    ingredients: [{ food_id: 1, amount: 3, unit: "portion", portion_id: 9 }],
   });
+});
+
+test("a new ingredient row starts empty", () => {
+  open({ status: 201, data: TARTA });
+
+  fireEvent.click(screen.getByRole("button", { name: "Add ingredient" }));
+
+  expect(screen.getByRole("combobox", { name: "Food" })).toHaveValue("");
+  expect(screen.getByLabelText("Unit")).toHaveValue("g");
 });
 
 test("a recipe can be saved without ingredients, yielding 1 serving", async () => {

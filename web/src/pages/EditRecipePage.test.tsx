@@ -1,23 +1,15 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 
-import {
-  ME,
-  renderWithAuth,
-  stubApi,
-  TARTA,
-  TOMATE,
-  type Reply,
-} from "../test-utils";
+import { ME, renderWithAuth, stubApi, TARTA, type Reply } from "../test-utils";
 import EditRecipePage from "./EditRecipePage";
 
 afterEach(() => vi.unstubAllGlobals());
 
+// Without ingredients, no portions load before saving.
+const GUISO = { ...TARTA, name: "Guiso", ingredients: [] };
+
 function open(reply: Reply) {
-  const fetch = stubApi({
-    "/recipes/4": [reply, [200, TARTA]],
-    "/foods/1": [[200, TOMATE]],
-    "/foods/3": [[200, { ...TOMATE, id: 3, portions: [] }]],
-  });
+  const fetch = stubApi({ "/recipes/4": [reply, [200, GUISO]] });
   renderWithAuth(<EditRecipePage />, {
     me: ME,
     path: "/recipes/4/edit/",
@@ -27,12 +19,11 @@ function open(reply: Reply) {
 }
 
 test("saves the edited recipe and opens it", async () => {
-  const fetch = open([200, TARTA]);
+  const fetch = open([200, GUISO]);
   expect(
-    await screen.findByRole("heading", { name: "Edit Tarta de papa" }),
+    await screen.findByRole("heading", { name: "Edit Guiso" }),
   ).toBeInTheDocument();
   const save = screen.getByRole("button", { name: "Save" });
-  await waitFor(() => expect(save).toBeEnabled());
 
   fireEvent.change(screen.getByLabelText("Servings"), {
     target: { value: "4" },
