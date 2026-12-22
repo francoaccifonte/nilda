@@ -20,7 +20,8 @@ def test_reads_a_recipe_even_once_deleted(recipe: MakeRecipe) -> None:
 
     result = RecipeDetail.perform_or_raise(recipe_id=tarta.id, household=dto(home))
 
-    assert result.result == tarta
+    assert result.result is not None
+    assert (result.result.id, result.result.deleted) == (tarta.id, True)
 
 
 def test_another_households_recipe_is_not_found(recipe: MakeRecipe) -> None:

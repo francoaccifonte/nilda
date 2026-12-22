@@ -4,6 +4,7 @@ from dataclasses import asdict
 from apps.accounts.public.dtos import HouseholdDTO
 from apps.catalog.models import Recipe
 from apps.catalog.public.dtos import ServingDTO
+from apps.catalog.use_cases.read_recipes import ReadRecipes
 
 
 def is_listed(household: HouseholdDTO, recipe_id: int) -> bool:
@@ -15,17 +16,11 @@ def servings_of(
     household: HouseholdDTO, recipe_ids: Iterable[int]
 ) -> dict[int, ServingDTO]:
     """The household's recipes among `recipe_ids`, deleted ones included."""
-    recipes = (
-        Recipe.objects.for_household(household)
-        .filter(id__in=list(recipe_ids))
-        .prefetch_related("ingredients__food", "ingredients__portion")
-    )
+    recipes = Recipe.objects.for_household(household).filter(id__in=list(recipe_ids))
+    cards = ReadRecipes.perform_or_raise(recipes=recipes).result or []
     return {
-        recipe.id: ServingDTO(
-            recipe.id,
-            recipe.name,
-            **asdict(recipe.nutrition.per_serving),
-            incomplete=recipe.nutrition.incomplete,
+        card.id: ServingDTO(
+            card.id, card.name, **asdict(card.per_serving), incomplete=card.incomplete
         )
-        for recipe in recipes
+        for card in cards
     }

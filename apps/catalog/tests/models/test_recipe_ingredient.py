@@ -18,7 +18,7 @@ def tarta() -> Recipe:
     return Recipe.objects.create(household=home, name="Tarta", servings=2)
 
 
-def test_weighs_its_amount_in_its_unit(huevo: Food, tarta: Recipe) -> None:
+def test_keeps_the_order_they_were_entered_in(huevo: Food, tarta: Recipe) -> None:
     large = Portion.objects.create(food=huevo, description="1 large", grams=50)
     eggs = RecipeIngredient.objects.create(
         recipe=tarta, food=huevo, amount=3, unit="portion", portion=large
@@ -27,7 +27,6 @@ def test_weighs_its_amount_in_its_unit(huevo: Food, tarta: Recipe) -> None:
         recipe=tarta, food=huevo, amount=0.2, unit="kg"
     )
 
-    assert (eggs.grams, flour.grams) == (150, 200)
     assert list(tarta.ingredients.all()) == [eggs, flour]
     assert str(eggs) == f"3 × portion {large.id} of food {huevo.id}"
 

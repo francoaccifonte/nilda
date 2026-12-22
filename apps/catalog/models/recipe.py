@@ -1,4 +1,3 @@
-from functools import cached_property
 from typing import Any
 
 from django.db import models
@@ -7,8 +6,6 @@ from django.db.models import Q
 from apps.accounts.public.dtos import HouseholdDTO
 from apps.accounts.public.tenancy import HouseholdQuerySet
 from apps.catalog.domain.food_label import MAX_NAME_LENGTH
-from apps.catalog.domain.nutrients import NUTRIENTS
-from apps.catalog.domain.recipe_nutrition import Nutrition, nutrition_of
 from apps.catalog.domain.search_text import search_text
 
 
@@ -49,12 +46,3 @@ class Recipe(models.Model):
     def save(self, *args: Any, **kwargs: Any) -> None:
         self.search_name = search_text(self.name)
         super().save(*args, **kwargs)
-
-    @cached_property
-    def nutrition(self) -> Nutrition:
-        """Prefetch `ingredients__food` and `ingredients__portion` for a list."""
-        ingredients = [
-            ({n: getattr(i.food, n) for n in NUTRIENTS}, i.grams)
-            for i in self.ingredients.all()
-        ]
-        return nutrition_of(ingredients, self.servings)

@@ -2,7 +2,6 @@ from ninja import Schema
 
 from apps.catalog.domain.quantity import Unit
 from apps.catalog.domain.recipe import IngredientDraft, RecipeDraft
-from apps.catalog.models import Recipe, RecipeIngredient
 
 
 class IngredientIn(Schema):
@@ -49,19 +48,11 @@ class IngredientOut(Schema):
     portion: IngredientPortionOut | None
     grams: float
 
-    @staticmethod
-    def resolve_food_name(ingredient: RecipeIngredient) -> str:
-        return ingredient.food.name
-
 
 class RecipeSummary(Schema):
     id: int
     name: str
     incomplete: bool
-
-    @staticmethod
-    def resolve_incomplete(recipe: Recipe) -> bool:
-        return recipe.nutrition.incomplete
 
 
 class RecipeOut(RecipeSummary):
@@ -71,19 +62,3 @@ class RecipeOut(RecipeSummary):
     ingredients: list[IngredientOut]
     total: MacrosOut
     per_serving: MacrosOut
-
-    @staticmethod
-    def resolve_deleted(recipe: Recipe) -> bool:
-        return recipe.deleted_at is not None
-
-    @staticmethod
-    def resolve_ingredients(recipe: Recipe) -> list[RecipeIngredient]:
-        return list(recipe.ingredients.all())
-
-    @staticmethod
-    def resolve_total(recipe: Recipe) -> object:
-        return recipe.nutrition.total
-
-    @staticmethod
-    def resolve_per_serving(recipe: Recipe) -> object:
-        return recipe.nutrition.per_serving

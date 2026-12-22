@@ -4,7 +4,7 @@ from django.utils import timezone
 
 from apps.accounts.models import Household
 from apps.accounts.public.dtos import HouseholdDTO
-from apps.catalog.models import Food, Recipe, RecipeIngredient
+from apps.catalog.models import Recipe
 
 pytestmark = pytest.mark.django_db
 
@@ -40,15 +40,3 @@ def test_listed_leaves_out_deleted_and_other_households(home: Household) -> None
     Recipe.objects.create(household=other, name="Guiso", servings=4)
 
     assert list(Recipe.objects.listed(dto(home))) == [tarta]
-
-
-def test_nutrition_sums_the_ingredients_per_serving(home: Household) -> None:
-    papa = Food.objects.create(
-        name="Papa", source="usda", usda_id=1, kcal=77, protein_g=2, carbs_g=17, fat_g=0
-    )
-    recipe = Recipe.objects.create(household=home, name="Puré", servings=2)
-    RecipeIngredient.objects.create(recipe=recipe, food=papa, amount=0.5, unit="kg")
-
-    assert recipe.nutrition.total.kcal == 385
-    assert recipe.nutrition.per_serving.kcal == 192.5
-    assert not recipe.nutrition.incomplete

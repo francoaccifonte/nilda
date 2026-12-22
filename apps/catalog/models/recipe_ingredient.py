@@ -1,7 +1,7 @@
 from django.db import models
 from django.db.models import Q
 
-from apps.catalog.domain.quantity import Quantity, Unit
+from apps.catalog.domain.quantity import Unit
 
 
 class RecipeIngredient(models.Model):
@@ -38,8 +38,3 @@ class RecipeIngredient(models.Model):
     def __str__(self) -> str:
         unit = f"× portion {self.portion_id}" if self.portion_id else self.unit
         return f"{self.amount} {unit} of food {self.food_id}"
-
-    @property
-    def grams(self) -> float:
-        portion_grams = self.portion.grams if self.portion else None
-        return Quantity(self.amount, Unit(self.unit), portion_grams).grams
