@@ -62,10 +62,14 @@ class UpdateLogItem(UseCase[Day]):
         food_id = self.changes.get("food_id", self.item.food_id)
         unit = Unit(self.changes.get("unit", self.item.unit))
         portion_id = self.changes.get("portion_id", self.item.portion_id)
+        amount = self.changes.get("amount", self.item.amount)
         if error := portion_error(unit, portion_id):
             self.add_error(ValidationError(error))
-        elif grams_of(food_id, unit, self.item.amount, portion_id) is None:
+        elif (grams := grams_of(food_id, unit, amount, portion_id)) is None:
             self.add_error(ValidationError("Unknown portion"))
+        elif not amount_error(amount) and (error := amount_error(grams)):
+            # A finite amount of kilograms or portions can weigh more than floats hold.
+            self.add_error(ValidationError(error))
 
     def _perform(self) -> None:
         assert self.item is not None

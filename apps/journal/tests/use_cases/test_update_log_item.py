@@ -68,6 +68,18 @@ def test_rejects_an_invalid_amount_or_food(
     assert (item.food_id, item.amount) == (tomate.id, 100)
 
 
+def test_rejects_kilograms_that_weigh_more_than_a_float_holds(
+    log_line: LogLine, ana: User, home: Household, tomate: Food
+) -> None:
+    item = log_line(ana, home, tomate)
+
+    with pytest.raises(ValidationError, match="finite number"):
+        update(ana, home, item, {"amount": 1e306, "unit": Unit.KG})
+
+    item.refresh_from_db()
+    assert (item.amount, item.unit) == (100, "g")
+
+
 def test_switches_between_grams_and_a_portion(
     log_line: LogLine, ana: User, home: Household, tomate: Food
 ) -> None:
