@@ -111,6 +111,25 @@ def test_an_invalid_label_is_rejected(member_client: MemberClient) -> None:
     assert response.json() == {"detail": "Grams must be more than 0"}
 
 
+@pytest.mark.parametrize(
+    ("change", "detail"),
+    [
+        ({"name": "a" * 201}, "Name can't be longer than 200 characters"),
+        ({"kcal": float("nan")}, "Nutrients must be finite numbers"),
+        ({"grams": float("inf")}, "Grams must be a finite number"),
+    ],
+)
+def test_an_unstorable_label_is_rejected(
+    member_client: MemberClient, change: dict[str, Any], detail: str
+) -> None:
+    client, _ = member_client("ana@example.com", "Home")
+    food_id = create(client, LABEL).json()["id"]
+
+    for response in (create(client, LABEL | change), update(client, food_id, LABEL | change)):
+        assert response.status_code == 422
+        assert response.json() == {"detail": detail}
+
+
 def test_a_member_edits_a_custom_food(member_client: MemberClient) -> None:
     client, _ = member_client("ana@example.com", "Home")
     food_id = create(client, LABEL).json()["id"]
