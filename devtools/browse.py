@@ -1,0 +1,84 @@
+"""Drive a running nilda in Chromium as a fresh user, saving numbered screenshots.
+
+with browse() as run:
+    run.page.goto(run.url("/"))
+    run.shot("home")
+"""
+
+import subprocess
+import uuid
+from collections.abc import Iterator
+from contextlib import contextmanager
+from pathlib import Path
+
+from playwright.sync_api import APIResponse, Browser, Page, sync_playwright
+
+CHROMIUM = "/usr/bin/chromium"
+PASSWORD = "verify-password-1"
+
+
+def git(*args: str) -> str:
+    return subprocess.run(
+        ["git", *args], capture_output=True, text=True, check=True
+    ).stdout.strip()
+
+
+def screenshot_dir() -> Path:
+    """<main checkout>/.screenshots/<branch>, the same for every worktree."""
+    common = git("rev-parse", "--path-format=absolute", "--git-common-dir")
+    branch = git("branch", "--show-current").replace("/", "-")
+    return Path(common).parent / ".screenshots" / branch
+
+
+class Run:
+    def __init__(self, browser: Browser, base_url: str, folder: Path) -> None:
+        self.browser = browser
+        self.page: Page = browser.new_page()
+        self.base_url = base_url
+        self.folder = folder
+        folder.mkdir(parents=True, exist_ok=True)
+
+    def url(self, path: str) -> str:
+        return self.base_url + path
+
+    def shot(self, step: str) -> Path:
+        number = len(list(self.folder.glob("*.png"))) + 1
+        path = self.folder / f"{number:02d}-{step}.png"
+        self.page.screenshot(path=path, full_page=True)
+        print(path)
+        return path
+
+    def api(self, method: str, path: str, data: object = None) -> APIResponse:
+        cookies = self.page.context.cookies()
+        token = next((c["value"] for c in cookies if c["name"] == "csrftoken"), "")
+        headers = {"X-CSRFToken": token, "Referer": self.base_url}
+        url = self.url("/api/v1" + path)
+        return self.page.request.fetch(url, method=method, data=data, headers=headers)
+
+    def sign_up(self, email: str = "", household: str = "Verify") -> str:
+        email = email or f"verify-{uuid.uuid4().hex[:8]}@example.com"
+        self.page.request.get(self.url("/api/v1/auth/csrf"))
+        body = {"email": email, "password": PASSWORD, "household_name": household}
+        response = self.api("POST", "/auth/signup", body)
+        if not response.ok:
+            raise RuntimeError(f"Sign-up failed: {response.status} {response.text()}")
+        return email
+
+    def other_user(self) -> Run:
+        """A second, signed-out user in its own cookie jar, sharing the folder."""
+        return Run(self.browser, self.base_url, self.folder)
+
+
+@contextmanager
+def browse(
+    base_url: str = "http://localhost:8765", sign_up: bool = True
+) -> Iterator[Run]:
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(executable_path=CHROMIUM)
+        try:
+            run = Run(browser, base_url, screenshot_dir())
+            if sign_up:
+                run.sign_up()
+            yield run
+        finally:
+            browser.close()
