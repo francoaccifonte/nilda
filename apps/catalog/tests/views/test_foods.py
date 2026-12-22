@@ -32,11 +32,12 @@ def test_search_without_a_query_returns_nothing(
     assert client.get("/api/v1/foods").json() == []
 
 
-def test_detail_returns_nutrients_per_100_g(
+def test_detail_returns_nutrients_per_100_g_and_portions(
     member_client: MemberClient, curated_food: MakeFood
 ) -> None:
     client, _ = member_client("ana@example.com", "Home")
     tomate = curated_food("Tomate", kcal=18, protein_g=0.88, sodium_mg=5)
+    cherry = Portion.objects.create(food=tomate, description="1 cherry", grams=17)
 
     response = client.get(f"/api/v1/foods/{tomate.id}")
 
@@ -53,20 +54,8 @@ def test_detail_returns_nutrients_per_100_g(
         "sugar_g": None,
         "sat_fat_g": None,
         "sodium_mg": 5,
-        "portions": [],
+        "portions": [{"id": cherry.id, "description": "1 cherry", "grams": 17}],
     }
-
-
-def test_detail_lists_the_foods_portions(
-    member_client: MemberClient, curated_food: MakeFood
-) -> None:
-    client, _ = member_client("ana@example.com", "Home")
-    huevo = curated_food("Huevo")
-    large = Portion.objects.create(food=huevo, description="1 large", grams=50)
-
-    portions = client.get(f"/api/v1/foods/{huevo.id}").json()["portions"]
-
-    assert portions == [{"id": large.id, "description": "1 large", "grams": 50}]
 
 
 def test_detail_of_a_missing_food_is_not_found(member_client: MemberClient) -> None:
