@@ -6,8 +6,11 @@ from django.core.exceptions import ValidationError
 from apps.accounts.public.meal_types import MealType
 from apps.accounts.public.tenancy import HouseholdRequest
 from apps.catalog.public.foods import nutrients_of
+from apps.catalog.public.portions import grams_of
+from apps.catalog.public.units import Unit
 from apps.journal.domain.amount import amount_error
 from apps.journal.domain.day import Day
+from apps.journal.domain.portion import portion_error
 from apps.journal.models import LogItem
 from apps.journal.use_cases.day_log import DayLog
 from shared.use_case import UseCase
@@ -16,6 +19,8 @@ from shared.use_case import UseCase
 class LogItemChanges(TypedDict, total=False):
     food_id: int
     amount: float
+    unit: Unit
+    portion_id: int | None
     ate_at: time | None
     meal_type: MealType
 
@@ -49,6 +54,18 @@ class UpdateLogItem(UseCase[Day]):
             household, [self.changes["food_id"]]
         ):
             self.add_error(ValidationError("Unknown food"))
+        self._validate_quantity()
+
+    def _validate_quantity(self) -> None:
+        """The line as changed: its portion must go with its unit and its food."""
+        assert self.item is not None
+        food_id = self.changes.get("food_id", self.item.food_id)
+        unit = Unit(self.changes.get("unit", self.item.unit))
+        portion_id = self.changes.get("portion_id", self.item.portion_id)
+        if error := portion_error(unit, portion_id):
+            self.add_error(ValidationError(error))
+        elif grams_of(food_id, unit, self.item.amount, portion_id) is None:
+            self.add_error(ValidationError("Unknown portion"))
 
     def _perform(self) -> None:
         assert self.item is not None

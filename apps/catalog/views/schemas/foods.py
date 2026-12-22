@@ -17,10 +17,17 @@ class Nutrients(Schema):
     sodium_mg: float | None = None
 
 
+class PortionOut(Schema):
+    id: int
+    description: str
+    grams: float
+
+
 class FoodOut(Nutrients):
     id: int
     name: str
     source: str
+    portions: list[PortionOut]
 
 
 class FoodIn(Nutrients):

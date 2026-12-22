@@ -5,7 +5,9 @@ from django.db import connection
 from django.test.utils import CaptureQueriesContext
 
 from apps.accounts.models import Household, User
-from apps.catalog.models import Food
+from apps.catalog.models import Food, Portion
+from apps.catalog.public.dtos import PortionDTO
+from apps.catalog.public.units import Unit
 from apps.journal.domain.day import Day
 from apps.journal.domain.macros import Macros
 from apps.journal.tests.conftest import DAY, LogLine, member_request
@@ -68,3 +70,19 @@ def test_leaves_out_other_users_and_households(
 def test_requires_an_active_household(ana: User) -> None:
     with pytest.raises(ForbiddenError, match="Choose a household first"):
         day_log(ana, None)
+
+
+def test_a_line_shows_what_was_entered_and_totals_its_grams(
+    log_line: LogLine, ana: User, home: Household, tomate: Food
+) -> None:
+    cherry = Portion.objects.create(food=tomate, description="1 cherry", grams=17)
+    log_line(ana, home, tomate, amount=0.5, unit="kg")
+    log_line(ana, home, tomate, amount=3, unit="portion", portion=cherry)
+
+    kg, cherries = day_log(ana, home).meals[1].lines
+
+    assert (kg.amount, kg.unit, kg.portion, kg.grams) == (0.5, Unit.KG, None, 500)
+    assert kg.totals.kcal == 90
+    assert (cherries.amount, cherries.unit, cherries.grams) == (3, Unit.PORTION, 51)
+    assert cherries.portion == PortionDTO(cherry.id, "1 cherry", 17)
+    assert cherries.totals.kcal == pytest.approx(9.18)

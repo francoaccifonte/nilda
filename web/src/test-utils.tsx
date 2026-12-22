@@ -32,6 +32,7 @@ export const TOMATE = {
   sugar_g: null,
   sat_fat_g: 0.028,
   sodium_mg: 5,
+  portions: [{ id: 9, description: "1 cherry", grams: 17 }],
 };
 
 /** A status and JSON body, or "offline" for a network failure. */
@@ -100,6 +101,9 @@ export const ARROZ_LINE = {
   food_id: 3,
   food_name: "Arroz blanco, cocido",
   amount: 200,
+  unit: "g" as const,
+  portion: null,
+  grams: 200,
   totals: {
     kcal: 260,
     protein_g: 5.4,

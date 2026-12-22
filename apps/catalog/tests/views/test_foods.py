@@ -4,6 +4,7 @@ import pytest
 from django.test import Client
 
 from apps.accounts.public.testing import AssertIsolated, MemberClient
+from apps.catalog.models import Portion
 from apps.catalog.tests.conftest import MakeFood
 
 pytestmark = pytest.mark.django_db
@@ -31,11 +32,12 @@ def test_search_without_a_query_returns_nothing(
     assert client.get("/api/v1/foods").json() == []
 
 
-def test_detail_returns_nutrients_per_100_g(
+def test_detail_returns_nutrients_per_100_g_and_portions(
     member_client: MemberClient, curated_food: MakeFood
 ) -> None:
     client, _ = member_client("ana@example.com", "Home")
     tomate = curated_food("Tomate", kcal=18, protein_g=0.88, sodium_mg=5)
+    cherry = Portion.objects.create(food=tomate, description="1 cherry", grams=17)
 
     response = client.get(f"/api/v1/foods/{tomate.id}")
 
@@ -52,6 +54,7 @@ def test_detail_returns_nutrients_per_100_g(
         "sugar_g": None,
         "sat_fat_g": None,
         "sodium_mg": 5,
+        "portions": [{"id": cherry.id, "description": "1 cherry", "grams": 17}],
     }
 
 
