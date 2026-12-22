@@ -7,6 +7,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 function Probe({ foodId }: { foodId: number | null }) {
   const portions = usePortions(foodId);
+  if (!portions) return <p>loading</p>;
   return <p>{portions.map((p) => p.description).join(", ") || "none"}</p>;
 }
 
@@ -35,7 +36,7 @@ test("another food's portions are not shown while it loads", async () => {
 
   rerender(<Probe foodId={2} />);
 
-  expect(screen.getByText("none")).toBeInTheDocument();
+  expect(screen.getByText("loading")).toBeInTheDocument();
 });
 
 test.each<[string, Reply]>([
@@ -46,6 +47,6 @@ test.each<[string, Reply]>([
 
   render(<Probe foodId={1} />);
 
-  await vi.waitFor(() => expect(fetch).toHaveBeenCalled());
-  expect(screen.getByText("none")).toBeInTheDocument();
+  expect(await screen.findByText("none")).toBeInTheDocument();
+  expect(fetch).toHaveBeenCalled();
 });

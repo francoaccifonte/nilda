@@ -2,30 +2,30 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import SelectField from "../components/SelectField";
+import type { Portion } from "../api/foods";
 import TextField from "../components/TextField";
-import { usePortions } from "./usePortions";
 
 /**
  * The `amount` field, then its `unit`: g, kg or one of the food's portions.
  * Give it a new key when the food changes, so a portion of another food isn't kept.
  */
 export default function QuantityFields({
-  foodId,
+  portions,
   amount,
   unit = "g",
 }: {
-  foodId: number | null;
+  /** The food's portions; null while they load. */
+  portions: Portion[] | null;
   amount?: number;
   /** A picker value, as `choiceOf` gives it. */
   unit?: string;
 }) {
   const { t } = useTranslation();
-  const portions = usePortions(foodId);
   const [choice, setChoice] = useState(unit);
   const options = [
     { value: "g", label: t("log.unitG") },
     { value: "kg", label: t("log.unitKg") },
-    ...portions.map((p) => ({
+    ...(portions ?? []).map((p) => ({
       value: `portion:${p.id}`,
       label: p.description,
     })),

@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 
 import { getFood, type Food, type Portion } from "../api/foods";
 
-/** The portions of a food; none until they load, or if they can't. */
-export function usePortions(foodId: number | null): Portion[] {
+/** The portions of a food: null while they load; none without a food, or if they can't load. */
+export function usePortions(foodId: number | null): Portion[] | null {
   const [loaded, setLoaded] = useState<{
     foodId: number;
     portions: Portion[];
@@ -14,14 +14,18 @@ export function usePortions(foodId: number | null): Portion[] {
     let current = true;
     getFood(foodId)
       .then(({ status, data }) => {
-        if (current && status === 200)
-          setLoaded({ foodId, portions: (data as Food).portions });
+        if (current)
+          setLoaded({
+            foodId,
+            portions: status === 200 ? (data as Food).portions : [],
+          });
       })
-      .catch(() => {});
+      .catch(() => current && setLoaded({ foodId, portions: [] }));
     return () => {
       current = false;
     };
   }, [foodId]);
 
-  return loaded?.foodId === foodId ? loaded.portions : [];
+  if (foodId === null) return [];
+  return loaded?.foodId === foodId ? loaded.portions : null;
 }

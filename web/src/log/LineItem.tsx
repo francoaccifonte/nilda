@@ -8,6 +8,7 @@ import FoodCombobox from "../components/FoodCombobox";
 import TextField from "../components/TextField";
 import { choiceOf, readQuantity } from "./quantity";
 import QuantityFields from "./QuantityFields";
+import { usePortions } from "./usePortions";
 import type { Apply } from "./useDay";
 
 /** One log line: its food, then what was entered, grams and kcal; edited in place. */
@@ -22,6 +23,7 @@ export default function LineItem({
   const [editing, setEditing] = useState(false);
   const ownFood = { id: line.food_id, name: line.food_name };
   const [food, setFood] = useState<FoodSummary | null>(ownFood);
+  const portions = usePortions(editing ? (food?.id ?? null) : null);
   const number = new Intl.NumberFormat(i18n.resolvedLanguage, {
     maximumFractionDigits: 1,
   });
@@ -60,7 +62,7 @@ export default function LineItem({
           </div>
           <QuantityFields
             key={food?.id}
-            foodId={food?.id ?? null}
+            portions={portions}
             amount={line.amount}
             unit={food?.id === line.food_id ? choiceOf(line) : "g"}
           />
@@ -73,7 +75,7 @@ export default function LineItem({
             />
           </div>
           <div className="mb-3 flex gap-2">
-            <Button type="submit" disabled={!food}>
+            <Button type="submit" disabled={!food || !portions}>
               {t("log.save")}
             </Button>
             <Button

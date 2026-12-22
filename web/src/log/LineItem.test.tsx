@@ -37,6 +37,12 @@ function edit() {
   );
 }
 
+async function save() {
+  const button = screen.getByRole("button", { name: "Save" });
+  await waitFor(() => expect(button).toBeEnabled());
+  fireEvent.click(button);
+}
+
 test("shows the food, then time, grams and kcal", () => {
   open();
 
@@ -79,7 +85,7 @@ test("edits the grams and time in place", async () => {
   fireEvent.change(screen.getByLabelText("Time"), {
     target: { value: "08:30" },
   });
-  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await save();
 
   await waitFor(() => expect(screen.queryByRole("form")).toBeNull());
   expect(apply).toHaveBeenCalledTimes(1);
@@ -100,7 +106,7 @@ test("edits a portion line in place", async () => {
   await screen.findByRole("option", { name: "1 cherry" });
   expect(screen.getByLabelText("Unit")).toHaveValue("portion:9");
   fireEvent.change(screen.getByLabelText("Unit"), { target: { value: "kg" } });
-  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await save();
 
   await waitFor(() =>
     expect(bodyOf(fetch, "PATCH")).toMatchObject({
@@ -129,7 +135,7 @@ test("another food starts again at grams", async () => {
   fireEvent.click(await screen.findByRole("option", { name: "Pera" }));
 
   expect(screen.getByLabelText("Unit")).toHaveValue("g");
-  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await save();
   await waitFor(() =>
     expect(bodyOf(fetch, "PATCH")).toMatchObject({
       food_id: 4,
@@ -144,7 +150,7 @@ test("an emptied time is cleared", async () => {
   edit();
 
   fireEvent.change(screen.getByLabelText("Time"), { target: { value: "" } });
-  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await save();
 
   await waitFor(() => expect(bodyOf(fetch, "PATCH").ate_at).toBeNull());
 });
@@ -153,7 +159,7 @@ test("a failed edit stays open", async () => {
   const { apply } = open(ARROZ_LINE, false);
   edit();
 
-  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await save();
 
   await waitFor(() => expect(apply).toHaveBeenCalled());
   expect(screen.getByRole("form")).toBeInTheDocument();
@@ -168,6 +174,15 @@ test("saving waits for a food to be picked", () => {
   });
 
   expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+});
+
+test("saving waits for the food's portions to load", async () => {
+  open(CHERRIES);
+  edit();
+
+  expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+  await screen.findByRole("option", { name: "1 cherry" });
+  expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
 });
 
 test("cancelling closes the edit without saving", () => {

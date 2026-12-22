@@ -26,7 +26,7 @@ async function pick() {
 
 async function fill(amount: string, unit = "g") {
   await pick();
-  if (unit !== "g") await screen.findByRole("option", { name: "1 cherry" });
+  await screen.findByRole("option", { name: "1 cherry" });
   fireEvent.change(screen.getByLabelText("Amount"), {
     target: { value: amount },
   });
@@ -99,6 +99,16 @@ test("adding waits for a food to be picked", () => {
   open();
 
   expect(screen.getByRole("button", { name: "Add" })).toBeDisabled();
+});
+
+test("adding waits for the food's portions to load", async () => {
+  open();
+
+  await pick();
+
+  expect(screen.getByRole("button", { name: "Add" })).toBeDisabled();
+  await screen.findByRole("option", { name: "1 cherry" });
+  expect(screen.getByRole("button", { name: "Add" })).toBeEnabled();
 });
 
 test("a failed add keeps the fields", async () => {
