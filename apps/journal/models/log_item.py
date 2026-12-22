@@ -9,7 +9,9 @@ from apps.accounts.public.tenancy import HouseholdQuerySet
 
 
 class LogItemQuerySet(HouseholdQuerySet["LogItem"]):
-    def owned_by(self, household: HouseholdDTO, user_id: int) -> LogItemQuerySet:
+    def owned_by(
+        self, household: HouseholdDTO, user_id: int
+    ) -> HouseholdQuerySet["LogItem"]:
         """Log lines are private to the user who logged them."""
         return self.for_household(household).filter(user_id=user_id)
 
