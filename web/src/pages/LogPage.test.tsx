@@ -28,12 +28,15 @@ test("shows the day's meals in order, with the day total", async () => {
   open();
 
   expect(
-    await screen.findByRole("heading", { name: "Monday, December 21, 2026" }),
+    await screen.findByRole("heading", { name: "December 21, 2026" }),
   ).toBeInTheDocument();
+  expect(screen.getByText("Food log · Monday")).toBeInTheDocument();
   expect(
     screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent),
   ).toEqual(["Breakfast", "Lunch", "Dinner", "Snack"]);
-  expect(screen.getByText("Day total")).toBeInTheDocument();
+  expect(
+    within(screen.getByRole("region", { name: "Day total" })).getByText("260"),
+  ).toBeInTheDocument();
   const lunch = screen.getByRole("region", { name: "Lunch" });
   expect(within(lunch).getByText(ARROZ_LINE.food_name)).toBeInTheDocument();
 });
@@ -51,6 +54,9 @@ test("links to the previous and next days, and today", async () => {
   expect(screen.getByRole("link", { name: "Today" })).toHaveAttribute(
     "href",
     "/log/",
+  );
+  expect(screen.getByRole("navigation")).toHaveTextContent(
+    "← PreviousTodayNext →",
   );
 });
 

@@ -110,8 +110,11 @@
   },
   "log": {
     "link": "Registro",
+    "eyebrow": "Registro de comidas · {{weekday}}",
     "previous": "Día anterior",
     "next": "Día siguiente",
+    "previousShort": "Anterior",
+    "nextShort": "Siguiente",
     "today": "Hoy",
     "dayTotal": "Total del día",
     "food": "Alimento",

@@ -110,8 +110,11 @@
   },
   "log": {
     "link": "Log",
+    "eyebrow": "Food log · {{weekday}}",
     "previous": "Previous day",
     "next": "Next day",
+    "previousShort": "Previous",
+    "nextShort": "Next",
     "today": "Today",
     "dayTotal": "Day total",
     "food": "Food",
