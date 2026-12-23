@@ -29,7 +29,7 @@ export default function IngredientList({
         return (
           <li
             key={index}
-            className="flex flex-wrap justify-between gap-x-2 border-b border-rule-soft py-2.5"
+            className="flex flex-wrap items-baseline justify-between gap-x-2 border-b border-rule-soft py-2.5"
           >
             <span className="break-words">{ingredient.food_name}</span>
             <span className="text-sm text-muted">
