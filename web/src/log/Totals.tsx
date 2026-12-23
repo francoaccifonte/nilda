@@ -26,7 +26,7 @@ export default function Totals({
   });
 
   return (
-    <section aria-label={label} className="border-b border-ink">
+    <section aria-label={label}>
       <dl className="grid grid-cols-2 sm:grid-cols-4">
         {FIGURES.map(([key, unit]) => (
           <div

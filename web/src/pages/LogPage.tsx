@@ -67,7 +67,9 @@ export default function LogPage() {
       )}
       {day && (
         <>
-          <Totals label={t("log.dayTotal")} totals={day.totals} />
+          <div className="border-b border-ink">
+            <Totals label={t("log.dayTotal")} totals={day.totals} />
+          </div>
           <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,340px),1fr))] gap-x-12">
             {day.meals.map((meal) => (
               <MealSection
