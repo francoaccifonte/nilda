@@ -11,6 +11,8 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@fontsource-variable/inter-tight": "5.3.1",
+    "@fontsource-variable/newsreader": "5.3.1",
     "i18next": "27.2.11",
     "react": "19.3.1",
     "react-dom": "19.3.1",

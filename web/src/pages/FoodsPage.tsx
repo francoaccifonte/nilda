@@ -58,7 +58,7 @@ export default function FoodsPage() {
         {t("foods.new")}
       </Link>
       {error && (
-        <p role="alert" className="text-red-700">
+        <p role="alert" className="text-accent">
           {error}
         </p>
       )}

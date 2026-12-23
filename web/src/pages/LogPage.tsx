@@ -28,7 +28,7 @@ export default function LogPage() {
   return (
     <Card title={title ?? undefined}>
       {error && (
-        <p role="alert" className="mb-3 text-red-700">
+        <p role="alert" className="mb-3 text-accent">
           {error}
         </p>
       )}
