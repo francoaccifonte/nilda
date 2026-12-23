@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useAuth } from "../auth/context";
-import Card from "../components/Card";
+import PageHeader from "../components/PageHeader";
 import Tabs from "../components/Tabs";
 import HouseholdForm from "../household/HouseholdForm";
 import PlanDefaultsForm from "../household/PlanDefaultsForm";
@@ -27,24 +27,30 @@ export default function SettingsPage() {
     );
 
   return (
-    <Card title={t("settings.title")}>
-      <Tabs
-        tabs={tabs}
-        active={active}
-        onSelect={setActive}
-        lockedReason={dirty ? t("settings.unsaved") : undefined}
-      >
-        {active === "account" && <AccountForm onDirtyChange={setDirty} />}
-        {active === "household" && (
-          <HouseholdForm householdId={household!.id} onDirtyChange={setDirty} />
-        )}
-        {active === "planDefaults" && (
-          <PlanDefaultsForm
-            householdId={household!.id}
-            onDirtyChange={setDirty}
-          />
-        )}
-      </Tabs>
-    </Card>
+    <>
+      <PageHeader title={t("settings.title")} />
+      <div className="pt-6">
+        <Tabs
+          tabs={tabs}
+          active={active}
+          onSelect={setActive}
+          lockedReason={dirty ? t("settings.unsaved") : undefined}
+        >
+          {active === "account" && <AccountForm onDirtyChange={setDirty} />}
+          {active === "household" && (
+            <HouseholdForm
+              householdId={household!.id}
+              onDirtyChange={setDirty}
+            />
+          )}
+          {active === "planDefaults" && (
+            <PlanDefaultsForm
+              householdId={household!.id}
+              onDirtyChange={setDirty}
+            />
+          )}
+        </Tabs>
+      </div>
+    </>
   );
 }
