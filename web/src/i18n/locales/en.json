@@ -119,6 +119,7 @@
     "unit": "Unit",
     "unitG": "g",
     "unitKg": "kg",
+    "unitKcal": "kcal",
     "time": "Time",
     "add": "Add",
     "addTo": "Add to {{meal}}",
@@ -133,9 +134,12 @@
     "kilograms": "{{value}} kg",
     "portions": "{{value}} × {{portion}}",
     "kcal": "{{value}} kcal",
-    "protein": "Protein {{value}} g",
-    "carbs": "Carbs {{value}} g",
-    "fat": "Fat {{value}} g",
+    "figures": {
+      "kcal": "Energy",
+      "protein_g": "Protein",
+      "carbs_g": "Carbs",
+      "fat_g": "Fat"
+    },
     "recipe": "Recipe",
     "newRecipe": "New home-made recipe",
     "unitServings": "servings",
