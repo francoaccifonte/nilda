@@ -21,7 +21,7 @@ function open(reply: Reply) {
 test("saves the edited recipe and opens it", async () => {
   const fetch = open([200, GUISO]);
   expect(
-    await screen.findByRole("heading", { name: "Edit Guiso" }),
+    await screen.findByRole("heading", { level: 1, name: "Edit Guiso" }),
   ).toBeInTheDocument();
   const save = screen.getByRole("button", { name: "Save" });
 
