@@ -58,7 +58,7 @@ export default function InviteLink({ householdId }: { householdId: number }) {
         </>
       )}
       {error && (
-        <p role="alert" className="mb-3 text-red-700">
+        <p role="alert" className="mb-3 text-accent">
           {error}
         </p>
       )}

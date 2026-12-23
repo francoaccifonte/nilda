@@ -42,7 +42,7 @@ export default function AuthForm({
       <form onSubmit={(event) => void submit(event)}>
         {children}
         {error && (
-          <p role="alert" className="mb-3 text-red-700">
+          <p role="alert" className="mb-3 text-accent">
             {error}
           </p>
         )}

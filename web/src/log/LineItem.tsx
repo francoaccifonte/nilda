@@ -118,7 +118,7 @@ export default function LineItem({
             name
           )}
         </p>
-        <p className="flex flex-wrap gap-x-2 text-sm text-gray-700">
+        <p className="flex flex-wrap gap-x-2 text-sm text-muted">
           {line.ate_at && <span>{line.ate_at.slice(0, 5)}</span>}
           {entered && <span>{entered}</span>}
           {line.grams !== null && (
@@ -130,7 +130,7 @@ export default function LineItem({
             })}
           </span>
           {line.totals.incomplete && (
-            <span className="font-semibold text-amber-700">
+            <span className="font-semibold text-accent">
               {t("log.incomplete")}
             </span>
           )}
