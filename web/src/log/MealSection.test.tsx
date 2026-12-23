@@ -1,11 +1,12 @@
 import { fireEvent, screen, within } from "@testing-library/react";
 
+import type { Meal } from "../api/log";
 import { logDay, renderWithAuth } from "../test-utils";
 import MealSection from "./MealSection";
 
 const [breakfast, lunch] = logDay().meals;
 
-function open(meal: typeof lunch, name: string) {
+function open(meal: Meal, name: string) {
   renderWithAuth(<MealSection meal={meal} date="2026-12-21" apply={vi.fn()} />);
   return screen.getByRole("region", { name });
 }
