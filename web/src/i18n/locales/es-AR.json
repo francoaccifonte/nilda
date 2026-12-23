@@ -86,6 +86,7 @@
     "link": "Alimentos",
     "title": "Alimentos",
     "search": "Buscar alimentos",
+    "searchPlaceholder": "Arroz, banana, leche…",
     "searchButton": "Buscar",
     "none": "No se encontraron alimentos.",
     "per100g": "Cada 100 g",

@@ -36,6 +36,10 @@ test("lists the foods matching the search, linked to their page", async () => {
 test("links to the new food form", () => {
   open();
 
+  expect(screen.getByLabelText("Search foods")).toHaveAttribute(
+    "placeholder",
+    "Rice, banana, milk…",
+  );
   expect(screen.getByRole("link", { name: "New food" })).toHaveAttribute(
     "href",
     "/foods/new/",

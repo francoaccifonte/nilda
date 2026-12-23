@@ -7,6 +7,7 @@ import { NUTRIENTS, type Food, type FoodLabel } from "../api/foods";
 import { useAuth } from "../auth/context";
 import Button from "../components/Button";
 import Card from "../components/Card";
+import PageHeader from "../components/PageHeader";
 import TextField from "../components/TextField";
 
 /** The label form of a custom food; on success it opens the saved food. */
@@ -55,52 +56,55 @@ export default function FoodForm({
   }
 
   return (
-    <Card title={title}>
-      <form aria-label={title} onSubmit={(e) => void submit(e)}>
-        <TextField
-          label={t("foods.name")}
-          name="name"
-          defaultValue={food?.name}
-          maxLength={200}
-          required
-        />
-        <TextField
-          label={t("foods.grams")}
-          name="grams"
-          type="number"
-          min={0.1}
-          step="any"
-          defaultValue={100}
-          required
-        />
-        {NUTRIENTS.map((nutrient) => (
+    <>
+      <PageHeader title={title} />
+      <Card>
+        <form aria-label={title} onSubmit={(e) => void submit(e)}>
           <TextField
-            key={nutrient}
-            label={t(`foods.nutrients.${nutrient}`)}
-            name={nutrient}
-            type="number"
-            min={0}
-            step="any"
-            defaultValue={food?.[nutrient] ?? ""}
+            label={t("foods.name")}
+            name="name"
+            defaultValue={food?.name}
+            maxLength={200}
+            required
           />
-        ))}
-        {error && (
-          <p role="alert" className="mb-3 text-accent">
-            {error}
-          </p>
-        )}
-        <div className="flex items-center gap-3">
-          <Button type="submit" disabled={saving}>
-            {t("settings.save")}
-          </Button>
-          <Link
-            to={food ? `/foods/${food.id}/` : "/foods/"}
-            className="underline"
-          >
-            {t("foods.cancel")}
-          </Link>
-        </div>
-      </form>
-    </Card>
+          <TextField
+            label={t("foods.grams")}
+            name="grams"
+            type="number"
+            min={0.1}
+            step="any"
+            defaultValue={100}
+            required
+          />
+          {NUTRIENTS.map((nutrient) => (
+            <TextField
+              key={nutrient}
+              label={t(`foods.nutrients.${nutrient}`)}
+              name={nutrient}
+              type="number"
+              min={0}
+              step="any"
+              defaultValue={food?.[nutrient] ?? ""}
+            />
+          ))}
+          {error && (
+            <p role="alert" className="mb-3 text-accent">
+              {error}
+            </p>
+          )}
+          <div className="flex items-center gap-3">
+            <Button type="submit" disabled={saving}>
+              {t("settings.save")}
+            </Button>
+            <Link
+              to={food ? `/foods/${food.id}/` : "/foods/"}
+              className="underline"
+            >
+              {t("foods.cancel")}
+            </Link>
+          </div>
+        </form>
+      </Card>
+    </>
   );
 }
