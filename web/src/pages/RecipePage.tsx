@@ -7,6 +7,7 @@ import { deleteRecipe } from "../api/recipes";
 import { useAuth } from "../auth/context";
 import Button from "../components/Button";
 import Card from "../components/Card";
+import PageHeader from "../components/PageHeader";
 import Totals from "../log/Totals";
 import IngredientList from "../recipes/IngredientList";
 import { useRecipe } from "../recipes/useRecipe";
@@ -21,7 +22,7 @@ export default function RecipePage() {
   const [deleting, setDeleting] = useState(false);
 
   const back = (
-    <Link to="/recipes/" className="underline">
+    <Link to="/recipes/" className="flex min-h-11 items-center underline">
       {t("recipes.back")}
     </Link>
   );
@@ -57,51 +58,62 @@ export default function RecipePage() {
   const incomplete = recipe.incomplete;
 
   return (
-    <Card title={recipe.name}>
-      {recipe.deleted && <p className="mb-3">{t("recipes.deleted")}</p>}
-      <p className="mb-3">{t("recipes.yields", { value: servings })}</p>
-      <div className="mb-4 flex flex-col gap-1">
+    <>
+      <PageHeader
+        eyebrow={t("log.recipe")}
+        title={recipe.name}
+        actions={
+          <>
+            {back}
+            {!recipe.deleted && (
+              <>
+                <Link
+                  to={`/recipes/${id}/edit/`}
+                  className="flex min-h-11 items-center underline"
+                >
+                  {t("recipes.edit")}
+                </Link>
+                <Button
+                  variant="secondary"
+                  disabled={deleting}
+                  onClick={() => void remove()}
+                >
+                  {t("recipes.delete")}
+                </Button>
+              </>
+            )}
+          </>
+        }
+      />
+      {error && (
+        <p role="alert" className="mt-3 text-accent">
+          {error}
+        </p>
+      )}
+      {recipe.deleted && <p className="mt-3">{t("recipes.deleted")}</p>}
+      <p className="mt-3 text-[13px] text-muted">
+        {t("recipes.yields", { value: servings })}
+      </p>
+      <Card title={t("recipes.perServing")}>
         <Totals
           label={t("recipes.perServing")}
           totals={{ ...recipe.per_serving, incomplete }}
         />
+      </Card>
+      <Card title={t("recipes.total")}>
         <Totals
           label={t("recipes.total")}
           totals={{ ...recipe.total, incomplete }}
         />
-      </div>
-      <h2 className="mb-2 font-semibold">{t("recipes.ingredients")}</h2>
-      <div className="mb-4">
+      </Card>
+      <Card title={t("recipes.ingredients")}>
         <IngredientList ingredients={recipe.ingredients} />
-      </div>
+      </Card>
       {recipe.notes && (
-        <>
-          <h2 className="mb-2 font-semibold">{t("recipes.notes")}</h2>
-          <p className="mb-4 whitespace-pre-wrap">{recipe.notes}</p>
-        </>
+        <Card title={t("recipes.notes")}>
+          <p className="whitespace-pre-wrap">{recipe.notes}</p>
+        </Card>
       )}
-      {error && (
-        <p role="alert" className="mb-3 text-accent">
-          {error}
-        </p>
-      )}
-      <div className="flex flex-wrap items-center gap-3">
-        {back}
-        {!recipe.deleted && (
-          <>
-            <Link to={`/recipes/${id}/edit/`} className="underline">
-              {t("recipes.edit")}
-            </Link>
-            <Button
-              variant="secondary"
-              disabled={deleting}
-              onClick={() => void remove()}
-            >
-              {t("recipes.delete")}
-            </Button>
-          </>
-        )}
-      </div>
-    </Card>
+    </>
   );
 }

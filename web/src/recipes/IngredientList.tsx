@@ -17,7 +17,7 @@ export default function IngredientList({
   if (!ingredients.length) return <p>{t("recipes.noIngredients")}</p>;
 
   return (
-    <ul className="flex flex-col gap-1">
+    <ul>
       {ingredients.map((ingredient, index) => {
         const amount = number.format(ingredient.amount);
         const entered = enteredLabel(
@@ -27,7 +27,10 @@ export default function IngredientList({
           ingredient.portion,
         );
         return (
-          <li key={index} className="flex flex-wrap gap-x-2">
+          <li
+            key={index}
+            className="flex flex-wrap justify-between gap-x-2 border-b border-rule-soft py-2.5"
+          >
             <span className="break-words">{ingredient.food_name}</span>
             <span className="text-sm text-muted">
               {entered && `${entered} · `}
