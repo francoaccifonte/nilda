@@ -39,7 +39,9 @@ export default function BaseLayout({
             </button>
           )}
         </div>
-        {nav && <div className="hidden flex-1 flex-col gap-8 md:flex">{nav}</div>}
+        {nav && (
+          <div className="hidden flex-1 flex-col gap-8 md:flex">{nav}</div>
+        )}
         {open && (
           <div
             id={menu}
