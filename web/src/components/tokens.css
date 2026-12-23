@@ -8,5 +8,6 @@
   --color-rule: #dadada;
   --color-rule-soft: #eeeeee;
   --color-accent: #d2381f;
-  --font-sans: ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Tight Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Newsreader Variable", ui-serif, Georgia, serif;
 }
