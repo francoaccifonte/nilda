@@ -36,7 +36,7 @@ export default function Totals({
             <dt className="text-xs font-semibold tracking-[0.12em] text-muted uppercase">
               {t(`log.figures.${key}`)}
             </dt>
-            <dd className="mt-1.5 font-serif text-5xl leading-none tracking-[-0.02em]">
+            <dd className="mt-1.5 font-serif text-[40px] leading-none tracking-[-0.02em] sm:text-5xl">
               {totals[key] === null
                 ? t("foods.unknown")
                 : number.format(totals[key])}
