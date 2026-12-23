@@ -21,7 +21,7 @@ export default function Tabs<Id extends string>({
 
   return (
     <>
-      <div role="tablist" className="flex gap-1 border-b border-gray-300">
+      <div role="tablist" className="flex gap-1 border-b border-rule">
         {tabs.map((tab) => {
           const locked = lockedReason !== undefined && tab.id !== active;
           return (
@@ -35,14 +35,14 @@ export default function Tabs<Id extends string>({
                 aria-disabled={locked}
                 aria-describedby={locked ? `${id}-reason` : undefined}
                 onClick={() => !locked && onSelect(tab.id)}
-                className="border-b-2 border-transparent px-3 py-2 text-brand-700 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-selected:border-brand-600 aria-selected:font-bold"
+                className="min-h-11 border-b-2 border-transparent px-3 py-2 text-ink aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-selected:border-ink aria-selected:font-semibold"
               >
                 {tab.label}
               </button>
               {locked && (
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none invisible absolute top-full left-1/2 z-10 mt-1 w-48 -translate-x-1/2 rounded bg-gray-900 px-2 py-1 text-sm text-white group-focus-within:visible group-hover:visible"
+                  className="pointer-events-none invisible absolute top-full left-1/2 z-10 mt-1 w-48 -translate-x-1/2 bg-ink px-2 py-1 text-sm text-paper group-focus-within:visible group-hover:visible"
                 >
                   {lockedReason}
                 </span>
