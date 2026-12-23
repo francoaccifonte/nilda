@@ -1,8 +1,12 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand-50: oklch(0.97 0.02 150);
-  --color-brand-600: oklch(0.55 0.15 150);
-  --color-brand-700: oklch(0.47 0.13 150);
+  --color-*: initial;
+  --color-paper: #ffffff;
+  --color-ink: #111111;
+  --color-muted: #6b6b6b;
+  --color-rule: #dadada;
+  --color-rule-soft: #eeeeee;
+  --color-accent: #d2381f;
   --font-sans: ui-sans-serif, system-ui, sans-serif;
 }
