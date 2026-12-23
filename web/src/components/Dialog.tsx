@@ -34,9 +34,9 @@ export default function Dialog({
     <dialog
       ref={ref}
       aria-labelledby={heading}
-      className="m-auto w-full max-w-2xl rounded-lg bg-white p-6 shadow backdrop:bg-black/40"
+      className="m-auto w-full max-w-2xl border border-ink bg-paper p-6 font-sans text-ink backdrop:bg-ink/40"
     >
-      <h1 id={heading} className="mb-4 text-xl font-bold text-brand-700">
+      <h1 id={heading} className="mb-4 font-serif text-[30px] leading-tight">
         {title}
       </h1>
       {children}
