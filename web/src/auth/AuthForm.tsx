@@ -3,6 +3,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { GENERIC_ERROR } from "../api/errors";
 import Button from "../components/Button";
 import Card from "../components/Card";
+import PageHeader from "../components/PageHeader";
 
 export default function AuthForm({
   title,
@@ -38,19 +39,22 @@ export default function AuthForm({
   }
 
   return (
-    <Card title={title}>
-      <form onSubmit={(event) => void submit(event)}>
-        {children}
-        {error && (
-          <p role="alert" className="mb-3 text-accent">
-            {error}
-          </p>
-        )}
-        <Button type="submit" disabled={pending || disabled}>
-          {submitLabel}
-        </Button>
-      </form>
-      <p className="mt-4">{footer}</p>
-    </Card>
+    <>
+      <PageHeader title={title} />
+      <Card>
+        <form onSubmit={(event) => void submit(event)}>
+          {children}
+          {error && (
+            <p role="alert" className="mb-3 text-accent">
+              {error}
+            </p>
+          )}
+          <Button type="submit" disabled={pending || disabled}>
+            {submitLabel}
+          </Button>
+        </form>
+        <p className="mt-4">{footer}</p>
+      </Card>
+    </>
   );
 }
