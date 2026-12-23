@@ -70,6 +70,9 @@ test("marks only the incomplete recipes, in the accent", () => {
     <RecipeIndex recipes={[recipe(1, "Guiso", true), recipe(2, "Tarta")]} />,
   );
 
+  expect(
+    screen.getByRole("link", { name: "Guiso Incomplete" }),
+  ).toBeInTheDocument();
   const [guiso, tarta] = screen.getAllByRole("listitem");
   expect(within(guiso).getByText("Incomplete")).toHaveClass("text-accent");
   expect(tarta).not.toHaveTextContent("Incomplete");

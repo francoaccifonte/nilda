@@ -46,6 +46,7 @@ export default function RecipeIndex({ recipes }: { recipes: RecipeSummary[] }) {
                   </span>
                   {recipe.incomplete && (
                     <>
+                      {" "}
                       <span
                         aria-hidden="true"
                         className="flex-1 -translate-y-1 border-b border-dotted border-muted"
