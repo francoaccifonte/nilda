@@ -10,7 +10,7 @@ export default function Card({
   return (
     <section className="border-b border-rule py-6">
       {title && (
-        <h1 className="mb-4 font-serif text-[30px] leading-tight">{title}</h1>
+        <h2 className="mb-4 font-serif text-[30px] leading-tight">{title}</h2>
       )}
       {children}
     </section>
