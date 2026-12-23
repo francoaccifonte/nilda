@@ -6,8 +6,9 @@ import { errorDetail, GENERIC_ERROR } from "../api/errors";
 import { searchRecipes, type RecipeSummary } from "../api/recipes";
 import { useAuth } from "../auth/context";
 import Button from "../components/Button";
-import Card from "../components/Card";
+import PageHeader from "../components/PageHeader";
 import TextField from "../components/TextField";
+import RecipeIndex from "../recipes/RecipeIndex";
 
 export default function RecipesPage() {
   const { t } = useTranslation();
@@ -48,52 +49,57 @@ export default function RecipesPage() {
   }
 
   return (
-    <Card title={t("recipes.title")}>
-      <form role="search" onSubmit={search}>
-        <TextField
-          label={t("recipes.search")}
-          name="q"
-          type="search"
-          defaultValue={query}
-          action={<Button type="submit">{t("recipes.searchButton")}</Button>}
-        />
-      </form>
-      <label className="mb-3 flex items-center gap-1">
-        <input
-          type="checkbox"
-          className="accent-brand-600"
-          checked={incomplete}
-          onChange={(event) => filter(query, event.target.checked)}
-        />
-        {t("recipes.incompleteOnly")}
-      </label>
-      <Link to="/recipes/new/" className="mb-3 inline-block underline">
-        {t("recipes.new")}
-      </Link>
+    <>
+      <PageHeader
+        eyebrow={
+          recipes ? t("recipes.eyebrow", { count: recipes.length }) : undefined
+        }
+        title={t("recipes.title")}
+        actions={
+          <Link
+            to="/recipes/new/"
+            className="inline-flex min-h-11 items-center bg-ink px-4 font-semibold text-paper"
+          >
+            {t("recipes.new")}
+          </Link>
+        }
+      />
+      <div className="flex flex-wrap items-end gap-x-8 border-b border-rule pt-5 pb-2">
+        <form role="search" onSubmit={search} className="flex-1 basis-80">
+          <TextField
+            label={t("recipes.search")}
+            name="q"
+            type="search"
+            placeholder={t("recipes.searchPlaceholder")}
+            defaultValue={query}
+            action={
+              <Button type="submit" variant="secondary">
+                {t("recipes.searchButton")}
+              </Button>
+            }
+          />
+        </form>
+        <label className="mb-3 flex min-h-11 items-center gap-2">
+          <input
+            type="checkbox"
+            className="size-[18px] accent-accent"
+            checked={incomplete}
+            onChange={(event) => filter(query, event.target.checked)}
+          />
+          {t("recipes.incompleteOnly")}
+        </label>
+      </div>
       {error && (
-        <p role="alert" className="text-red-700">
+        <p role="alert" className="mt-3 text-accent">
           {error}
         </p>
       )}
       {recipes &&
         (recipes.length ? (
-          <ul className="flex flex-col gap-1">
-            {recipes.map((recipe) => (
-              <li key={recipe.id} className="flex gap-2">
-                <Link to={`/recipes/${recipe.id}/`} className="underline">
-                  {recipe.name}
-                </Link>
-                {recipe.incomplete && (
-                  <span className="font-semibold text-amber-700">
-                    {t("log.incomplete")}
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
+          <RecipeIndex recipes={recipes} />
         ) : (
-          <p>{t("recipes.none")}</p>
+          <p className="mt-5">{t("recipes.none")}</p>
         ))}
-    </Card>
+    </>
   );
 }

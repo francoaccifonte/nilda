@@ -6,7 +6,9 @@ import DashboardPage from "./DashboardPage";
 test("shows the household name and an empty state", () => {
   renderWithAuth(<DashboardPage />, { me: ME });
 
-  expect(screen.getByRole("heading", { name: "Casa" })).toBeInTheDocument();
+  expect(
+    screen.getByRole("heading", { level: 1, name: "Casa" }),
+  ).toBeInTheDocument();
   expect(screen.getByText("Nothing here yet.")).toBeInTheDocument();
 });
 

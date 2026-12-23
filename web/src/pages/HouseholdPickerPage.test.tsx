@@ -18,6 +18,9 @@ function pickCabin(reply: Reply) {
 test("lists every household", () => {
   renderWithAuth(<HouseholdPickerPage />, { me: BOTH });
 
+  expect(
+    screen.getByRole("heading", { level: 1, name: "Choose a household" }),
+  ).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Casa" })).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Cabin" })).toBeInTheDocument();
 });

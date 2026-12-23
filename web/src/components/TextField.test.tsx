@@ -8,3 +8,10 @@ test("labels its input and passes attributes through", () => {
   expect(screen.getByLabelText("Email")).toHaveAttribute("type", "email");
   expect(screen.getByLabelText("Email")).toBeRequired();
 });
+
+test("shows its action beside the input", () => {
+  render(<TextField label="Email" action={<button>Copy</button>} />);
+
+  expect(screen.getByRole("button", { name: "Copy" })).toBeInTheDocument();
+  expect(screen.getByLabelText("Email")).toHaveAccessibleName("Email");
+});

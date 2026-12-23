@@ -22,12 +22,16 @@ test("shows servings, macros per serving and in total, ingredients and notes", a
     await screen.findByRole("heading", { name: "Tarta de papa" }),
   ).toBeInTheDocument();
   expect(screen.getByText("Yields 2 servings")).toBeInTheDocument();
-  expect(screen.getByText("Per serving").parentElement).toHaveTextContent(
-    "133.1 kcal",
+  expect(screen.getByText("Recipe")).toBeInTheDocument();
+  expect(screen.getByRole("region", { name: "Per serving" })).toHaveTextContent(
+    "Energy133.1kcal",
   );
-  expect(screen.getByText("Total").parentElement).toHaveTextContent(
-    "266.1 kcal",
+  expect(screen.getByRole("region", { name: "Total" })).toHaveTextContent(
+    "Energy266.1kcal",
   );
+  expect(
+    screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent),
+  ).toEqual(["Per serving", "Total", "Ingredients", "Notes"]);
   expect(screen.getAllByRole("listitem")).toHaveLength(2);
   expect(screen.getByText(/40 minutos/)).toHaveClass("whitespace-pre-wrap");
   expect(screen.queryByText("Incomplete")).toBeNull();

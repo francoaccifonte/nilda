@@ -18,6 +18,9 @@ test("passes the field values to onSubmit", async () => {
 
   fireEvent.click(button);
 
+  expect(
+    screen.getByRole("heading", { level: 1, name: "Title" }),
+  ).toBeInTheDocument();
   expect(submit).toHaveBeenCalledWith({ email: "ana@example.com" });
   await waitFor(() => expect(button).toBeEnabled());
   expect(screen.queryByRole("alert")).toBeNull();

@@ -25,6 +25,9 @@ test("cancel goes back to the list", () => {
   stubApi();
   renderWithAuth(<NewRecipePage />, { me: ME });
 
+  expect(
+    screen.getByRole("heading", { level: 1, name: "New recipe" }),
+  ).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Cancel" })).toHaveAttribute(
     "href",
     "/recipes/",

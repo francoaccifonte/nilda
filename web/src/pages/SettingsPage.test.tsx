@@ -24,6 +24,9 @@ test("shows one group of settings at a time", async () => {
   open();
 
   expect(await form("Account")).toBeInTheDocument();
+  expect(
+    screen.getByRole("heading", { level: 1, name: "Settings" }),
+  ).toBeInTheDocument();
   fireEvent.click(tab("Household"));
   expect(await form("Household")).toBeInTheDocument();
   fireEvent.click(tab("Plan defaults"));

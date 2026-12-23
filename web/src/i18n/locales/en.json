@@ -2,6 +2,11 @@
   "app": {
     "name": "Nilda"
   },
+  "nav": {
+    "label": "Main",
+    "open": "Menu",
+    "close": "Close"
+  },
   "home": {
     "title": "Plan your household's meals",
     "tagline": "Plan, shop and track nutrition in one place."
@@ -81,6 +86,7 @@
     "link": "Foods",
     "title": "Foods",
     "search": "Search foods",
+    "searchPlaceholder": "Rice, banana, milk…",
     "searchButton": "Search",
     "none": "No foods found.",
     "per100g": "Per 100 g",
@@ -105,8 +111,11 @@
   },
   "log": {
     "link": "Log",
+    "eyebrow": "Food log · {{weekday}}",
     "previous": "Previous day",
     "next": "Next day",
+    "previousShort": "Previous",
+    "nextShort": "Next",
     "today": "Today",
     "dayTotal": "Day total",
     "food": "Food",
@@ -114,6 +123,7 @@
     "unit": "Unit",
     "unitG": "g",
     "unitKg": "kg",
+    "unitKcal": "kcal",
     "time": "Time",
     "add": "Add",
     "addTo": "Add to {{meal}}",
@@ -128,9 +138,12 @@
     "kilograms": "{{value}} kg",
     "portions": "{{value}} × {{portion}}",
     "kcal": "{{value}} kcal",
-    "protein": "Protein {{value}} g",
-    "carbs": "Carbs {{value}} g",
-    "fat": "Fat {{value}} g",
+    "figures": {
+      "kcal": "Energy",
+      "protein_g": "Protein",
+      "carbs_g": "Carbs",
+      "fat_g": "Fat"
+    },
     "recipe": "Recipe",
     "newRecipe": "New home-made recipe",
     "unitServings": "servings",
@@ -140,7 +153,10 @@
   "recipes": {
     "link": "Recipes",
     "title": "Recipes",
+    "eyebrow_one": "The household cookbook · {{count}} recipe",
+    "eyebrow_other": "The household cookbook · {{count}} recipes",
     "search": "Search recipes",
+    "searchPlaceholder": "Lentils, empanadas, flan…",
     "searchButton": "Search",
     "incompleteOnly": "Incomplete only",
     "none": "No recipes found.",

@@ -53,7 +53,7 @@ export default function HouseholdForm({
   if (!household)
     return (
       form.error && (
-        <p role="alert" className="text-red-700">
+        <p role="alert" className="text-accent">
           {form.error}
         </p>
       )

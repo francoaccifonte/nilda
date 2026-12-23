@@ -7,7 +7,7 @@ import { errorDetail, GENERIC_ERROR } from "../api/errors";
 import { selectHousehold } from "../api/households";
 import { useAuth } from "../auth/context";
 import Button from "../components/Button";
-import Card from "../components/Card";
+import PageHeader from "../components/PageHeader";
 
 export default function HouseholdPickerPage() {
   const { t } = useTranslation();
@@ -28,10 +28,11 @@ export default function HouseholdPickerPage() {
   }
 
   return (
-    <Card title={t("households.choose")}>
-      <ul className="flex flex-col gap-2">
+    <>
+      <PageHeader title={t("households.choose")} />
+      <ul className="mt-2">
         {me?.households.map((household) => (
-          <li key={household.id}>
+          <li key={household.id} className="border-b border-rule-soft py-2">
             <Button
               variant={
                 household.id === me.household?.id ? "primary" : "secondary"
@@ -45,10 +46,10 @@ export default function HouseholdPickerPage() {
         ))}
       </ul>
       {error && (
-        <p role="alert" className="mt-3 text-red-700">
+        <p role="alert" className="mt-3 text-accent">
           {error}
         </p>
       )}
-    </Card>
+    </>
   );
 }

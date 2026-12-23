@@ -14,7 +14,7 @@ export default function EditFoodPage() {
   if (error)
     return (
       <Card>
-        <p role="alert" className="text-red-700">
+        <p role="alert" className="text-accent">
           {error}
         </p>
       </Card>
