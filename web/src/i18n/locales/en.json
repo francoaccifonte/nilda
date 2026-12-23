@@ -152,7 +152,10 @@
   "recipes": {
     "link": "Recipes",
     "title": "Recipes",
+    "eyebrow_one": "The household cookbook · {{count}} recipe",
+    "eyebrow_other": "The household cookbook · {{count}} recipes",
     "search": "Search recipes",
+    "searchPlaceholder": "Lentils, empanadas, flan…",
     "searchButton": "Search",
     "incompleteOnly": "Incomplete only",
     "none": "No recipes found.",

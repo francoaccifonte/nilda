@@ -152,7 +152,10 @@
   "recipes": {
     "link": "Recetas",
     "title": "Recetas",
+    "eyebrow_one": "El recetario de la casa · {{count}} receta",
+    "eyebrow_other": "El recetario de la casa · {{count}} recetas",
     "search": "Buscar recetas",
+    "searchPlaceholder": "Lentejas, empanadas, flan…",
     "searchButton": "Buscar",
     "incompleteOnly": "Solo incompletas",
     "none": "No se encontraron recetas.",
