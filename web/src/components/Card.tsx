@@ -8,9 +8,9 @@ export default function Card({
   children: ReactNode;
 }) {
   return (
-    <section className="rounded-lg bg-white p-6 shadow">
+    <section className="border-b border-rule py-6">
       {title && (
-        <h1 className="mb-4 text-xl font-bold text-brand-700">{title}</h1>
+        <h1 className="mb-4 font-serif text-[30px] leading-tight">{title}</h1>
       )}
       {children}
     </section>
