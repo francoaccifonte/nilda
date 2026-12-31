@@ -22,6 +22,7 @@ INSTALLED_APPS = [
     "apps.accounts",
     "apps.catalog",
     "apps.journal",
+    "apps.planning",
 ]
 MIDDLEWARE = [
     "nilda.middleware.RequestIdMiddleware",

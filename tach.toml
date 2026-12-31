@@ -3,7 +3,7 @@ exclude = ["**/tests", ".venv", "web", "infra"]
 
 [[modules]]
 path = "nilda"
-depends_on = ["apps.accounts", "apps.catalog", "apps.journal"]
+depends_on = ["apps.accounts", "apps.catalog", "apps.journal", "apps.planning"]
 
 [[modules]]
 path = "apps.accounts"
@@ -18,9 +18,13 @@ path = "apps.journal"
 depends_on = ["apps.accounts", "apps.catalog"]
 
 [[modules]]
+path = "apps.planning"
+depends_on = ["apps.accounts", "apps.catalog"]
+
+[[modules]]
 path = "devtools"
 depends_on = []
 
 [[interfaces]]
 expose = ["public.*", "public", "router.router"]
-from = ["apps.accounts", "apps.catalog", "apps.journal"]
+from = ["apps.accounts", "apps.catalog", "apps.journal", "apps.planning"]
