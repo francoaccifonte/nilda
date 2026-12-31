@@ -10,6 +10,7 @@ import { useAuth } from "../auth/context";
 import NewPasswordFields from "../auth/NewPasswordFields";
 import Button from "../components/Button";
 import Card from "../components/Card";
+import PageHeader from "../components/PageHeader";
 import PasswordField from "../components/PasswordField";
 import TextField from "../components/TextField";
 import type { Language } from "../i18n";
@@ -96,19 +97,24 @@ export default function InvitePage() {
 
   if (me) {
     return (
-      <Card title={title}>
-        {error && (
-          <p role="alert" className="mb-3 text-accent">
-            {error}
-          </p>
-        )}
-        <div className="flex items-center gap-3">
-          <Button onClick={() => void join().then(setError)}>
-            {t("invite.join")}
-          </Button>
-          <Link to="/">{t("invite.home")}</Link>
-        </div>
-      </Card>
+      <>
+        <PageHeader title={title} />
+        <Card>
+          {error && (
+            <p role="alert" className="mb-3 text-accent">
+              {error}
+            </p>
+          )}
+          <div className="flex items-center gap-3">
+            <Button onClick={() => void join().then(setError)}>
+              {t("invite.join")}
+            </Button>
+            <Link to="/" className="underline">
+              {t("invite.home")}
+            </Link>
+          </div>
+        </Card>
+      </>
     );
   }
 

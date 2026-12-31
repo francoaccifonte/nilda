@@ -1,67 +1,33 @@
+import sys
+from datetime import date
 from pathlib import Path
 from typing import Any, cast
 
 import pytest
 from playwright.sync_api import Browser
 
-from devtools.browse import Run, screenshot_dir
+from devtools import browse as browse_module
+from devtools.browse import Run, browse, run_dir, screenshot_dir
 from devtools.tests.conftest import Shell
-
-BASE = "http://localhost:8765"
-
-
-class Response:
-    def __init__(self, status: int) -> None:
-        self.status = status
-        self.ok = status < 400
-
-    def text(self) -> str:
-        return '{"detail": "Email taken"}'
-
-
-class Request:
-    def __init__(self, status: int) -> None:
-        self.status = status
-        self.calls: list[tuple[str, str, dict[str, Any]]] = []
-
-    def get(self, url: str) -> Response:
-        self.calls.append(("GET", url, {}))
-        return Response(204)
-
-    def fetch(self, url: str, **kwargs: Any) -> Response:
-        self.calls.append((kwargs["method"], url, kwargs))
-        return Response(self.status)
-
-
-class Context:
-    def cookies(self) -> list[dict[str, str]]:
-        return [
-            {"name": "sessionid", "value": "s"},
-            {"name": "csrftoken", "value": "t"},
-        ]
-
-
-class Page:
-    def __init__(self, status: int) -> None:
-        self.request = Request(status)
-        self.context = Context()
-
-    def screenshot(self, path: Path, full_page: bool) -> None:
-        path.write_bytes(b"png")
-
-
-class FakeBrowser:
-    def __init__(self, status: int = 201) -> None:
-        self.status = status
-        self.pages: list[Page] = []
-
-    def new_page(self) -> Page:
-        self.pages.append(Page(self.status))
-        return self.pages[-1]
+from devtools.tests.fake_playwright import (
+    BASE,
+    BrokenTracing,
+    FakeBrowser,
+    Request,
+    fake_playwright,
+)
 
 
 def run(tmp_path: Path, status: int = 201) -> Run:
-    return Run(cast(Browser, FakeBrowser(status)), BASE, tmp_path / "shots")
+    return Run(cast(Browser, FakeBrowser(status)), BASE, tmp_path / "shots", "flow")
+
+
+@pytest.fixture
+def traced(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    monkeypatch.setattr(browse_module, "sync_playwright", fake_playwright)
+    monkeypatch.setattr(browse_module, "screenshot_dir", lambda: tmp_path)
+    monkeypatch.setattr(sys, "argv", ["/scripts/flow.py"])
+    return tmp_path
 
 
 def request(r: Run) -> Request:
@@ -72,6 +38,11 @@ def test_screenshot_dir_is_per_branch_under_the_main_checkout(shell: Shell) -> N
     shell.outputs["git rev-parse"] = "/repo/.git\n"
     shell.outputs["git branch"] = "feat/a\n"
     assert screenshot_dir() == Path("/repo/.screenshots/feat-a")
+
+
+def test_screenshot_dir_on_a_detached_head_is_its_own_folder(shell: Shell) -> None:
+    shell.outputs["git rev-parse"] = "/repo/.git\n"
+    assert screenshot_dir() == Path("/repo/.screenshots/detached")
 
 
 def test_shot_numbers_continue_after_existing_screenshots(tmp_path: Path) -> None:
@@ -110,3 +81,63 @@ def test_other_user_gets_its_own_page_and_the_same_folder(tmp_path: Path) -> Non
     other = r.other_user()
     assert other.page is not r.page
     assert other.folder == r.folder
+
+
+def test_other_user_gets_its_own_context(tmp_path: Path) -> None:
+    r = run(tmp_path)
+    assert r.other_user().context is not r.context
+
+
+TODAY = date.today().isoformat()
+
+
+def test_run_dir_counts_up_across_the_branchs_runs(traced: Path) -> None:
+    (traced / "2026-01-01-007-old").mkdir()
+    (traced / "notes").mkdir()
+    assert run_dir("flow") == traced / f"{TODAY}-008-flow"
+
+
+def test_run_dir_counts_past_999(traced: Path) -> None:
+    (traced / "2026-01-01-999-old").mkdir()
+    assert run_dir("flow").name == f"{TODAY}-1000-flow"
+    (traced / "2026-01-02-1000-old").mkdir()
+    assert run_dir("flow").name == f"{TODAY}-1001-flow"
+
+
+def test_run_dir_starts_at_one(traced: Path) -> None:
+    assert run_dir("flow").name == f"{TODAY}-001-flow"
+
+
+def test_browse_writes_a_trace_per_user_in_its_run_folder(traced: Path) -> None:
+    with browse(sign_up=False) as r:
+        r.other_user()
+    assert (traced / f"{TODAY}-001-flow" / "flow.trace.zip").exists()
+    assert (traced / f"{TODAY}-001-flow" / "flow-other.trace.zip").exists()
+
+
+def test_browse_keeps_earlier_runs(traced: Path) -> None:
+    for _ in range(2):
+        with browse(sign_up=False):
+            pass
+    assert (traced / f"{TODAY}-001-flow" / "flow.trace.zip").exists()
+    assert (traced / f"{TODAY}-002-flow" / "flow.trace.zip").exists()
+
+
+def test_browse_writes_the_trace_when_the_flow_raises(traced: Path) -> None:
+    with pytest.raises(RuntimeError, match="boom"), browse(sign_up=False):
+        raise RuntimeError("boom")
+    assert (traced / f"{TODAY}-001-flow" / "flow.trace.zip").exists()
+
+
+def test_browse_keeps_the_flows_error_when_a_trace_fails(
+    traced: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    closed: list[bool] = []
+    monkeypatch.setattr(FakeBrowser, "close", lambda self: closed.append(True))
+    with pytest.raises(RuntimeError, match="boom"), browse(sign_up=False) as r:
+        cast(Any, r.context).tracing = BrokenTracing()
+        r.other_user()
+        raise RuntimeError("boom")
+    assert (traced / f"{TODAY}-001-flow" / "flow-other.trace.zip").exists()
+    assert "No trace for flow: Target closed" in capsys.readouterr().err
+    assert closed == [True]

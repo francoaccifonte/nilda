@@ -1,16 +1,28 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
+import PageHeader from "../components/PageHeader";
+
 export default function HomePage() {
   const { t } = useTranslation();
 
   return (
     <>
-      <h1 className="text-2xl font-bold text-ink">{t("home.title")}</h1>
-      <p className="mt-2">{t("home.tagline")}</p>
-      <nav className="mt-4 flex gap-4 text-ink underline">
-        <Link to="/accounts/signup/">{t("auth.signUp")}</Link>
-        <Link to="/accounts/login/">{t("auth.logIn")}</Link>
+      <PageHeader title={t("home.title")} />
+      <p className="mt-6">{t("home.tagline")}</p>
+      <nav className="mt-6 flex items-center gap-5">
+        <Link
+          to="/accounts/signup/"
+          className="inline-flex min-h-11 items-center bg-ink px-4 font-semibold text-paper"
+        >
+          {t("auth.signUp")}
+        </Link>
+        <Link
+          to="/accounts/login/"
+          className="flex min-h-11 items-center underline"
+        >
+          {t("auth.logIn")}
+        </Link>
       </nav>
     </>
   );

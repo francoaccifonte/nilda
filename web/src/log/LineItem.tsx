@@ -58,7 +58,7 @@ export default function LineItem({
 
   if (editing)
     return (
-      <li>
+      <li className="border-t border-rule-soft py-2.5">
         <form
           aria-label={t("log.editLine", { food: name })}
           onSubmit={save}
@@ -107,9 +107,9 @@ export default function LineItem({
     );
 
   return (
-    <li className="flex flex-wrap items-center justify-between gap-2">
+    <li className="flex flex-wrap items-center justify-between gap-2 border-t border-rule-soft py-2.5">
       <div className="min-w-0">
-        <p className="break-words">
+        <p className="font-medium break-words">
           {line.recipe_id ? (
             <Link to={`/recipes/${line.recipe_id}/`} className="underline">
               {name}

@@ -1,8 +1,12 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 
 import Totals from "./Totals";
 
-test("shows energy and macros, labelled", () => {
+function figure(name: string) {
+  return screen.getByText(name).closest("div")!;
+}
+
+test("shows energy and macros as figures, named by the label", () => {
   render(
     <Totals
       label="Day total"
@@ -16,11 +20,13 @@ test("shows energy and macros, labelled", () => {
     />,
   );
 
-  expect(screen.getByText("Day total")).toBeInTheDocument();
-  expect(screen.getByText("507.5 kcal")).toBeInTheDocument();
-  expect(screen.getByText("Protein 51.9 g")).toBeInTheDocument();
-  expect(screen.getByText("Carbs 56.3 g")).toBeInTheDocument();
-  expect(screen.getByText("Fat 5.9 g")).toBeInTheDocument();
+  const total = screen.getByRole("region", { name: "Day total" });
+  expect(within(total).getByText("Energy").closest("div")).toHaveTextContent(
+    "Energy507.5kcal",
+  );
+  expect(figure("Protein")).toHaveTextContent("Protein51.9g");
+  expect(figure("Carbs")).toHaveTextContent("Carbs56.3g");
+  expect(figure("Fat")).toHaveTextContent("Fat5.9g");
   expect(screen.queryByText("Incomplete")).toBeNull();
 });
 
@@ -37,8 +43,8 @@ test("an unknown value shows as unknown, never 0, and marks it incomplete", () =
     />,
   );
 
-  expect(screen.getByText("— kcal")).toBeInTheDocument();
-  expect(screen.getByText("Fat — g")).toBeInTheDocument();
-  expect(screen.getByText("Carbs 0 g")).toBeInTheDocument();
-  expect(screen.getByText("Incomplete")).toBeInTheDocument();
+  expect(figure("Energy")).toHaveTextContent("Energy—kcalIncomplete");
+  expect(figure("Fat")).toHaveTextContent("Fat—g");
+  expect(figure("Carbs")).toHaveTextContent("Carbs0g");
+  expect(screen.getByText("Incomplete")).toHaveClass("text-accent");
 });

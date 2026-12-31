@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router";
 
 import { NUTRIENTS } from "../api/foods";
 import Card from "../components/Card";
+import PageHeader from "../components/PageHeader";
 import { useFood } from "../foods/useFood";
 
 export default function FoodPage() {
@@ -14,7 +15,7 @@ export default function FoodPage() {
     maximumFractionDigits: 1,
   });
   const back = (
-    <Link to="/foods/" className="underline">
+    <Link to="/foods/" className="flex min-h-11 items-center underline">
       {t("foods.back")}
     </Link>
   );
@@ -31,34 +32,46 @@ export default function FoodPage() {
   if (!food) return null;
 
   return (
-    <Card title={food.name}>
-      <table className="mb-4 w-full">
-        <caption className="text-left font-semibold">
-          {t("foods.per100g")}
-        </caption>
-        <tbody>
-          {NUTRIENTS.map((nutrient) => (
-            <tr key={nutrient} className="border-b border-rule-soft">
-              <th scope="row" className="py-1 text-left font-normal">
-                {t(`foods.nutrients.${nutrient}`)}
-              </th>
-              <td className="py-1 text-right">
-                {food[nutrient] === null
-                  ? t("foods.unknown")
-                  : number.format(food[nutrient])}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <div className="flex gap-3">
-        {back}
-        {food.source === "custom" && (
-          <Link to={`/foods/${food.id}/edit/`} className="underline">
-            {t("foods.edit")}
-          </Link>
-        )}
-      </div>
-    </Card>
+    <>
+      <PageHeader
+        title={food.name}
+        actions={
+          <>
+            {back}
+            {food.source === "custom" && (
+              <Link
+                to={`/foods/${food.id}/edit/`}
+                className="flex min-h-11 items-center underline"
+              >
+                {t("foods.edit")}
+              </Link>
+            )}
+          </>
+        }
+      />
+      <Card>
+        <table className="w-full">
+          <caption className="mb-2 text-left text-xs font-semibold tracking-[0.12em] text-muted uppercase">
+            {t("foods.per100g")}
+          </caption>
+          <tbody>
+            {NUTRIENTS.map((nutrient) => (
+              <tr key={nutrient} className="border-b border-rule-soft">
+                <th scope="row" className="py-2.5 text-left font-normal">
+                  {t(`foods.nutrients.${nutrient}`)}
+                </th>
+                <td
+                  className={`py-2.5 text-right ${food[nutrient] === null ? "text-accent" : ""}`}
+                >
+                  {food[nutrient] === null
+                    ? t("foods.unknown")
+                    : number.format(food[nutrient])}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Card>
+    </>
   );
 }

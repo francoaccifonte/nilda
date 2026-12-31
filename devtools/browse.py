@@ -5,16 +5,20 @@ with browse() as run:
     run.shot("home")
 """
 
+import re
 import subprocess
+import sys
 import uuid
 from collections.abc import Iterator
 from contextlib import contextmanager
+from datetime import date
 from pathlib import Path
 
 from playwright.sync_api import APIResponse, Browser, Page, sync_playwright
 
 CHROMIUM = "/usr/bin/chromium"
 PASSWORD = "verify-password-1"
+RUN = re.compile(r"\d{4}-\d{2}-\d{2}-(\d{3,})-.*")
 
 
 def git(*args: str) -> str:
@@ -26,17 +30,39 @@ def git(*args: str) -> str:
 def screenshot_dir() -> Path:
     """<main checkout>/.screenshots/<branch>, the same for every worktree."""
     common = git("rev-parse", "--path-format=absolute", "--git-common-dir")
-    branch = git("branch", "--show-current").replace("/", "-")
+    # A detached HEAD has no branch: its runs share one folder.
+    branch = git("branch", "--show-current").replace("/", "-") or "detached"
     return Path(common).parent / ".screenshots" / branch
 
 
+def run_dir(name: str) -> Path:
+    """<branch dir>/<YYYY-MM-DD>-<NNN>-<name>, NNN counting up per branch."""
+    branch = screenshot_dir()
+    found = (RUN.fullmatch(p.name) for p in branch.glob("*"))
+    numbers = [int(m[1]) for m in found if m]
+    number = max(numbers, default=0) + 1
+    return branch / f"{date.today().isoformat()}-{number:03d}-{name}"
+
+
 class Run:
-    def __init__(self, browser: Browser, base_url: str, folder: Path) -> None:
+    def __init__(
+        self, browser: Browser, base_url: str, folder: Path, name: str
+    ) -> None:
         self.browser = browser
-        self.page: Page = browser.new_page()
+        self.context = browser.new_context()
+        self.context.tracing.start(screenshots=True, snapshots=True, sources=True)
+        self.page: Page = self.context.new_page()
         self.base_url = base_url
         self.folder = folder
+        self.name = name
+        self.others: list[Run] = []
         folder.mkdir(parents=True, exist_ok=True)
+
+    def save_trace(self) -> Path:
+        path = self.folder / f"{self.name}.trace.zip"
+        self.context.tracing.stop(path=path)
+        print(path)
+        return path
 
     def url(self, path: str) -> str:
         return self.base_url + path
@@ -66,7 +92,9 @@ class Run:
 
     def other_user(self) -> Run:
         """A second, signed-out user in its own cookie jar, sharing the folder."""
-        return Run(self.browser, self.base_url, self.folder)
+        other = Run(self.browser, self.base_url, self.folder, self.name + "-other")
+        self.others.append(other)
+        return other
 
 
 @contextmanager
@@ -75,10 +103,19 @@ def browse(
 ) -> Iterator[Run]:
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=CHROMIUM)
+        name = Path(sys.argv[0]).stem
+        run = Run(browser, base_url, run_dir(name), name)
         try:
-            run = Run(browser, base_url, screenshot_dir())
             if sign_up:
                 run.sign_up()
             yield run
         finally:
-            browser.close()
+            try:
+                for traced in [run, *run.others]:
+                    try:
+                        traced.save_trace()
+                    # A crashed browser must not hide the flow's own error.
+                    except Exception as error:
+                        print(f"No trace for {traced.name}: {error}", file=sys.stderr)
+            finally:
+                browser.close()

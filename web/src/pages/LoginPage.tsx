@@ -27,7 +27,11 @@ export default function LoginPage() {
       title={t("auth.logIn")}
       submitLabel={t("auth.logIn")}
       onSubmit={submit}
-      footer={<Link to="/accounts/signup/">{t("auth.signUp")}</Link>}
+      footer={
+        <Link to="/accounts/signup/" className="underline">
+          {t("auth.signUp")}
+        </Link>
+      }
     >
       <TextField
         label={t("auth.email")}

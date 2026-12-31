@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router";
 
 import { updateRecipe } from "../api/recipes";
 import Card from "../components/Card";
+import PageHeader from "../components/PageHeader";
 import RecipeForm from "../recipes/RecipeForm";
 import { useRecipe } from "../recipes/useRecipe";
 
@@ -24,18 +25,21 @@ export default function EditRecipePage() {
 
   const title = t("recipes.editTitle", { name: recipe.name });
   return (
-    <Card title={title}>
-      <RecipeForm
-        title={title}
-        recipe={recipe}
-        save={(draft) => updateRecipe(id, draft)}
-        onSaved={() => void navigate(`/recipes/${id}/`)}
-        cancel={
-          <Link to={`/recipes/${id}/`} className="underline">
-            {t("recipes.cancel")}
-          </Link>
-        }
-      />
-    </Card>
+    <>
+      <PageHeader title={title} />
+      <Card>
+        <RecipeForm
+          title={title}
+          recipe={recipe}
+          save={(draft) => updateRecipe(id, draft)}
+          onSaved={() => void navigate(`/recipes/${id}/`)}
+          cancel={
+            <Link to={`/recipes/${id}/`} className="underline">
+              {t("recipes.cancel")}
+            </Link>
+          }
+        />
+      </Card>
+    </>
   );
 }
