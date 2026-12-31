@@ -1,9 +1,11 @@
-import { useId, useState, type MouseEvent, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { useLocation } from "react-router";
 
 /**
  * The page shell: a sidebar with the wordmark and `nav`, which below 768px
- * turns into a top bar whose menu button opens `nav`.
+ * turns into a top bar whose menu button opens `nav`. Any navigation closes
+ * the menu.
  */
 export default function BaseLayout({
   children,
@@ -13,12 +15,11 @@ export default function BaseLayout({
   nav?: ReactNode;
 }) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
+  const { key } = useLocation();
+  // The location the menu was opened at; it is open only while still there.
+  const [openAt, setOpenAt] = useState<string | null>(null);
+  const open = openAt === key;
   const menu = useId();
-
-  function closeOnLink(event: MouseEvent) {
-    if ((event.target as Element).closest("a")) setOpen(false);
-  }
 
   return (
     <div className="min-h-screen bg-paper font-sans text-ink md:flex">
@@ -32,7 +33,7 @@ export default function BaseLayout({
               type="button"
               aria-expanded={open}
               aria-controls={menu}
-              onClick={() => setOpen(!open)}
+              onClick={() => setOpenAt(open ? null : key)}
               className="min-h-11 font-semibold md:hidden"
             >
               {t(open ? "nav.close" : "nav.open")}
@@ -43,11 +44,7 @@ export default function BaseLayout({
           <div className="hidden flex-1 flex-col gap-8 md:flex">{nav}</div>
         )}
         {open && (
-          <div
-            id={menu}
-            className="flex flex-col gap-6 pb-6 md:hidden"
-            onClick={closeOnLink}
-          >
+          <div id={menu} className="flex flex-col gap-6 pb-6 md:hidden">
             {nav}
           </div>
         )}
