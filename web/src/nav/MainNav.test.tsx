@@ -17,9 +17,10 @@ test("numbers the sections in order", () => {
   const items = screen.getAllByRole("listitem");
   expect(items.map((item) => item.textContent)).toEqual([
     "01Log",
-    "02Recipes",
-    "03Foods",
-    "04Settings",
+    "02Plan",
+    "03Recipes",
+    "04Foods",
+    "05Settings",
   ]);
   expect(screen.getByRole("link", { name: "Recipes" })).toHaveAttribute(
     "href",

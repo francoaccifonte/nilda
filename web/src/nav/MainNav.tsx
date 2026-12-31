@@ -3,6 +3,7 @@ import { NavLink } from "react-router";
 
 const ITEMS = [
   { to: "/log/", label: "log.link" },
+  { to: "/plan/", label: "plan.link" },
   { to: "/recipes/", label: "recipes.link" },
   { to: "/foods/", label: "foods.link" },
   { to: "/settings/", label: "settings.link" },
