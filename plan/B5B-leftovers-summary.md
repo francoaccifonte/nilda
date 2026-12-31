@@ -65,3 +65,12 @@
   - Paths: `PUT /planned-meals/{date}/{meal_type}/leftovers` in `views/leftovers.py` (own router, added in
     `router.py`) → list of meal JSON, source first. `GET /planned-meals` → `{meals, days}` (`PlannedRangeOut`).
   - `db/schema.sql` updated with the planning changes only.
+- SPA: `api/plannedMeals.ts` (`PlannedMeal` gains `leftover_of`, `cooked_servings`; `PlanDay`, `PlanRange`
+  (`listPlannedMeals` replies `{meals, days}`), `saveLeftovers(date, mealType, targets)`); `plan/usePlanRange`
+  (window + range loading, `reload`; the page re-reads the range after every save instead of patching it, so
+  leftovers, cooked servings and day macros follow); `plan/LeftoversPicker` ("Cook extra for…" in a recipe meal's
+  dialog, not for food, note or leftovers: `CheckboxGroup` of the later shown slots that are empty or its own
+  leftovers, a people field per picked slot (empty = API default); a pick saves at once, people on leaving the field;
+  `PlanSlot`); `plan/PlanCell` ("N servings cooked" when ≠ people, "leftovers: <recipe>"; editing a leftover is a
+  plain PUT); `plan/DayMacros` (per-person kcal/protein/carbs/fat under each day, null as unknown, "Incomplete").
+  Tests in `pages/PlanPage.leftovers.test.tsx` and mirrored `plan/*.test.tsx`. No new design-system components.

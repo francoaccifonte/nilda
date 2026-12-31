@@ -20,5 +20,11 @@
   "prompt": "Plan this week",
   "emptySlots_one": "{{count}} meal still to plan.",
   "emptySlots_other": "{{count}} meals still to plan.",
-  "start": "Plan the meals"
+  "start": "Plan the meals",
+  "leftovers": "leftovers: {{recipe}}",
+  "cooked_one": "{{count}} serving cooked",
+  "cooked_other": "{{count}} servings cooked",
+  "cookExtra": "Cook extra for…",
+  "peopleFor": "People · {{slot}}",
+  "perPerson": "Per person"
 }

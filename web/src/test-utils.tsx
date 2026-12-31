@@ -168,6 +168,8 @@ export const PIZZA_DINNER = {
   portion: null,
   grams: 300,
   note: "Ana's birthday",
+  leftover_of: null,
+  cooked_servings: null,
 };
 
 /** The current window: Sunday to Saturday, lunch and dinner, all 14 slots empty. */

@@ -20,5 +20,11 @@
   "prompt": "Planificá esta semana",
   "emptySlots_one": "Falta planificar {{count}} comida.",
   "emptySlots_other": "Faltan planificar {{count}} comidas.",
-  "start": "Planificar las comidas"
+  "start": "Planificar las comidas",
+  "leftovers": "sobras: {{recipe}}",
+  "cooked_one": "{{count}} porción cocinada",
+  "cooked_other": "{{count}} porciones cocinadas",
+  "cookExtra": "Cocinar de más para…",
+  "peopleFor": "Personas · {{slot}}",
+  "perPerson": "Por persona"
 }

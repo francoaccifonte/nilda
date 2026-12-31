@@ -1,20 +1,14 @@
-import { useCallback, useEffect, useState, type CSSProperties } from "react";
+import { type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useSearchParams } from "react-router";
 
-import { errorDetail, GENERIC_ERROR } from "../api/errors";
 import { MEAL_TYPES } from "../api/planDefaults";
-import {
-  getCurrentWindow,
-  listPlannedMeals,
-  type CurrentWindow,
-  type PlannedMeal,
-} from "../api/plannedMeals";
-import { useAuth } from "../auth/context";
 import PageHeader from "../components/PageHeader";
 import TextField from "../components/TextField";
 import { addDays, datesBetween } from "../log/dates";
+import DayMacros from "../plan/DayMacros";
 import PlanCell from "../plan/PlanCell";
+import { usePlanRange } from "../plan/usePlanRange";
 
 const planUrl = (from: string, to: string) =>
   `/plan/?${new URLSearchParams({ from, to })}`;
@@ -25,56 +19,15 @@ const planUrl = (from: string, to: string) =>
  */
 export default function PlanPage() {
   const { t, i18n } = useTranslation();
-  const { setMe } = useAuth();
   const [params, setParams] = useSearchParams();
   const from = params.get("from") ?? "";
   const to = params.get("to") ?? "";
-  const [proposal, setProposal] = useState<CurrentWindow | null>(null);
-  const [proposalError, setProposalError] = useState<string | null>(null);
-  // The meals of a range, or why they didn't load.
-  const [loaded, setLoaded] = useState<{
-    range: string;
-    meals?: PlannedMeal[];
-    error?: string;
-  }>();
-  const range = `${from}/${to}`;
-
-  const read = useCallback(
-    <T,>(
-      request: ReturnType<typeof getCurrentWindow>,
-      ok: (data: T) => void,
-      fail: (error: string) => void,
-    ) =>
-      request
-        .then(({ status, data }) => {
-          if (status === 401) setMe(null);
-          else if (status !== 200) fail(errorDetail(data));
-          else ok(data as T);
-        })
-        .catch(() => fail(GENERIC_ERROR)),
-    [setMe],
-  );
-
-  useEffect(() => {
-    void read<CurrentWindow>(getCurrentWindow(), setProposal, setProposalError);
-  }, [read]);
-
-  useEffect(() => {
-    if (!from || !to) return;
-    const range = `${from}/${to}`;
-    void read<PlannedMeal[]>(
-      listPlannedMeals(from, to),
-      (meals) => setLoaded({ range, meals }),
-      (error) => setLoaded({ range, error }),
-    );
-  }, [from, to, read]);
+  const { proposal, plan, error, reload } = usePlanRange(from, to);
 
   if (proposal && (!from || !to))
     return <Navigate to={planUrl(proposal.from, proposal.to)} replace />;
 
-  const current = loaded?.range === range ? loaded : undefined;
-  const meals = current?.meals ?? null;
-  const error = proposalError ?? current?.error;
+  const meals = plan?.meals ?? null;
   const days = from && to ? datesBetween(from, to) : [];
   const shift = (by: number) => planUrl(addDays(from, by), addDays(to, by));
   const rows = MEAL_TYPES.filter(
@@ -86,23 +39,21 @@ export default function PlanPage() {
     meals?.find((meal) => meal.date === date && meal.meal_type === type) ??
     null;
 
-  function replace(saved: PlannedMeal | null, date: string, type: string) {
-    setLoaded((shown) => ({
-      range: shown!.range,
-      meals: [
-        ...shown!.meals!.filter(
-          (meal) => meal.date !== date || meal.meal_type !== type,
-        ),
-        ...(saved ? [saved] : []),
-      ],
-    }));
-  }
-
-  const format = (date: string, options: Intl.DateTimeFormatOptions) =>
+  const dayOf = (date: string) =>
     new Intl.DateTimeFormat(i18n.resolvedLanguage, {
-      ...options,
+      weekday: "short",
+      day: "numeric",
+      month: "short",
       timeZone: "UTC",
     }).format(new Date(`${date}T00:00:00Z`));
+  const slots = days.flatMap((date) =>
+    rows.map((type) => ({
+      date,
+      mealType: type,
+      label: `${dayOf(date)} · ${t(`planDefaults.mealType.${type}`)}`,
+      meal: mealAt(date, type),
+    })),
+  );
   const pick = (field: "from" | "to", value: string) =>
     value && setParams({ from, to, [field]: value });
 
@@ -155,26 +106,23 @@ export default function PlanPage() {
           {error}
         </p>
       )}
-      {meals && proposal && (
+      {plan && proposal && (
         <div className="mt-4 overflow-x-auto">
           <div
-            className="md:grid md:grid-flow-col md:grid-cols-[repeat(var(--days),minmax(7rem,1fr))] md:grid-rows-[auto_repeat(var(--rows),auto)] md:gap-x-4"
+            className="md:grid md:grid-flow-col md:grid-cols-[repeat(var(--days),minmax(7rem,1fr))] md:grid-rows-[auto_repeat(var(--rows),auto)_auto] md:gap-x-4"
             style={
               { "--days": days.length, "--rows": rows.length } as CSSProperties
             }
           >
             {days.map((date) => {
-              const day = format(date, {
-                weekday: "short",
-                day: "numeric",
-                month: "short",
-              });
+              const day = dayOf(date);
+              const macros = plan?.days.find((other) => other.date === date);
               return (
                 <section
                   key={date}
                   aria-label={day}
                   className="mb-6 md:row-span-(--span) md:mb-0 md:grid md:grid-rows-subgrid"
-                  style={{ "--span": rows.length + 1 } as CSSProperties}
+                  style={{ "--span": rows.length + 2 } as CSSProperties}
                 >
                   <h2 className="py-2 font-serif text-[22px] leading-tight">
                     {day}
@@ -186,9 +134,11 @@ export default function PlanPage() {
                       day={day}
                       mealType={type}
                       meal={mealAt(date, type)}
-                      onChange={(saved) => replace(saved, date, type)}
+                      slots={slots}
+                      onChange={reload}
                     />
                   ))}
+                  {macros && <DayMacros day={macros} />}
                 </section>
               );
             })}

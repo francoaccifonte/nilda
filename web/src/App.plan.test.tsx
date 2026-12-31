@@ -25,7 +25,9 @@ function renderAt(
 test("a logged-in user plans the current window from the dashboard", async () => {
   renderAt("/", [200, ME], {
     "/planned-meals/current-window": [[200, WINDOW]],
-    "/planned-meals?from=2026-12-27&to=2027-01-02": [[200, [PIZZA_DINNER]]],
+    "/planned-meals?from=2026-12-27&to=2027-01-02": [
+      [200, { meals: [PIZZA_DINNER], days: [] }],
+    ],
   });
 
   fireEvent.click(await screen.findByRole("link", { name: "Plan the meals" }));

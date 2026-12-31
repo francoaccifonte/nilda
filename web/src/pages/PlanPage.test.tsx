@@ -12,11 +12,12 @@ import PlanPage from "./PlanPage";
 afterEach(() => vi.unstubAllGlobals());
 
 const WEEK = "/planned-meals?from=2026-12-27&to=2027-01-02";
+const plan = (meals: object[], days: object[] = []) => ({ meals, days });
 
 function show(path: string, replies: Record<string, Reply[]> = {}) {
   const fetch = stubApi({
     "/planned-meals/current-window": [[200, WINDOW]],
-    [WEEK]: [[200, [PIZZA_DINNER]]],
+    [WEEK]: [[200, plan([PIZZA_DINNER])]],
     ...replies,
   });
   const auth = renderWithAuth(<PlanPage />, { path, route: "/plan/" });
@@ -49,7 +50,7 @@ test("shows the default meal types for each day, with their meals", async () => 
 
 test("adds a row for another meal type with meals in the range", async () => {
   show("/plan/?from=2026-12-27&to=2027-01-02", {
-    [WEEK]: [[200, [{ ...PIZZA_DINNER, meal_type: "breakfast" }]]],
+    [WEEK]: [[200, plan([{ ...PIZZA_DINNER, meal_type: "breakfast" }])]],
   });
 
   const friday = await screen.findByRole("region", { name: "Fri, Jan 1" });
@@ -62,7 +63,7 @@ test("adds a row for another meal type with meals in the range", async () => {
 
 test("moves by the range's length", async () => {
   show("/plan/?from=2027-01-01&to=2027-01-05", {
-    "/planned-meals?from=2027-01-01&to=2027-01-05": [[200, []]],
+    "/planned-meals?from=2027-01-01&to=2027-01-05": [[200, plan([])]],
   });
 
   await screen.findByRole("region", { name: "Fri, Jan 1" });
@@ -79,7 +80,7 @@ test("moves by the range's length", async () => {
 
 test("editing a date loads its range", async () => {
   const { fetch } = show("/plan/?from=2026-12-27&to=2027-01-02", {
-    "/planned-meals?from=2026-12-30&to=2027-01-02": [[200, []]],
+    "/planned-meals?from=2026-12-30&to=2027-01-02": [[200, plan([])]],
   });
   await screen.findByText("Ana's birthday");
 
@@ -98,6 +99,10 @@ test("shows a saved meal in its slot", async () => {
   show("/plan/?from=2026-12-27&to=2027-01-02", {
     "/planned-meals/2027-01-01/dinner": [
       [200, { ...PIZZA_DINNER, note: "Ana's party" }],
+    ],
+    [WEEK]: [
+      [200, plan([PIZZA_DINNER])],
+      [200, plan([{ ...PIZZA_DINNER, note: "Ana's party" }])],
     ],
   });
   fireEvent.click(

@@ -2,9 +2,29 @@ import { fireEvent, screen, waitFor } from "@testing-library/react";
 
 import type { PlannedMeal } from "../api/plannedMeals";
 import { PIZZA_DINNER, renderWithAuth, stubApi, TOMATE } from "../test-utils";
+import type { PlanSlot } from "./LeftoversPicker";
 import PlanCell from "./PlanCell";
 
 afterEach(() => vi.unstubAllGlobals());
+
+const TARTA = {
+  ...PIZZA_DINNER,
+  food: null,
+  amount: null,
+  unit: null,
+  grams: null,
+  note: "",
+  people: 2,
+  recipe: { id: 4, name: "Tarta de papa", deleted: false },
+  cooked_servings: 2,
+};
+
+const SATURDAY_LUNCH: PlanSlot = {
+  date: "2027-01-02",
+  mealType: "lunch",
+  label: "Sat, Jan 2 · Lunch",
+  meal: null,
+};
 
 function show(meal: PlannedMeal | null, slot: [number, object?] = [204]) {
   stubApi({
@@ -18,6 +38,7 @@ function show(meal: PlannedMeal | null, slot: [number, object?] = [204]) {
       day="Friday, 1 Jan"
       mealType="dinner"
       meal={meal}
+      slots={[SATURDAY_LUNCH]}
       onChange={onChange}
     />,
   );
@@ -60,6 +81,62 @@ test("shows a deleted recipe's name", () => {
   );
 });
 
+test("shows a recipe meal's cooked servings when they differ from people", () => {
+  show({ ...TARTA, cooked_servings: 4 });
+
+  expect(screen.getByRole("button")).toHaveTextContent(
+    "DinnerTarta de papa4 servings cooked2 people",
+  );
+});
+
+test("hides cooked servings equal to people", () => {
+  show(TARTA);
+
+  expect(screen.queryByText(/cooked/)).toBeNull();
+});
+
+test("shows leftovers with their recipe", () => {
+  show({
+    ...TARTA,
+    cooked_servings: null,
+    leftover_of: { date: "2026-12-31", meal_type: "dinner" },
+  });
+
+  expect(screen.getByRole("button")).toHaveTextContent(
+    "Dinnerleftovers: Tarta de papa2 people",
+  );
+});
+
+test("offers cooking extra for a recipe meal", () => {
+  show(TARTA);
+
+  fireEvent.click(screen.getByRole("button", { name: /Dinner/ }));
+
+  expect(
+    screen.getByRole("checkbox", { name: "Sat, Jan 2 · Lunch" }),
+  ).toBeInTheDocument();
+});
+
+test("doesn't offer cooking extra for a food", () => {
+  show(PIZZA_DINNER);
+
+  fireEvent.click(screen.getByRole("button", { name: /Dinner/ }));
+
+  expect(screen.queryByRole("checkbox")).toBeNull();
+});
+
+test("doesn't offer cooking extra for leftovers", () => {
+  show({
+    ...TARTA,
+    cooked_servings: null,
+    leftover_of: { date: "2026-12-31", meal_type: "dinner" },
+  });
+
+  fireEvent.click(screen.getByRole("button", { name: /Dinner/ }));
+
+  expect(screen.queryByRole("checkbox")).toBeNull();
+});
+
 test("shows an empty slot", () => {
   show(null);
 
@@ -85,7 +162,7 @@ test("closes once the meal is cleared", async () => {
 
   fireEvent.click(screen.getByRole("button", { name: "Clear" }));
 
-  await waitFor(() => expect(onChange).toHaveBeenCalledWith(null));
+  await waitFor(() => expect(onChange).toHaveBeenCalled());
   expect(screen.queryByRole("dialog")).toBeNull();
 });
 
@@ -113,8 +190,6 @@ test("closing with an edit pending saves it", async () => {
   });
   screen.getByRole("dialog").dispatchEvent(new Event("close"));
 
-  await waitFor(() =>
-    expect(onChange).toHaveBeenCalledWith({ ...PIZZA_DINNER, note: "Party" }),
-  );
+  await waitFor(() => expect(onChange).toHaveBeenCalled());
   expect(screen.queryByRole("dialog")).toBeNull();
 });

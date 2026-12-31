@@ -6,17 +6,21 @@ import type { PlannedMeal } from "../api/plannedMeals";
 import Button from "../components/Button";
 import Dialog from "../components/Dialog";
 import { enteredLabel } from "../log/quantity";
+import LeftoversPicker, { type PlanSlot } from "./LeftoversPicker";
 import MealEditor from "./MealEditor";
 
 /**
  * A slot of the planning view: its meal type and what's planned, a recipe, a
- * food and its amount, or only a note. Opens the slot's editor.
+ * food and its amount, leftovers, or only a note. Opens the slot's editor, and
+ * a recipe meal's leftovers picker over the page's `slots`; `onChange` follows
+ * each save.
  */
 export default function PlanCell({
   date,
   day,
   mealType,
   meal,
+  slots,
   onChange,
 }: {
   date: string;
@@ -24,7 +28,8 @@ export default function PlanCell({
   day: string;
   mealType: MealType;
   meal: PlannedMeal | null;
-  onChange: (meal: PlannedMeal | null) => void;
+  slots: PlanSlot[];
+  onChange: () => void;
 }) {
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -42,7 +47,11 @@ export default function PlanCell({
       enteredLabel(t, amount, meal.unit ?? "g", portion) ??
       t("log.amount", { value: amount });
   }
-  const what = meal?.recipe?.name ?? meal?.food?.name;
+  const what =
+    meal?.leftover_of && meal.recipe
+      ? t("plan.leftovers", { recipe: meal.recipe.name })
+      : (meal?.recipe?.name ?? meal?.food?.name);
+  const cooked = meal?.cooked_servings ?? null;
 
   return (
     <div className="border-t border-rule-soft">
@@ -57,6 +66,11 @@ export default function PlanCell({
         {what && <span className="font-medium break-words">{what}</span>}
         {meal?.recipe?.deleted && (
           <span className="text-sm text-accent">{t("plan.deleted")}</span>
+        )}
+        {cooked !== null && cooked !== meal?.people && (
+          <span className="text-sm text-muted">
+            {t("plan.cooked", { count: cooked })}
+          </span>
         )}
         {quantity && <span className="text-sm text-muted">{quantity}</span>}
         {meal?.note && (
@@ -77,10 +91,13 @@ export default function PlanCell({
             mealType={mealType}
             meal={meal}
             onChange={(saved) => {
-              onChange(saved);
+              onChange();
               if (!saved) close();
             }}
           />
+          {meal?.recipe && !meal.leftover_of && (
+            <LeftoversPicker source={meal} slots={slots} onSaved={onChange} />
+          )}
           <div className="mt-4 flex justify-end">
             <Button onClick={close}>{t("plan.done")}</Button>
           </div>
