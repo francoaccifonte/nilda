@@ -31,7 +31,8 @@ class PlannedMealQuerySet(HouseholdQuerySet["PlannedMeal"]):
 
 class PlannedMeal(models.Model):
     """What the household eats in a slot, for `people`: a recipe (one serving
-    each), `amount` `unit`s of a food per person, or only a note. Without a
+    each), `amount` `unit`s of a food per person, only a note, or the leftovers
+    of an earlier recipe meal (`leftover_of`, whose recipe it eats). Without a
     food, `unit` is blank."""
 
     household = models.ForeignKey("accounts.Household", on_delete=models.CASCADE)
@@ -48,6 +49,9 @@ class PlannedMeal(models.Model):
     )
     portion = models.ForeignKey("catalog.Portion", null=True, on_delete=models.CASCADE)
     note = models.TextField(blank=True, default="")
+    leftover_of = models.ForeignKey(
+        "self", null=True, on_delete=models.CASCADE, related_name="leftovers"
+    )
 
     objects = PlannedMealQuerySet.as_manager()
 
@@ -70,8 +74,13 @@ class PlannedMeal(models.Model):
                     Q(recipe__isnull=False)
                     | Q(food__isnull=False)
                     | Q(note__regex=r"\S")
+                    | Q(leftover_of__isnull=False)
                 ),
                 name="planned_meal_recipe_xor_food_or_note",
+            ),
+            models.CheckConstraint(
+                condition=Q(leftover_of=None) | Q(recipe=None, food=None),
+                name="planned_meal_leftover_has_no_content",
             ),
             # Postgres orders NaN above Infinity, so `< inf` rejects both.
             models.CheckConstraint(

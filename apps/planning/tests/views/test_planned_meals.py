@@ -38,10 +38,20 @@ def test_a_food_meal_reads_back_in_its_range(
         "portion": None,
         "grams": 300,
         "note": "Ana's birthday",
+        "leftover_of": None,
+        "cooked_servings": None,
     }
     assert saved.json() == meal
     read = client.get(PATH, {"from": "2026-12-25", "to": "2026-12-25"})
-    assert read.json() == [meal]
+    day = {
+        "date": "2026-12-25",
+        "kcal": None,
+        "protein_g": None,
+        "carbs_g": None,
+        "fat_g": None,
+        "incomplete": True,
+    }
+    assert read.json() == {"meals": [meal], "days": [day]}
 
 
 def test_a_recipe_meal_names_the_recipe_and_people_can_change(
@@ -115,7 +125,8 @@ def test_delete_empties_the_slot_once(member_client: MemberClient) -> None:
 
     assert client.delete(FRIDAY).status_code == 204
     assert client.delete(FRIDAY).status_code == 404
-    assert client.get(PATH, {"from": "2026-12-25", "to": "2026-12-25"}).json() == []
+    read = client.get(PATH, {"from": "2026-12-25", "to": "2026-12-25"})
+    assert read.json()["meals"] == []
 
 
 def test_other_households_meals_are_invisible(member_client: MemberClient) -> None:
@@ -123,10 +134,11 @@ def test_other_households_meals_are_invisible(member_client: MemberClient) -> No
     bob, _ = member_client("bob@example.com", "Other")
     put(bob, FRIDAY, {"note": "Bob's"})
 
-    assert ana.get(PATH, {"from": "2026-12-25", "to": "2026-12-25"}).json() == []
+    read = ana.get(PATH, {"from": "2026-12-25", "to": "2026-12-25"})
+    assert read.json()["meals"] == []
     assert ana.delete(FRIDAY).status_code == 404
     assert put(ana, FRIDAY, {"note": "Ana's"}).status_code == 200
-    [theirs] = bob.get(PATH, {"from": "2026-12-25", "to": "2026-12-25"}).json()
+    [theirs] = bob.get(PATH, {"from": "2026-12-25", "to": "2026-12-25"}).json()["meals"]
     assert theirs["note"] == "Bob's"
 
 

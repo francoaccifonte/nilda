@@ -480,11 +480,13 @@ CREATE TABLE public.planning_plannedmeal (
     household_id bigint NOT NULL,
     portion_id bigint,
     recipe_id bigint,
+    leftover_of_id bigint,
+    CONSTRAINT planned_meal_leftover_has_no_content CHECK (((leftover_of_id IS NULL) OR ((food_id IS NULL) AND (recipe_id IS NULL)))),
     CONSTRAINT planned_meal_meal_type_is_known CHECK (((meal_type)::text = ANY ((ARRAY['breakfast'::character varying, 'lunch'::character varying, 'dinner'::character varying, 'snack'::character varying])::text[]))),
     CONSTRAINT planned_meal_people_is_positive CHECK ((people >= 1)),
     CONSTRAINT planned_meal_portion_iff_portion_unit CHECK ((((portion_id IS NOT NULL) AND ((unit)::text = 'portion'::text)) OR ((NOT ((unit)::text = 'portion'::text)) AND (portion_id IS NULL)))),
     CONSTRAINT planned_meal_quantity_iff_food CHECK ((((amount > (0.0)::double precision) AND (amount IS NOT NULL) AND (amount < 'Infinity'::double precision) AND (food_id IS NOT NULL) AND ((unit)::text = ANY ((ARRAY['g'::character varying, 'kg'::character varying, 'portion'::character varying])::text[]))) OR ((amount IS NULL) AND (food_id IS NULL) AND ((unit)::text = ''::text)))),
-    CONSTRAINT planned_meal_recipe_xor_food_or_note CHECK (((NOT ((food_id IS NOT NULL) AND (recipe_id IS NOT NULL))) AND ((recipe_id IS NOT NULL) OR (food_id IS NOT NULL) OR (note ~ '\S'::text))))
+    CONSTRAINT planned_meal_recipe_xor_food_or_note CHECK (((NOT ((food_id IS NOT NULL) AND (recipe_id IS NOT NULL))) AND ((recipe_id IS NOT NULL) OR (food_id IS NOT NULL) OR (note ~ '\S'::text) OR (leftover_of_id IS NOT NULL))))
 );
 
 
@@ -916,6 +918,13 @@ CREATE INDEX planning_plannedmeal_household_id_c5622a53 ON public.planning_plann
 
 
 --
+-- Name: planning_plannedmeal_leftover_of_id_791fb95b; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX planning_plannedmeal_leftover_of_id_791fb95b ON public.planning_plannedmeal USING btree (leftover_of_id);
+
+
+--
 -- Name: planning_plannedmeal_portion_id_3a45f5d7; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -1103,6 +1112,14 @@ ALTER TABLE ONLY public.planning_plannedmeal
 
 ALTER TABLE ONLY public.planning_plannedmeal
     ADD CONSTRAINT planning_plannedmeal_household_id_c5622a53_fk_accounts_ FOREIGN KEY (household_id) REFERENCES public.accounts_household(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: planning_plannedmeal planning_plannedmeal_leftover_of_id_791fb95b_fk_planning_; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.planning_plannedmeal
+    ADD CONSTRAINT planning_plannedmeal_leftover_of_id_791fb95b_fk_planning_ FOREIGN KEY (leftover_of_id) REFERENCES public.planning_plannedmeal(id) DEFERRABLE INITIALLY DEFERRED;
 
 
 --

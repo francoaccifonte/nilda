@@ -21,7 +21,8 @@ class SavePlannedMeal(UseCase[PlannedMealCard]):
     """Puts `content` in the household's slot, replacing what it held.
 
     `people` left out keeps the slot's; a new meal takes the closest earlier
-    meal's, else the household's member count.
+    meal's, else the household's member count. A leftover stops being one; a
+    meal that is no longer a recipe loses its leftovers.
     """
 
     def __init__(
@@ -85,6 +86,9 @@ class SavePlannedMeal(UseCase[PlannedMealCard]):
         c = self.content
         meal.recipe_id, meal.food_id, meal.note = c.recipe_id, c.food_id, c.note
         meal.amount, meal.unit, meal.portion_id = c.amount, c.unit or "", c.portion_id
+        meal.leftover_of = None
+        if c.recipe_id is None and meal.pk is not None:
+            PlannedMeal.objects.filter(leftover_of=meal).delete()
         meal.save()
         [self.result] = cards_of(household, [meal])
 

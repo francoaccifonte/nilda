@@ -44,3 +44,24 @@
 - A day with a note-only meal shows "incomplete".
 
 ## Handoff notes
+- API (`apps/planning`):
+  - `PlannedMeal.leftover_of` (FK self, null, cascade, `related_name="leftovers"`). DB: new check
+    `planned_meal_leftover_has_no_content` (a leftover has no recipe and no food; amount/unit/portion follow from
+    `planned_meal_quantity_iff_food`); `planned_meal_recipe_xor_food_or_note` also accepts a leftover without a note.
+    Migration `0002_leftovers`. Same household of a leftover and its source is enforced by the use case only.
+  - Domain (pure): `domain/leftovers.py` (`Slot(date, meal_type).is_after`, `LeftoverTarget(slot, people)`,
+    `target_errors(source, targets)`), `domain/day_summary.py` (`Nutrition`, `UNKNOWN` (note-only), `of_food(per_100_g,
+    grams)`, `of_serving(per_serving, incomplete)`, `DaySummary`, `day_summaries(start, end, [(date, Nutrition)])`;
+    sums with `catalog.public.macros.sum_known`). `PlannedMealCard` gains `leftover_of: Slot | None` and
+    `cooked_servings`.
+  - `cards_of` reads a leftover's recipe from its source (so a source's new recipe carries) and sums the leftovers'
+    `people` into `cooked_servings` on recipe meals.
+  - Use cases: `SaveLeftovers(request, day, meal_type, targets)` (404 empty source; 422 non-recipe source, target
+    errors, a target slot holding anything but this source's leftover; atomic replace). `ReadPlannedMeals` now answers
+    `PlannedRange(meals, days)`; per person: recipe or leftover = `catalog.public.recipes.per_serving_of`, food =
+    `nutrients_of` × `grams` / 100 (no new catalog function), note-only = unknown and incomplete. An incomplete recipe
+    without ingredients counts 0 (its per-serving values are 0, not null) and marks the day incomplete.
+    `SavePlannedMeal` clears `leftover_of` and, when the content has no recipe, deletes the slot's leftovers.
+  - Paths: `PUT /planned-meals/{date}/{meal_type}/leftovers` in `views/leftovers.py` (own router, added in
+    `router.py`) → list of meal JSON, source first. `GET /planned-meals` → `{meals, days}` (`PlannedRangeOut`).
+  - `db/schema.sql` updated with the planning changes only.
