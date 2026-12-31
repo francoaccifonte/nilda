@@ -3,8 +3,8 @@ from django.utils import timezone
 
 from apps.accounts.models import Household
 from apps.accounts.public.dtos import HouseholdDTO
-from apps.catalog.public.dtos import ServingDTO
-from apps.catalog.public.recipes import is_listed, per_serving_of
+from apps.catalog.public.dtos import RecipeNameDTO, ServingDTO
+from apps.catalog.public.recipes import is_listed, names_of, per_serving_of
 from apps.catalog.tests.conftest import MakeFood, MakeRecipe
 
 pytestmark = pytest.mark.django_db
@@ -37,4 +37,18 @@ def test_per_serving_of_gives_macros_per_serving_deleted_included(
 
     assert servings == {
         tarta.id: ServingDTO(tarta.id, "Tarta", 200, 5, 40, None, incomplete=True)
+    }
+
+
+def test_names_of_tells_deleted_recipes_and_leaves_out_other_households(
+    recipe: MakeRecipe,
+) -> None:
+    home = Household.objects.create(name="Home")
+    tarta = recipe(home, "Tarta")
+    pizza = recipe(home, "Pizza", deleted_at=timezone.now())
+    guiso = recipe(Household.objects.create(name="Other"), "Guiso")
+
+    assert names_of(dto(home), [tarta.id, pizza.id, guiso.id]) == {
+        tarta.id: RecipeNameDTO(tarta.id, "Tarta", False),
+        pizza.id: RecipeNameDTO(pizza.id, "Pizza", True),
     }

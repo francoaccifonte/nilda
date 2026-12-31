@@ -40,3 +40,10 @@ class ServingDTO:
     fat_g: float | None
     # No ingredients, or one with an unknown macro.
     incomplete: bool
+
+
+@dataclass(frozen=True)
+class RecipeNameDTO:
+    id: int
+    name: str
+    deleted: bool

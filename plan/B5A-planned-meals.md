@@ -43,3 +43,35 @@
 - Grid usable on a phone (stacked by day).
 
 ## Handoff notes
+- API (`apps/planning`; tach: depends on accounts, catalog):
+  - `planning.PlannedMeal` (`models/planned_meal.py`): household, date, meal_type, people (int), recipe, food, amount
+    (float, null), unit (`g|kg|portion`, blank without a food), portion, note. DB: unique `planned_meal_one_per_slot`
+    (household, date, meal_type); checks `planned_meal_meal_type_is_known`, `planned_meal_people_is_positive` (≥ 1),
+    `planned_meal_recipe_xor_food_or_note` (not both; else a note with a non-space character),
+    `planned_meal_quantity_iff_food` (food ⇔ amount > 0 finite and a known unit), `planned_meal_portion_iff_portion_unit`.
+    Recipe/food/portion cascade on hard delete only (recipes are soft-deleted).
+  - Queryset: `in_order()` (date, then `MealType` order via a `Case` alias); `before(household, day, meal_type)`:
+    the household's meals in earlier slots (`in_order().before(...).last()` = closest earlier).
+  - Domain (pure): `domain/window.py` (`current_window(today, start_weekday, length_days) -> (start, end)`, weekdays
+    from Monday, today included; `empty_slots(start, end, meal_types, filled)`; `Window`), `domain/meal_content.py`
+    (`MealContent`, `content_errors`, `people_error`), `domain/planned_meal_card.py` (`PlannedMealCard`, `RecipeRef`,
+    `Ref`).
+  - Use cases: `ReadPlannedMeals(request, start, end)`, `SavePlannedMeal(request, day, meal_type, content, people)`
+    (upsert; replaces recipe/food/amount/unit/portion/note; `people` None keeps the row's, a new row takes the
+    closest earlier meal's, else `len(members(household))`), `DeletePlannedMeal(request, day, meal_type)`,
+    `CurrentWindow(request)` (today = `timezone.now()` in the household time zone; plan defaults from
+    `accounts.public.plan_defaults`). `use_cases/planned_meal_cards.py`: `cards_of(household, meals)` names recipes,
+    foods and portions and weighs the amount.
+  - `catalog.public.recipes.names_of(household, ids) -> {id: RecipeNameDTO(id, name, deleted)}` (deleted included).
+  - Paths (`views/planned_meals.py`, auth required, 403 without a household): `GET /planned-meals?from=&to=` → list
+    of meal JSON; `GET /planned-meals/current-window` → `{from, to, meal_types, empty}`;
+    `PUT /planned-meals/{date}/{meal_type}` → meal JSON (200); `DELETE` same path → 204, 404 when empty.
+    Meal JSON as in the contract; `portion.name` is the portion's description; `grams` = one person's amount in
+    grams, null without a food. PUT body: `note` defaults to `""`, a food's `unit` defaults to `g`; `people: null`
+    is the same as left out. Bad date or meal type in the path: 422 from Ninja.
+  - 422 messages: `to must be on or after from`, `A meal needs a recipe, a food or a note`,
+    `A meal has a recipe or a food, not both`, `Amount, unit and portion are only for foods`,
+    `A food needs an amount and a unit`, `Amount must be a finite number`, `Amount must be more than 0`,
+    `Portion is required for the portion unit`, `Portion is only allowed with the portion unit`,
+    `People must be at least 1`, `Unknown recipe` (not listed: other household or deleted), `Unknown food`,
+    `Unknown portion`.
