@@ -39,8 +39,11 @@ class Screen:
         return self.keys.pop(0)
 
 
-def press(keys: list[int], options: list[str], height: int = 24) -> int | None:
-    return menu(cast(curses.window, Screen(keys, height)), "Pick:", options, "up")
+def press(
+    keys: list[int], options: list[str], height: int = 24, start: int | None = None
+) -> int | None:
+    screen = cast(curses.window, Screen(keys, height))
+    return menu(screen, "Pick:", options, "up", start)
 
 
 @pytest.fixture(autouse=True)
@@ -52,7 +55,7 @@ def no_terminal(monkeypatch: pytest.MonkeyPatch) -> None:
 def answers(monkeypatch: pytest.MonkeyPatch) -> list[int | None]:
     """What each choose() call returns: an index, -1 for up, None to quit."""
     queue: list[int | None] = []
-    monkeypatch.setattr(replay_module, "choose", lambda *_: queue.pop(0))
+    monkeypatch.setattr(replay_module, "choose", lambda *_, **__: queue.pop(0))
     return queue
 
 
@@ -71,6 +74,11 @@ def shots(tmp_path: Path) -> Path:
 
 def test_menu_starts_on_the_newest_option_and_enter_picks_it() -> None:
     assert press([ENTER], ["a", "b", "c"]) == 2
+
+
+def test_menu_starts_on_the_given_option() -> None:
+    assert press([ENTER], ["a", "b", "c"], start=0) == 0
+    assert press([DOWN, ENTER], ["a", "b", "c"], start=0) == 1
 
 
 def test_menu_arrows_move_and_stop_at_the_ends() -> None:
@@ -114,6 +122,26 @@ def test_pick_lists_the_branchs_traces_in_run_order(
     monkeypatch.setattr(replay_module, "choose", choose)
     assert pick(shots / "feat") == shots / "feat/2026-12-31-002-invite/invite.trace.zip"
     assert shown[0][0] == "2026-12-31-001-log/log.trace.zip"
+
+
+def test_pick_opens_the_branch_list_on_the_branch_being_left(
+    shots: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (shots / "zeta/2026-12-31-001-z").mkdir(parents=True)
+    (shots / "zeta/2026-12-31-001-z/z.trace.zip").write_bytes(b"zip")
+    starts: list[int | None] = []
+    answers: list[int | None] = [-1, 2, -1, None]
+
+    def choose(
+        title: str, options: list[str], up: str, start: int | None = None
+    ) -> int | None:
+        if title == "Branches:":
+            starts.append(start)
+        return answers.pop(0)
+
+    monkeypatch.setattr(replay_module, "choose", choose)
+    assert pick(shots / "feat") is None
+    assert starts == [0, 2]  # feat, then zeta after visiting it
 
 
 def test_pick_goes_up_to_another_branch(shots: Path, answers: list[int | None]) -> None:

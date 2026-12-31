@@ -10,16 +10,25 @@ from devtools.browse import screenshot_dir
 HELP = "↑↓ move  enter pick  ← up  q quit"
 
 
-def choose(title: str, options: list[str], up: str) -> int | None:
+def choose(
+    title: str, options: list[str], up: str, start: int | None = None
+) -> int | None:
     """The picked option's index, -1 for `up`, or None to quit."""
-    return curses.wrapper(menu, title, options, up)
+    return curses.wrapper(menu, title, options, up, start)
 
 
-def menu(screen: curses.window, title: str, options: list[str], up: str) -> int | None:
-    """↑↓ move, Enter or → picks, ← or the `..` row goes up, q quits."""
+def menu(
+    screen: curses.window,
+    title: str,
+    options: list[str],
+    up: str,
+    start: int | None = None,
+) -> int | None:
+    """↑↓ move from `start` (default the last option), Enter or → picks,
+    ← or the `..` row goes up, q quits."""
     curses.curs_set(0)
     rows = [f".. {up}", *options]
-    cursor = len(options)
+    cursor = len(options) if start is None else start + 1
     while True:
         screen.erase()
         height, width = screen.getmaxyx()
@@ -51,7 +60,8 @@ def pick(branch: Path) -> Path | None:
         if picked is None or picked >= 0:
             return None if picked is None else found[picked]
         branches = sorted(p for p in branch.parent.iterdir() if p.is_dir())
-        picked = choose("Branches:", [b.name for b in branches], "back")
+        here = branches.index(branch) if branch in branches else None
+        picked = choose("Branches:", [b.name for b in branches], "back", here)
         if picked is None:
             return None
         if picked >= 0:
