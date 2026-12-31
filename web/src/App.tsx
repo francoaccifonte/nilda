@@ -1,13 +1,14 @@
 import { useTranslation } from "react-i18next";
-import { Link, Navigate, Route, Routes } from "react-router";
+import { Navigate, Route, Routes } from "react-router";
 
 import { GENERIC_ERROR } from "./api/errors";
 import { useAuth } from "./auth/context";
-import LogoutButton from "./auth/LogoutButton";
 import RequireAnon from "./auth/RequireAnon";
 import RequireAuth from "./auth/RequireAuth";
 import BaseLayout from "./components/BaseLayout";
 import Button from "./components/Button";
+import HouseholdMenu from "./nav/HouseholdMenu";
+import MainNav from "./nav/MainNav";
 import DashboardPage from "./pages/DashboardPage";
 import EditRecipePage from "./pages/EditRecipePage";
 import EditFoodPage from "./pages/EditFoodPage";
@@ -30,30 +31,19 @@ export default function App() {
   const { t } = useTranslation();
   const { me, status, retry } = useAuth();
 
-  const actions = me && (
-    <div className="flex flex-wrap items-center gap-3">
-      <Link to="/log/" className="underline">
-        {t("log.link")}
-      </Link>
-      <Link to="/foods/" className="underline">
-        {t("foods.link")}
-      </Link>
-      <Link to="/recipes/" className="underline">
-        {t("recipes.link")}
-      </Link>
-      <Link to="/settings/" className="underline">
-        {t("settings.link")}
-      </Link>
-      {me.households.length > 1 && (
-        <Link to="/households/">{t("households.switch")}</Link>
-      )}
-      <LogoutButton />
-    </div>
-  );
   const start = me?.household ? <DashboardPage /> : <HouseholdPickerPage />;
 
   return (
-    <BaseLayout actions={actions}>
+    <BaseLayout
+      nav={
+        me && (
+          <>
+            <MainNav />
+            <HouseholdMenu />
+          </>
+        )
+      }
+    >
       {status === "error" && (
         <div role="alert" className="flex items-center gap-3">
           <p>{GENERIC_ERROR}</p>

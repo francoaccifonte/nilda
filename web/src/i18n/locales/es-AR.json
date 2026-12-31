@@ -2,6 +2,11 @@
   "app": {
     "name": "Nilda"
   },
+  "nav": {
+    "label": "Principal",
+    "open": "Menú",
+    "close": "Cerrar"
+  },
   "home": {
     "title": "Planificá las comidas de tu hogar",
     "tagline": "Planificá, comprá y seguí tu nutrición en un solo lugar."
@@ -81,6 +86,7 @@
     "link": "Alimentos",
     "title": "Alimentos",
     "search": "Buscar alimentos",
+    "searchPlaceholder": "Arroz, banana, leche…",
     "searchButton": "Buscar",
     "none": "No se encontraron alimentos.",
     "per100g": "Cada 100 g",
@@ -105,8 +111,11 @@
   },
   "log": {
     "link": "Registro",
+    "eyebrow": "Registro de comidas · {{weekday}}",
     "previous": "Día anterior",
     "next": "Día siguiente",
+    "previousShort": "Anterior",
+    "nextShort": "Siguiente",
     "today": "Hoy",
     "dayTotal": "Total del día",
     "food": "Alimento",
@@ -114,6 +123,7 @@
     "unit": "Unidad",
     "unitG": "g",
     "unitKg": "kg",
+    "unitKcal": "kcal",
     "time": "Hora",
     "add": "Agregar",
     "addTo": "Agregar a {{meal}}",
@@ -128,9 +138,12 @@
     "kilograms": "{{value}} kg",
     "portions": "{{value}} × {{portion}}",
     "kcal": "{{value}} kcal",
-    "protein": "Proteínas {{value}} g",
-    "carbs": "Carbohidratos {{value}} g",
-    "fat": "Grasas {{value}} g",
+    "figures": {
+      "kcal": "Energía",
+      "protein_g": "Proteínas",
+      "carbs_g": "Carbohidratos",
+      "fat_g": "Grasas"
+    },
     "recipe": "Receta",
     "newRecipe": "Nueva receta casera",
     "unitServings": "porciones",
@@ -140,7 +153,10 @@
   "recipes": {
     "link": "Recetas",
     "title": "Recetas",
+    "eyebrow_one": "El recetario de la casa · {{count}} receta",
+    "eyebrow_other": "El recetario de la casa · {{count}} recetas",
     "search": "Buscar recetas",
+    "searchPlaceholder": "Lentejas, empanadas, flan…",
     "searchButton": "Buscar",
     "incompleteOnly": "Solo incompletas",
     "none": "No se encontraron recetas.",

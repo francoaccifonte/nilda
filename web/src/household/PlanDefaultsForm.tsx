@@ -35,7 +35,7 @@ export default function PlanDefaultsForm({
   if (!defaults)
     return (
       form.error && (
-        <p role="alert" className="text-red-700">
+        <p role="alert" className="text-accent">
           {form.error}
         </p>
       )

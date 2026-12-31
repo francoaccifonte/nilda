@@ -23,7 +23,7 @@ test("shows the nutrients per 100 g", async () => {
   open([200, TOMATE]);
 
   expect(
-    await screen.findByRole("heading", { name: "Tomate" }),
+    await screen.findByRole("heading", { level: 1, name: "Tomate" }),
   ).toBeInTheDocument();
   expect(screen.getByRole("table", { name: "Per 100 g" })).toBeInTheDocument();
   expect(value("Energy")).toHaveTextContent("18");
@@ -36,6 +36,8 @@ test("shows unknown nutrients as a dash, not zero", async () => {
 
   await screen.findByRole("heading", { name: "Tomate" });
   expect(value("Sugars")).toHaveTextContent("—");
+  expect(value("Sugars")).toHaveClass("text-accent");
+  expect(value("Energy")).not.toHaveClass("text-accent");
 });
 
 test("links back to the search", async () => {

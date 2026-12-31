@@ -58,7 +58,7 @@ export default function LineItem({
 
   if (editing)
     return (
-      <li>
+      <li className="border-t border-rule-soft py-2.5">
         <form
           aria-label={t("log.editLine", { food: name })}
           onSubmit={save}
@@ -107,9 +107,9 @@ export default function LineItem({
     );
 
   return (
-    <li className="flex flex-wrap items-center justify-between gap-2">
+    <li className="flex flex-wrap items-center justify-between gap-2 border-t border-rule-soft py-2.5">
       <div className="min-w-0">
-        <p className="break-words">
+        <p className="font-medium break-words">
           {line.recipe_id ? (
             <Link to={`/recipes/${line.recipe_id}/`} className="underline">
               {name}
@@ -118,7 +118,7 @@ export default function LineItem({
             name
           )}
         </p>
-        <p className="flex flex-wrap gap-x-2 text-sm text-gray-700">
+        <p className="flex flex-wrap gap-x-2 text-sm text-muted">
           {line.ate_at && <span>{line.ate_at.slice(0, 5)}</span>}
           {entered && <span>{entered}</span>}
           {line.grams !== null && (
@@ -130,7 +130,7 @@ export default function LineItem({
             })}
           </span>
           {line.totals.incomplete && (
-            <span className="font-semibold text-amber-700">
+            <span className="font-semibold text-accent">
               {t("log.incomplete")}
             </span>
           )}

@@ -37,7 +37,11 @@ export default function SignUpPage() {
       submitLabel={t("auth.signUp")}
       disabled={mismatch}
       onSubmit={submit}
-      footer={<Link to="/accounts/login/">{t("auth.logIn")}</Link>}
+      footer={
+        <Link to="/accounts/login/" className="underline">
+          {t("auth.logIn")}
+        </Link>
+      }
     >
       <TextField
         label={t("auth.email")}

@@ -23,7 +23,7 @@ export default function LanguageSwitch({
           type="button"
           aria-pressed={value === code}
           onClick={() => onChange(code as Language)}
-          className="rounded border border-brand-600 px-3 py-1 text-brand-700 aria-pressed:bg-brand-600 aria-pressed:text-white"
+          className="min-h-11 border border-ink px-3 text-ink aria-pressed:bg-ink aria-pressed:text-paper"
         >
           {name}
         </button>

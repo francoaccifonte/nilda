@@ -11,11 +11,16 @@ export default function TextField({ label, action, ...props }: Props) {
 
   return (
     <div className="mb-3 flex flex-col gap-1">
-      <label htmlFor={id}>{label}</label>
+      <label
+        htmlFor={id}
+        className="text-xs font-semibold tracking-[0.12em] text-muted uppercase"
+      >
+        {label}
+      </label>
       <div className="flex gap-2">
         <input
           id={id}
-          className="min-w-0 flex-1 rounded border border-gray-300 px-3 py-1"
+          className="min-h-11 min-w-0 flex-1 border-b border-ink bg-transparent py-2 placeholder:font-serif placeholder:text-muted placeholder:italic"
           {...props}
         />
         {action}

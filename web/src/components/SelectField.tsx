@@ -10,10 +10,15 @@ export default function SelectField({ label, options, ...props }: Props) {
 
   return (
     <div className="mb-3 flex flex-col gap-1">
-      <label htmlFor={id}>{label}</label>
+      <label
+        htmlFor={id}
+        className="text-xs font-semibold tracking-[0.12em] text-muted uppercase"
+      >
+        {label}
+      </label>
       <select
         id={id}
-        className="rounded border border-gray-300 bg-white px-3 py-1"
+        className="min-h-11 border-b border-ink bg-transparent py-2"
         {...props}
       >
         {options.map((option) => (

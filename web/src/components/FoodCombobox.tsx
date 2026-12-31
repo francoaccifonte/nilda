@@ -111,11 +111,16 @@ export default function FoodCombobox({
 
   const open = count > 0;
   const option = (index: number) =>
-    `cursor-pointer px-3 py-1 break-words ${index === active ? "bg-brand-50" : ""}`;
+    `cursor-pointer px-3 py-1 break-words ${index === active ? "underline" : ""}`;
 
   return (
     <div className="relative mb-3 flex min-w-0 flex-col gap-1">
-      <label htmlFor={id}>{label}</label>
+      <label
+        htmlFor={id}
+        className="text-xs font-semibold tracking-[0.12em] text-muted uppercase"
+      >
+        {label}
+      </label>
       <input
         id={id}
         role="combobox"
@@ -124,7 +129,7 @@ export default function FoodCombobox({
         aria-expanded={open}
         aria-controls={listId}
         aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
-        className="min-w-0 rounded border border-gray-300 px-3 py-1"
+        className="min-h-11 min-w-0 border-b border-ink bg-transparent py-2"
         value={query}
         onChange={(event) => type(event.target.value)}
         onKeyDown={onKeyDown}
@@ -135,7 +140,7 @@ export default function FoodCombobox({
           id={listId}
           role="listbox"
           aria-label={label}
-          className="absolute top-full z-10 max-h-60 w-full overflow-auto rounded border border-gray-300 bg-white shadow"
+          className="absolute top-full z-10 max-h-60 w-full overflow-auto border border-ink bg-paper"
         >
           {options.map((food, index) => (
             <li
@@ -150,7 +155,7 @@ export default function FoodCombobox({
             >
               {food.name}
               {food.recipe && (
-                <span className="ml-2 text-sm text-gray-700">
+                <span className="ml-2 text-sm text-muted">
                   {t("log.recipe")}
                 </span>
               )}
@@ -161,7 +166,7 @@ export default function FoodCombobox({
               id={`${listId}-${options.length}`}
               role="option"
               aria-selected={active === options.length}
-              className={`${option(options.length)} font-semibold text-brand-700`}
+              className={`${option(options.length)} font-semibold text-accent`}
               onMouseDown={(event) => event.preventDefault()}
               onClick={newRecipe}
             >
@@ -171,7 +176,7 @@ export default function FoodCombobox({
         </ul>
       )}
       {error && (
-        <p role="alert" className="text-red-700">
+        <p role="alert" className="text-accent">
           {error}
         </p>
       )}
