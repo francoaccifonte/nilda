@@ -59,7 +59,9 @@ def pick(branch: Path) -> Path | None:
         picked = choose(f"Traces in {branch.name}:", names, "other branches")
         if picked is None or picked >= 0:
             return None if picked is None else found[picked]
-        branches = sorted(p for p in branch.parent.iterdir() if p.is_dir())
+        # No run recorded yet means no .screenshots folder at all.
+        folders = branch.parent.iterdir() if branch.parent.is_dir() else ()
+        branches = sorted(p for p in folders if p.is_dir())
         here = branches.index(branch) if branch in branches else None
         picked = choose("Branches:", [b.name for b in branches], "back", here)
         if picked is None:

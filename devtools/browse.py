@@ -5,6 +5,7 @@ with browse() as run:
     run.shot("home")
 """
 
+import re
 import subprocess
 import sys
 import uuid
@@ -17,6 +18,7 @@ from playwright.sync_api import APIResponse, Browser, Page, sync_playwright
 
 CHROMIUM = "/usr/bin/chromium"
 PASSWORD = "verify-password-1"
+RUN = re.compile(r"\d{4}-\d{2}-\d{2}-(\d{3,})-.*")
 
 
 def git(*args: str) -> str:
@@ -28,14 +30,16 @@ def git(*args: str) -> str:
 def screenshot_dir() -> Path:
     """<main checkout>/.screenshots/<branch>, the same for every worktree."""
     common = git("rev-parse", "--path-format=absolute", "--git-common-dir")
-    branch = git("branch", "--show-current").replace("/", "-")
+    # A detached HEAD has no branch: its runs share one folder.
+    branch = git("branch", "--show-current").replace("/", "-") or "detached"
     return Path(common).parent / ".screenshots" / branch
 
 
 def run_dir(name: str) -> Path:
     """<branch dir>/<YYYY-MM-DD>-<NNN>-<name>, NNN counting up per branch."""
     branch = screenshot_dir()
-    numbers = [int(p.name[11:14]) for p in branch.glob("????-??-??-[0-9][0-9][0-9]-*")]
+    found = (RUN.fullmatch(p.name) for p in branch.glob("*"))
+    numbers = [int(m[1]) for m in found if m]
     number = max(numbers, default=0) + 1
     return branch / f"{date.today().isoformat()}-{number:03d}-{name}"
 
@@ -106,6 +110,12 @@ def browse(
                 run.sign_up()
             yield run
         finally:
-            for traced in [run, *run.others]:
-                traced.save_trace()
-            browser.close()
+            try:
+                for traced in [run, *run.others]:
+                    try:
+                        traced.save_trace()
+                    # A crashed browser must not hide the flow's own error.
+                    except Exception as error:
+                        print(f"No trace for {traced.name}: {error}", file=sys.stderr)
+            finally:
+                browser.close()

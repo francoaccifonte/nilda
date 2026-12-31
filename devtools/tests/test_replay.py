@@ -156,6 +156,13 @@ def test_pick_comes_back_from_the_branch_list(
     assert pick(shots / "feat") == shots / "feat/2026-12-31-001-log/log.trace.zip"
 
 
+def test_pick_lists_no_branches_before_any_run(
+    tmp_path: Path, answers: list[int | None]
+) -> None:
+    answers += [-1, -1, None]
+    assert pick(tmp_path / ".screenshots" / "feat") is None
+
+
 def test_pick_quits_from_either_list(shots: Path, answers: list[int | None]) -> None:
     answers += [None, -1, None]
     assert pick(shots / "feat") is None
