@@ -10,11 +10,12 @@ from apps.planning.domain.planned_meal_card import PlannedMealCard
 from apps.planning.domain.window import Window
 from apps.planning.use_cases.current_window import CurrentWindow
 from apps.planning.use_cases.delete_planned_meal import DeletePlannedMeal
-from apps.planning.use_cases.read_planned_meals import ReadPlannedMeals
+from apps.planning.use_cases.read_planned_meals import PlannedRange, ReadPlannedMeals
 from apps.planning.use_cases.save_planned_meal import SavePlannedMeal
 from apps.planning.views.schemas.planned_meals import (
     PlannedMealIn,
     PlannedMealOut,
+    PlannedRangeOut,
     WindowOut,
 )
 from shared.schemas import Message
@@ -26,14 +27,14 @@ ERRORS = {403: Message, 404: Message, 422: Message}
 PATH = "/planned-meals"
 
 
-@router.get(PATH, response={200: list[PlannedMealOut]} | ERRORS)
+@router.get(PATH, response={200: PlannedRangeOut} | ERRORS)
 def read_planned_meals(
     request: HouseholdRequest,
     start: QueryEx[date, P(alias="from")],
     end: QueryEx[date, P(alias="to")],
-) -> Status[list[PlannedMealCard]]:
-    meals = render_use_case(ReadPlannedMeals, request=request, start=start, end=end)
-    return Status(200, meals or [])
+) -> Status[PlannedRange | None]:
+    planned = render_use_case(ReadPlannedMeals, request=request, start=start, end=end)
+    return Status(200, planned)
 
 
 @router.get(f"{PATH}/current-window", response={200: WindowOut} | ERRORS, by_alias=True)

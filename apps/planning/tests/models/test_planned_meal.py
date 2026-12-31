@@ -96,3 +96,33 @@ def test_rejects_unstorable_meals(
 
     with pytest.raises(IntegrityError), transaction.atomic():
         meal(home, **values)
+
+
+def test_a_leftover_needs_no_note_and_goes_with_its_source(
+    meal: MakeMeal, home: Household, tarta: Recipe
+) -> None:
+    source = meal(home, recipe=tarta, note="")
+    meal(home, date="2026-12-24", meal_type="lunch", note="", leftover_of=source)
+
+    source.delete()
+
+    assert not PlannedMeal.objects.exists()
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [{"recipe": True}, {"food": True, "amount": 1, "unit": "g"}],
+)
+def test_a_leftover_has_no_recipe_nor_food(
+    meal: MakeMeal,
+    home: Household,
+    tarta: Recipe,
+    pizza: Food,
+    fields: dict[str, Any],
+) -> None:
+    source = meal(home, recipe=tarta, note="")
+    refs = {"recipe": tarta, "food": pizza}
+    values = {k: refs[k] if v is True else v for k, v in fields.items()}
+
+    with pytest.raises(IntegrityError), transaction.atomic():
+        meal(home, meal_type="snack", leftover_of=source, **values)
