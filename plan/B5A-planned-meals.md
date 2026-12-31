@@ -75,3 +75,14 @@
     `Portion is required for the portion unit`, `Portion is only allowed with the portion unit`,
     `People must be at least 1`, `Unknown recipe` (not listed: other household or deleted), `Unknown food`,
     `Unknown portion`.
+- SPA: `api/plannedMeals.ts` (`listPlannedMeals`, `savePlannedMeal` (PUT; `api/client.ts` now allows PUT),
+  `clearPlannedMeal`, `getCurrentWindow`); `plan/MealEditor` (FoodCombobox with recipes, `log/QuantityFields` for a
+  food, people, note, Clear; selects and picks save at once, text fields on leaving them once changed or on closing the editor; emptying
+  the combobox saves the meal note-only; a food waits
+  for its amount and portions; people omitted until entered, so the API defaults it), `plan/PlanCell` (slot summary:
+  recipe name with "Deleted recipe", food + amount, note, people; opens the editor in a `Dialog`),
+  `plan/PlanPromptCard` (dashboard card while `empty > 0`); page `PlanPage` (`/plan/?from=&to=`, redirects to the
+  current window without them; day columns from `md` on via subgrid, stacked by day below); `log/dates.datesBetween`;
+  nav link "Plan" in `nav/MainNav`. The `plan.*` strings live in `i18n/locales/plan.<lang>.json` (merged in
+  `i18n/index.ts`; the main locale files hit the 200-line limit). Fixtures `PIZZA_DINNER`, `WINDOW` in
+  `test-utils.tsx`. No new design-system components.
