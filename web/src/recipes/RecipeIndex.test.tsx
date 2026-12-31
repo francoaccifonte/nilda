@@ -52,6 +52,12 @@ test("an accented first letter files under its plain letter", () => {
   expect(groups()).toEqual([{ letter: "E", names: ["Éclair", "Empanadas"] }]);
 });
 
+test("an emoji first letter stays whole", () => {
+  renderWithAuth(<RecipeIndex recipes={[recipe(1, "🥧 Tarta")]} />);
+
+  expect(groups()).toEqual([{ letter: "🥧", names: ["🥧 Tarta"] }]);
+});
+
 test("in Spanish, Ñ is a letter of its own", async () => {
   await i18n.changeLanguage("es-AR");
 

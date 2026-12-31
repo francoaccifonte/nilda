@@ -19,6 +19,9 @@ export default function RecipesPage() {
   const incomplete = params.has("incomplete");
   const [recipes, setRecipes] = useState<RecipeSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // The household's count, not the filtered one: an unfiltered list gives it.
+  const [total, setTotal] = useState<number | null>(null);
+  const filtered = Boolean(query) || incomplete;
 
   useEffect(() => {
     let current = true;
@@ -29,12 +32,27 @@ export default function RecipesPage() {
         if (status !== 200) return setError(errorDetail(data));
         setError(null);
         setRecipes(data as RecipeSummary[]);
+        if (!filtered) setTotal((data as RecipeSummary[]).length);
       })
       .catch(() => current && setError(GENERIC_ERROR));
     return () => {
       current = false;
     };
-  }, [query, incomplete, setMe]);
+  }, [query, incomplete, filtered, setMe]);
+
+  useEffect(() => {
+    if (total !== null || !filtered) return;
+    let current = true;
+    searchRecipes("", false)
+      .then(({ status, data }) => {
+        if (current && status === 200)
+          setTotal((data as RecipeSummary[]).length);
+      })
+      .catch(() => {});
+    return () => {
+      current = false;
+    };
+  }, [total, filtered]);
 
   function filter(q: string, onlyIncomplete: boolean) {
     setParams({
@@ -52,7 +70,7 @@ export default function RecipesPage() {
     <>
       <PageHeader
         eyebrow={
-          recipes ? t("recipes.eyebrow", { count: recipes.length }) : undefined
+          total === null ? undefined : t("recipes.eyebrow", { count: total })
         }
         title={t("recipes.title")}
         actions={

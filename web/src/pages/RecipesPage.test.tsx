@@ -61,6 +61,43 @@ test("searches by name", async () => {
   ).toBeInTheDocument();
 });
 
+test("counts the household's recipes, not the search's", async () => {
+  const { fetch } = open({
+    "/recipes?q=": [[200, [GUISO, TARTA]]],
+    "/recipes?q=tarta": [[200, [TARTA]]],
+  });
+  await screen.findByText("The household cookbook · 2 recipes");
+
+  fireEvent.change(screen.getByLabelText("Search recipes"), {
+    target: { value: "tarta" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Search" }));
+
+  await waitFor(() =>
+    expect(screen.queryByRole("link", { name: "Guiso Incomplete" })).toBeNull(),
+  );
+  expect(
+    screen.getByText("The household cookbook · 2 recipes"),
+  ).toBeInTheDocument();
+  expect(fetch).toHaveBeenCalledTimes(2);
+});
+
+test("a failed count leaves the eyebrow out", async () => {
+  open(
+    {
+      "/recipes?q=tarta": [[200, [TARTA]]],
+      "/recipes?q=": ["offline"],
+    },
+    "/recipes/?q=tarta",
+  );
+
+  expect(
+    await screen.findByRole("link", { name: "Tarta de papa" }),
+  ).toBeInTheDocument();
+  expect(screen.queryByText(/The household cookbook/)).toBeNull();
+  expect(screen.queryByRole("alert")).toBeNull();
+});
+
 test("filters the incomplete ones", async () => {
   const { fetch } = open({ "/recipes?q=&incomplete=true": [[200, [GUISO]]] });
 
@@ -77,17 +114,20 @@ test("filters the incomplete ones", async () => {
 
 test("keeps the filters from the URL", async () => {
   const { fetch } = open(
-    { "/recipes?q=tarta&incomplete=true": [[200, []]] },
+    {
+      "/recipes?q=tarta&incomplete=true": [[200, []]],
+      "/recipes?q=": [[200, [GUISO, TARTA]]],
+    },
     "/recipes/?q=tarta&incomplete=1",
   );
 
   expect(await screen.findByText("No recipes found.")).toBeInTheDocument();
   expect(
-    screen.getByText("The household cookbook · 0 recipes"),
+    await screen.findByText("The household cookbook · 2 recipes"),
   ).toBeInTheDocument();
   expect(screen.getByLabelText("Search recipes")).toHaveValue("tarta");
   expect(screen.getByLabelText("Incomplete only")).toBeChecked();
-  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(fetch).toHaveBeenCalledTimes(2);
 });
 
 test("links to the new recipe form", () => {

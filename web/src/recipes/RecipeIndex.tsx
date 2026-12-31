@@ -11,9 +11,11 @@ function byLetter(recipes: RecipeSummary[], language?: string): Group[] {
   const sorted = [...recipes].sort((a, b) => collator.compare(a.name, b.name));
   const groups: Group[] = [];
   for (const recipe of sorted) {
-    const first = recipe.name.trim().charAt(0).toLocaleUpperCase(language);
+    // The first code point, so an emoji is not split in half.
+    const [char = ""] = recipe.name.trim();
+    const first = char.toLocaleUpperCase(language);
     // É files under E, but Ñ stays apart where the language says so.
-    const plain = first.normalize("NFD").charAt(0);
+    const plain = [...first.normalize("NFD")][0] ?? "";
     const letter = collator.compare(plain, first) === 0 ? plain : first;
     const last = groups.at(-1);
     if (last && collator.compare(last.letter, letter) === 0)
