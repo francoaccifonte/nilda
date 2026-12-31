@@ -5,8 +5,7 @@ description: Run nilda and drive it in a real browser to observe a change, savin
 
 1. Start the app in the background: `make run PORT=8765` (builds the SPA, migrates, serves; each worktree has its own
    database). In a fresh worktree run `make setup` first. Wait for `curl -sf localhost:8765/healthz`.
-2. Clear this branch's screenshots: `rm -rf <main checkout>/.screenshots/<branch>`.
-3. Write a script per flow in `$CLAUDE_JOB_DIR/tmp` (or a `mktemp -d`) and run it with
+2. Write a script per flow, named after what it checks (its run folder takes the name), in `$CLAUDE_JOB_DIR/tmp` (or a `mktemp -d`) and run it with
    `PYTHONPATH=<worktree> uv run python <script>`:
 
    ```python
@@ -21,12 +20,13 @@ description: Run nilda and drive it in a real browser to observe a change, savin
    ```
 
    `browse(sign_up=False)` starts signed out. `run.page` is a Playwright `Page`.
-4. Take a screenshot at each step the change affects, named after what it shows. Read each one back before claiming
+3. Take a screenshot at each step the change affects, named after what it shows. Read each one back before claiming
    the step works.
-5. Report every step checked with its screenshot's absolute path, and each trace's absolute path (`<script>.trace.zip`,
-   `<script>-other.trace.zip` for the second user). Both live in `<main checkout>/.screenshots/<branch>/`, the same
-   folder from every worktree. A trace opens with `uv run playwright show-trace <path>`.
-6. Stop the server you started.
+4. Report every step checked with its screenshot's absolute path, and each trace's absolute path (`<script>.trace.zip`,
+   `<script>-other.trace.zip` for the second user). Each `browse()` writes into its own run folder,
+   `<main checkout>/.screenshots/<branch>/<YYYY-MM-DD>-<NNN>-<script>/`, the same from every worktree; earlier runs
+   are kept. A trace opens with `uv run playwright show-trace <path>`, or pick one from a menu with `make replay`.
+5. Stop the server you started.
 
 Routes: `/accounts/signup/`, `/accounts/login/`, `/log/`, `/log/<YYYY-MM-DD>/`, `/foods/`, `/foods/new/`,
 `/settings/`, `/households/`, `/accounts/invite/<token>/`. The current user is `GET /api/v1/auth/me`.

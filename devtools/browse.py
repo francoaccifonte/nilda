@@ -10,6 +10,7 @@ import sys
 import uuid
 from collections.abc import Iterator
 from contextlib import contextmanager
+from datetime import date
 from pathlib import Path
 
 from playwright.sync_api import APIResponse, Browser, Page, sync_playwright
@@ -29,6 +30,14 @@ def screenshot_dir() -> Path:
     common = git("rev-parse", "--path-format=absolute", "--git-common-dir")
     branch = git("branch", "--show-current").replace("/", "-")
     return Path(common).parent / ".screenshots" / branch
+
+
+def run_dir(name: str) -> Path:
+    """<branch dir>/<YYYY-MM-DD>-<NNN>-<name>, NNN counting up per branch."""
+    branch = screenshot_dir()
+    numbers = [int(p.name[11:14]) for p in branch.glob("????-??-??-[0-9][0-9][0-9]-*")]
+    number = max(numbers, default=0) + 1
+    return branch / f"{date.today().isoformat()}-{number:03d}-{name}"
 
 
 class Run:
@@ -90,7 +99,8 @@ def browse(
 ) -> Iterator[Run]:
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=CHROMIUM)
-        run = Run(browser, base_url, screenshot_dir(), Path(sys.argv[0]).stem)
+        name = Path(sys.argv[0]).stem
+        run = Run(browser, base_url, run_dir(name), name)
         try:
             if sign_up:
                 run.sign_up()

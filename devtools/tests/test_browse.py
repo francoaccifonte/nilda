@@ -1,6 +1,7 @@
 import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
+from datetime import date
 from pathlib import Path
 from typing import Any, cast
 
@@ -8,7 +9,7 @@ import pytest
 from playwright.sync_api import Browser
 
 from devtools import browse as browse_module
-from devtools.browse import Run, browse, screenshot_dir
+from devtools.browse import Run, browse, run_dir, screenshot_dir
 from devtools.tests.conftest import Shell
 
 BASE = "http://localhost:8765"
@@ -159,14 +160,35 @@ def test_other_user_gets_its_own_context(tmp_path: Path) -> None:
     assert r.other_user().context is not r.context
 
 
-def test_browse_writes_a_trace_per_user_named_after_the_script(traced: Path) -> None:
+TODAY = date.today().isoformat()
+
+
+def test_run_dir_counts_up_across_the_branchs_runs(traced: Path) -> None:
+    (traced / "2026-01-01-007-old").mkdir()
+    (traced / "notes").mkdir()
+    assert run_dir("flow") == traced / f"{TODAY}-008-flow"
+
+
+def test_run_dir_starts_at_one(traced: Path) -> None:
+    assert run_dir("flow").name == f"{TODAY}-001-flow"
+
+
+def test_browse_writes_a_trace_per_user_in_its_run_folder(traced: Path) -> None:
     with browse(sign_up=False) as r:
         r.other_user()
-    assert (traced / "flow.trace.zip").exists()
-    assert (traced / "flow-other.trace.zip").exists()
+    assert (traced / f"{TODAY}-001-flow" / "flow.trace.zip").exists()
+    assert (traced / f"{TODAY}-001-flow" / "flow-other.trace.zip").exists()
+
+
+def test_browse_keeps_earlier_runs(traced: Path) -> None:
+    for _ in range(2):
+        with browse(sign_up=False):
+            pass
+    assert (traced / f"{TODAY}-001-flow" / "flow.trace.zip").exists()
+    assert (traced / f"{TODAY}-002-flow" / "flow.trace.zip").exists()
 
 
 def test_browse_writes_the_trace_when_the_flow_raises(traced: Path) -> None:
     with pytest.raises(RuntimeError, match="boom"), browse(sign_up=False):
         raise RuntimeError("boom")
-    assert (traced / "flow.trace.zip").exists()
+    assert (traced / f"{TODAY}-001-flow" / "flow.trace.zip").exists()
