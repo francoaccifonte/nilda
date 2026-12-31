@@ -22,7 +22,7 @@ export default function MealSection({
   return (
     <section
       aria-labelledby={heading}
-      className="border-t border-gray-200 py-3"
+      className="border-t border-rule-soft py-3"
     >
       <h2 id={heading} className="text-lg font-semibold">
         {t(`planDefaults.mealType.${meal.meal_type}`)}

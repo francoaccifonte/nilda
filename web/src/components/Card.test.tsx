@@ -8,3 +8,10 @@ test("renders its title as a heading above the content", () => {
   expect(screen.getByRole("heading", { name: "Title" })).toBeInTheDocument();
   expect(screen.getByText("content")).toBeInTheDocument();
 });
+
+test("without a title it renders no heading", () => {
+  render(<Card>content</Card>);
+
+  expect(screen.queryByRole("heading")).toBeNull();
+  expect(screen.getByText("content")).toBeInTheDocument();
+});

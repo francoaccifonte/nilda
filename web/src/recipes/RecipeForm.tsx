@@ -114,7 +114,7 @@ export default function RecipeForm({
         aria-describedby={hintId}
         required
       />
-      <p id={hintId} className="-mt-2 mb-3 text-sm text-gray-700">
+      <p id={hintId} className="-mt-2 mb-3 text-sm text-muted">
         {t("recipes.servingsHint")}
       </p>
       <h2 className="mb-2 font-semibold">{t("recipes.ingredients")}</h2>
@@ -139,7 +139,7 @@ export default function RecipeForm({
         defaultValue={recipe?.notes}
       />
       {error && (
-        <p role="alert" className="mb-3 text-red-700">
+        <p role="alert" className="mb-3 text-accent">
           {error}
         </p>
       )}

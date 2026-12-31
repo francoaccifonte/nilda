@@ -61,7 +61,7 @@ export default function RecipesPage() {
       <label className="mb-3 flex items-center gap-1">
         <input
           type="checkbox"
-          className="accent-brand-600"
+          className="accent-accent"
           checked={incomplete}
           onChange={(event) => filter(query, event.target.checked)}
         />
@@ -71,7 +71,7 @@ export default function RecipesPage() {
         {t("recipes.new")}
       </Link>
       {error && (
-        <p role="alert" className="text-red-700">
+        <p role="alert" className="text-accent">
           {error}
         </p>
       )}
@@ -84,7 +84,7 @@ export default function RecipesPage() {
                   {recipe.name}
                 </Link>
                 {recipe.incomplete && (
-                  <span className="font-semibold text-amber-700">
+                  <span className="font-semibold text-accent">
                     {t("log.incomplete")}
                   </span>
                 )}

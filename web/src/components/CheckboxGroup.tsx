@@ -13,13 +13,15 @@ export default function CheckboxGroup<T extends string>({
 }: Props<T>) {
   return (
     <fieldset className="mb-3">
-      <legend className="mb-1">{legend}</legend>
+      <legend className="mb-1 text-xs font-semibold tracking-[0.12em] text-muted uppercase">
+        {legend}
+      </legend>
       <div className="flex flex-wrap gap-4">
         {options.map(({ value, label }) => (
-          <label key={value} className="flex items-center gap-1">
+          <label key={value} className="flex min-h-11 items-center gap-1">
             <input
               type="checkbox"
-              className="accent-brand-600"
+              className="accent-accent"
               checked={selected.includes(value)}
               onChange={(event) =>
                 onChange(

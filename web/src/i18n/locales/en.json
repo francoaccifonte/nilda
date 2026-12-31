@@ -2,6 +2,11 @@
   "app": {
     "name": "Nilda"
   },
+  "nav": {
+    "label": "Main",
+    "open": "Menu",
+    "close": "Close"
+  },
   "home": {
     "title": "Plan your household's meals",
     "tagline": "Plan, shop and track nutrition in one place."

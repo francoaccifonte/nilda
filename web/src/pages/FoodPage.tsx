@@ -22,7 +22,7 @@ export default function FoodPage() {
   if (error)
     return (
       <Card>
-        <p role="alert" className="mb-3 text-red-700">
+        <p role="alert" className="mb-3 text-accent">
           {error}
         </p>
         {back}
@@ -38,7 +38,7 @@ export default function FoodPage() {
         </caption>
         <tbody>
           {NUTRIENTS.map((nutrient) => (
-            <tr key={nutrient} className="border-b border-gray-200">
+            <tr key={nutrient} className="border-b border-rule-soft">
               <th scope="row" className="py-1 text-left font-normal">
                 {t(`foods.nutrients.${nutrient}`)}
               </th>

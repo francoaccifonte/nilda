@@ -29,7 +29,7 @@ export default function IngredientList({
         return (
           <li key={index} className="flex flex-wrap gap-x-2">
             <span className="break-words">{ingredient.food_name}</span>
-            <span className="text-sm text-gray-700">
+            <span className="text-sm text-muted">
               {entered && `${entered} · `}
               {t("log.amount", { value: number.format(ingredient.grams) })}
             </span>

@@ -18,16 +18,14 @@ export default function Totals({
     v === null ? t("foods.unknown") : number.format(v);
 
   return (
-    <p className="flex flex-wrap gap-x-3 text-sm text-gray-700">
+    <p className="flex flex-wrap gap-x-3 text-sm text-muted">
       {label && <span className="font-semibold">{label}</span>}
       <span>{t("log.kcal", { value: value(totals.kcal) })}</span>
       <span>{t("log.protein", { value: value(totals.protein_g) })}</span>
       <span>{t("log.carbs", { value: value(totals.carbs_g) })}</span>
       <span>{t("log.fat", { value: value(totals.fat_g) })}</span>
       {totals.incomplete && (
-        <span className="font-semibold text-amber-700">
-          {t("log.incomplete")}
-        </span>
+        <span className="font-semibold text-accent">{t("log.incomplete")}</span>
       )}
     </p>
   );

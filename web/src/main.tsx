@@ -4,6 +4,9 @@ import { BrowserRouter } from "react-router";
 
 import App from "./App";
 import AuthProvider from "./auth/AuthProvider";
+import "@fontsource-variable/inter-tight";
+import "@fontsource-variable/newsreader/opsz.css";
+import "@fontsource-variable/newsreader/opsz-italic.css";
 import "./i18n";
 import "./components/tokens.css";
 

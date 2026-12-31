@@ -43,7 +43,7 @@ export default function RecipePage() {
   if (loadError)
     return (
       <Card>
-        <p role="alert" className="mb-3 text-red-700">
+        <p role="alert" className="mb-3 text-accent">
           {loadError}
         </p>
         {back}
@@ -81,7 +81,7 @@ export default function RecipePage() {
         </>
       )}
       {error && (
-        <p role="alert" className="mb-3 text-red-700">
+        <p role="alert" className="mb-3 text-accent">
           {error}
         </p>
       )}
