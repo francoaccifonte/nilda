@@ -1,10 +1,14 @@
+import sys
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, cast
 
 import pytest
 from playwright.sync_api import Browser
 
-from devtools.browse import Run, screenshot_dir
+from devtools import browse as browse_module
+from devtools.browse import Run, browse, screenshot_dir
 from devtools.tests.conftest import Shell
 
 BASE = "http://localhost:8765"
@@ -33,18 +37,33 @@ class Request:
         return Response(self.status)
 
 
+class Tracing:
+    def start(self, **_: bool) -> None:
+        pass
+
+    def stop(self, path: Path) -> None:
+        path.write_bytes(b"zip")
+
+
 class Context:
+    def __init__(self, status: int) -> None:
+        self.status = status
+        self.tracing = Tracing()
+
     def cookies(self) -> list[dict[str, str]]:
         return [
             {"name": "sessionid", "value": "s"},
             {"name": "csrftoken", "value": "t"},
         ]
 
+    def new_page(self) -> Page:
+        return Page(self.status, self)
+
 
 class Page:
-    def __init__(self, status: int) -> None:
+    def __init__(self, status: int, context: Context) -> None:
         self.request = Request(status)
-        self.context = Context()
+        self.context = context
 
     def screenshot(self, path: Path, full_page: bool) -> None:
         path.write_bytes(b"png")
@@ -53,15 +72,38 @@ class Page:
 class FakeBrowser:
     def __init__(self, status: int = 201) -> None:
         self.status = status
-        self.pages: list[Page] = []
 
-    def new_page(self) -> Page:
-        self.pages.append(Page(self.status))
-        return self.pages[-1]
+    def new_context(self) -> Context:
+        return Context(self.status)
+
+    def close(self) -> None:
+        pass
+
+
+class Chromium:
+    def launch(self, executable_path: str) -> FakeBrowser:
+        return FakeBrowser()
+
+
+class Playwright:
+    chromium = Chromium()
+
+
+@contextmanager
+def fake_playwright() -> Iterator[Playwright]:
+    yield Playwright()
 
 
 def run(tmp_path: Path, status: int = 201) -> Run:
-    return Run(cast(Browser, FakeBrowser(status)), BASE, tmp_path / "shots")
+    return Run(cast(Browser, FakeBrowser(status)), BASE, tmp_path / "shots", "flow")
+
+
+@pytest.fixture
+def traced(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    monkeypatch.setattr(browse_module, "sync_playwright", fake_playwright)
+    monkeypatch.setattr(browse_module, "screenshot_dir", lambda: tmp_path)
+    monkeypatch.setattr(sys, "argv", ["/scripts/flow.py"])
+    return tmp_path
 
 
 def request(r: Run) -> Request:
@@ -110,3 +152,21 @@ def test_other_user_gets_its_own_page_and_the_same_folder(tmp_path: Path) -> Non
     other = r.other_user()
     assert other.page is not r.page
     assert other.folder == r.folder
+
+
+def test_other_user_gets_its_own_context(tmp_path: Path) -> None:
+    r = run(tmp_path)
+    assert r.other_user().context is not r.context
+
+
+def test_browse_writes_a_trace_per_user_named_after_the_script(traced: Path) -> None:
+    with browse(sign_up=False) as r:
+        r.other_user()
+    assert (traced / "flow.trace.zip").exists()
+    assert (traced / "flow-other.trace.zip").exists()
+
+
+def test_browse_writes_the_trace_when_the_flow_raises(traced: Path) -> None:
+    with pytest.raises(RuntimeError, match="boom"), browse(sign_up=False):
+        raise RuntimeError("boom")
+    assert (traced / "flow.trace.zip").exists()

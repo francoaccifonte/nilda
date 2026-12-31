@@ -23,8 +23,9 @@ description: Run nilda and drive it in a real browser to observe a change, savin
    `browse(sign_up=False)` starts signed out. `run.page` is a Playwright `Page`.
 4. Take a screenshot at each step the change affects, named after what it shows. Read each one back before claiming
    the step works.
-5. Report every step checked with its screenshot's absolute path. Screenshots live in
-   `<main checkout>/.screenshots/<branch>/`, the same folder from every worktree.
+5. Report every step checked with its screenshot's absolute path, and each trace's absolute path (`<script>.trace.zip`,
+   `<script>-other.trace.zip` for the second user). Both live in `<main checkout>/.screenshots/<branch>/`, the same
+   folder from every worktree. A trace opens with `uv run playwright show-trace <path>`.
 6. Stop the server you started.
 
 Routes: `/accounts/signup/`, `/accounts/login/`, `/log/`, `/log/<YYYY-MM-DD>/`, `/foods/`, `/foods/new/`,
