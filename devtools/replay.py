@@ -1,24 +1,46 @@
 """Pick a recorded verify trace from a menu and open it in Playwright's trace viewer."""
 
+import curses
 import subprocess
 import sys
 from pathlib import Path
 
 from devtools.browse import screenshot_dir
 
+HELP = "↑↓ move  enter pick  ← up  q quit"
+
 
 def choose(title: str, options: list[str], up: str) -> int | None:
     """The picked option's index, -1 for `up`, or None to quit."""
-    print(title)
-    for number, option in enumerate(options, 1):
-        print(f"  {number}) {option}")
-    print(f"  0) {up}\n  q) quit")
+    return curses.wrapper(menu, title, options, up)
+
+
+def menu(screen: curses.window, title: str, options: list[str], up: str) -> int | None:
+    """↑↓ move, Enter or → picks, ← or the `..` row goes up, q quits."""
+    curses.curs_set(0)
+    rows = [f".. {up}", *options]
+    cursor = len(options)
     while True:
-        answer = input("> ").strip()
-        if answer == "q":
+        screen.erase()
+        height, width = screen.getmaxyx()
+        screen.addnstr(0, 0, title, width - 1, curses.A_BOLD)
+        visible = height - 2
+        top = max(0, cursor - visible + 1)
+        for line, row in enumerate(rows[top : top + visible], 1):
+            picked = top + line - 1 == cursor
+            screen.addnstr(line, 0, row, width - 1, curses.A_REVERSE * picked)
+        screen.addnstr(height - 1, 0, HELP, width - 1, curses.A_DIM)
+        key = screen.getch()
+        if key == curses.KEY_UP:
+            cursor = max(0, cursor - 1)
+        elif key == curses.KEY_DOWN:
+            cursor = min(len(rows) - 1, cursor + 1)
+        elif key in (curses.KEY_ENTER, curses.KEY_RIGHT, 10, 13):
+            return cursor - 1
+        elif key == curses.KEY_LEFT:
+            return -1
+        elif key == ord("q"):
             return None
-        if answer.isdigit() and int(answer) <= len(options):
-            return int(answer) - 1
 
 
 def pick(branch: Path) -> Path | None:
