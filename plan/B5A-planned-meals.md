@@ -77,7 +77,8 @@
     `Unknown portion`.
 - SPA: `api/plannedMeals.ts` (`listPlannedMeals`, `savePlannedMeal` (PUT; `api/client.ts` now allows PUT),
   `clearPlannedMeal`, `getCurrentWindow`); `plan/MealEditor` (FoodCombobox with recipes, `log/QuantityFields` for a
-  food, people, note, Clear; selects and picks save at once, text fields on leaving them once changed; a food waits
+  food, people, note, Clear; selects and picks save at once, text fields on leaving them once changed or on closing the editor; emptying
+  the combobox saves the meal note-only; a food waits
   for its amount and portions; people omitted until entered, so the API defaults it), `plan/PlanCell` (slot summary:
   recipe name with "Deleted recipe", food + amount, note, people; opens the editor in a `Dialog`),
   `plan/PlanPromptCard` (dashboard card while `empty > 0`); page `PlanPage` (`/plan/?from=&to=`, redirects to the

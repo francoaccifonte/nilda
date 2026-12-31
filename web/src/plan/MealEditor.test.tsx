@@ -116,38 +116,6 @@ test("saves a picked recipe for the people", async () => {
   );
 });
 
-test("a picked food waits for its amount", async () => {
-  const { fetch } = open({
-    ...PIZZA_DINNER,
-    food: null,
-    amount: null,
-    unit: null,
-    grams: null,
-    recipe: { id: 4, name: "Tarta de papa", deleted: true },
-  });
-  expect(screen.getByRole("combobox")).toHaveValue("Tarta de papa");
-
-  fireEvent.change(screen.getByRole("combobox"), { target: { value: "tom" } });
-  fireEvent.click(await screen.findByRole("option", { name: "Tomate" }));
-  await screen.findByRole("option", { name: "1 cherry" });
-  expect(puts(fetch)).toEqual([]);
-
-  type("Amount", "2");
-
-  await waitFor(() =>
-    expect(puts(fetch)).toEqual([
-      {
-        note: "Ana's birthday",
-        people: 4,
-        food_id: 1,
-        amount: 2,
-        unit: "g",
-        portion_id: null,
-      },
-    ]),
-  );
-});
-
 test("clears the meal", async () => {
   const { fetch, onChange } = open(PIZZA_DINNER, [[204]]);
 

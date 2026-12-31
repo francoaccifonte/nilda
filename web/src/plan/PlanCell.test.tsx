@@ -99,3 +99,22 @@ test("stays open showing why clearing failed", async () => {
   expect(screen.getByRole("dialog")).toBeInTheDocument();
   expect(onChange).not.toHaveBeenCalled();
 });
+
+test("closing with an edit pending saves it", async () => {
+  const onChange = show(PIZZA_DINNER, [
+    200,
+    { ...PIZZA_DINNER, note: "Party" },
+  ]);
+  fireEvent.click(screen.getByRole("button", { name: /Dinner/ }));
+  await screen.findByRole("option", { name: "1 cherry" });
+
+  fireEvent.change(screen.getByLabelText("Note"), {
+    target: { value: "Party" },
+  });
+  screen.getByRole("dialog").dispatchEvent(new Event("close"));
+
+  await waitFor(() =>
+    expect(onChange).toHaveBeenCalledWith({ ...PIZZA_DINNER, note: "Party" }),
+  );
+  expect(screen.queryByRole("dialog")).toBeNull();
+});

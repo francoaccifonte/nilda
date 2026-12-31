@@ -55,6 +55,7 @@ export default function MealEditor({
   const { portions, error: portionsError } = usePortions(food?.id ?? null);
   const ready = !food || portions !== null;
   const sameFood = food !== null && meal?.food?.id === food.id;
+  const unit = meal?.portion ? `portion:${meal.portion.id}` : meal?.unit;
 
   async function send(request: ReturnType<typeof clearPlannedMeal>) {
     try {
@@ -68,20 +69,20 @@ export default function MealEditor({
     }
   }
 
-  function save() {
-    const fields = new FormData(form.current!);
+  function save(node = form.current!, pick = picked) {
+    const fields = new FormData(node);
     const people = fields.get("people") as string;
     const body: PlannedMealDraft = {
       note: fields.get("note") as string,
       ...(people && { people: Number(people) }),
     };
-    if (picked?.recipe) body.recipe_id = picked.id;
-    else if (picked) {
+    if (pick?.recipe) body.recipe_id = pick.id;
+    else if (pick) {
       // A food needs its amount: saving waits for it.
       if (!fields.get("amount")) return;
       const { amount, unit, portion_id } = readQuantity(fields);
       Object.assign(body, {
-        food_id: picked.id,
+        food_id: pick.id,
         amount,
         unit: unit as PlanUnit,
         portion_id,
@@ -102,6 +103,18 @@ export default function MealEditor({
     }
   });
 
+  // Closing the editor saves a text field still being edited, as leaving it does.
+  const latest = useRef({ save, ready });
+  useEffect(() => {
+    latest.current = { save, ready };
+  });
+  useEffect(() => {
+    const node = form.current!;
+    return () => {
+      if (edited.current && latest.current.ready) latest.current.save(node);
+    };
+  }, []);
+
   function pick(next: Picked | null) {
     setPicked(next);
     // Saved once the form shows it; typing (null) saves nothing.
@@ -110,6 +123,11 @@ export default function MealEditor({
 
   function changed(event: SyntheticEvent<HTMLFormElement>) {
     const field = event.target as HTMLInputElement;
+    // Emptying the food or recipe leaves only the note.
+    if (field.role === "combobox" && !field.value.trim()) {
+      if (meal?.recipe || meal?.food) save(form.current!, null);
+      return;
+    }
     if (!field.name) return;
     if (field.tagName === "SELECT") request();
     else edited.current = true;
@@ -142,13 +160,7 @@ export default function MealEditor({
             portions={portions}
             portionsError={portionsError}
             amount={sameFood ? (meal?.amount ?? undefined) : undefined}
-            unit={
-              sameFood && meal?.unit
-                ? meal.portion
-                  ? `portion:${meal.portion.id}`
-                  : meal.unit
-                : undefined
-            }
+            unit={(sameFood && unit) || undefined}
           />
         </div>
       )}
