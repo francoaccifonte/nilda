@@ -26,5 +26,6 @@
   "cooked_other": "{{count}} servings cooked",
   "cookExtra": "Cook extra for…",
   "peopleFor": "People · {{slot}}",
-  "perPerson": "Per person"
+  "perPerson": "Per person",
+  "replace": "Plan something else"
 }

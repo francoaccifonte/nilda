@@ -6,6 +6,7 @@ import type { PlannedMeal } from "../api/plannedMeals";
 import Button from "../components/Button";
 import Dialog from "../components/Dialog";
 import { enteredLabel } from "../log/quantity";
+import LeftoverEditor from "./LeftoverEditor";
 import LeftoversPicker, { type PlanSlot } from "./LeftoversPicker";
 import MealEditor from "./MealEditor";
 
@@ -33,7 +34,16 @@ export default function PlanCell({
 }) {
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
-  const close = useCallback(() => setOpen(false), []);
+  // Leftovers become another meal only once asked to.
+  const [replacing, setReplacing] = useState(false);
+  const close = useCallback(() => {
+    setOpen(false);
+    setReplacing(false);
+  }, []);
+  const saved = (meal: PlannedMeal | null) => {
+    onChange();
+    if (!meal) close();
+  };
   const name = t(`planDefaults.mealType.${mealType}`);
   const number = new Intl.NumberFormat(i18n.resolvedLanguage, {
     maximumFractionDigits: 1,
@@ -86,15 +96,21 @@ export default function PlanCell({
       </button>
       {open && (
         <Dialog title={`${name} · ${day}`} onClose={close}>
-          <MealEditor
-            date={date}
-            mealType={mealType}
-            meal={meal}
-            onChange={(saved) => {
-              onChange();
-              if (!saved) close();
-            }}
-          />
+          {meal?.leftover_of && !replacing ? (
+            <LeftoverEditor
+              meal={meal}
+              slots={slots}
+              onChange={saved}
+              onReplace={() => setReplacing(true)}
+            />
+          ) : (
+            <MealEditor
+              date={date}
+              mealType={mealType}
+              meal={meal?.leftover_of ? null : meal}
+              onChange={saved}
+            />
+          )}
           {meal?.recipe && !meal.leftover_of && (
             <LeftoversPicker source={meal} slots={slots} onSaved={onChange} />
           )}

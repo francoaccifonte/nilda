@@ -7,6 +7,7 @@ import {
   saveLeftovers,
   type LeftoverTarget,
   type PlannedMeal,
+  type Slot,
 } from "../api/plannedMeals";
 import { useAuth } from "../auth/context";
 import CheckboxGroup from "../components/CheckboxGroup";
@@ -21,6 +22,11 @@ export type PlanSlot = {
 };
 
 const keyOf = (date: string, mealType: string) => `${date}/${mealType}`;
+
+/** The meal is leftovers of the meal in `source`'s slot. */
+export const isLeftoverOf = (meal: PlannedMeal | null, source: Slot) =>
+  meal?.leftover_of?.date === source.date &&
+  meal.leftover_of.meal_type === source.meal_type;
 
 const later = (slot: PlanSlot, source: PlannedMeal) =>
   slot.date > source.date ||
@@ -43,9 +49,7 @@ export default function LeftoversPicker({
   const { t } = useTranslation();
   const { setMe } = useAuth();
   const form = useRef<HTMLFormElement>(null);
-  const ownLeftover = (meal: PlannedMeal | null) =>
-    meal?.leftover_of?.date === source.date &&
-    meal.leftover_of.meal_type === source.meal_type;
+  const ownLeftover = (meal: PlannedMeal | null) => isLeftoverOf(meal, source);
   const options = slots.filter(
     (slot) => later(slot, source) && (!slot.meal || ownLeftover(slot.meal)),
   );
