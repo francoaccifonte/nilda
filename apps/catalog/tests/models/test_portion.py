@@ -18,11 +18,11 @@ def test_a_food_lists_its_portions(huevo: Food) -> None:
     assert str(large) == "1 large (50 g)"
 
 
-def test_a_description_is_stored_once_per_food(huevo: Food) -> None:
-    Portion.objects.create(food=huevo, description="1 large", grams=50)
+def test_a_food_has_at_most_one_portion(huevo: Food) -> None:
+    Portion.objects.create(food=huevo, description="unidad", grams=50)
 
     with pytest.raises(IntegrityError):
-        Portion.objects.create(food=huevo, description="1 large", grams=56)
+        Portion.objects.create(food=huevo, description="docena", grams=600)
 
 
 @pytest.mark.parametrize("grams", [0, -1, float("inf"), float("nan")])

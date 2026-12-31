@@ -14,17 +14,13 @@ def huevo(curated_food: MakeFood) -> Food:
     return curated_food("Huevo")
 
 
-def test_portions_of_lists_the_foods_portions_in_seed_order(
+def test_portions_of_lists_the_foods_portion(
     huevo: Food, curated_food: MakeFood
 ) -> None:
-    large = Portion.objects.create(food=huevo, description="1 large", grams=50)
-    cup = Portion.objects.create(food=huevo, description="1 cup", grams=243)
-    Portion.objects.create(food=curated_food("Leche"), description="1 cup", grams=244)
+    unidad = Portion.objects.create(food=huevo, description="unidad", grams=50)
+    Portion.objects.create(food=curated_food("Palta"), description="unidad", grams=201)
 
-    assert portions_of(huevo.id) == [
-        PortionDTO(large.id, "1 large", 50),
-        PortionDTO(cup.id, "1 cup", 243),
-    ]
+    assert portions_of(huevo.id) == [PortionDTO(unidad.id, "unidad", 50)]
 
 
 def test_portions_of_a_food_without_portions_is_empty(huevo: Food) -> None:

@@ -33,8 +33,8 @@ def test_loads_every_food_of_the_seed_file() -> None:
     assert (tomate.source, tomate.usda_id, tomate.kcal) == ("usda", 170457, 18)
     with PORTIONS.open() as rows:
         assert Portion.objects.count() == sum(1 for _ in rows) - 1
-    large = Portion.objects.get(food__usda_id=171287, description="1 large")
-    assert large.grams == 50
+    palta = Portion.objects.get(food__usda_id=171705)
+    assert (palta.description, palta.grams) == ("unidad", 201)
 
 
 def test_stores_values_per_100_g_and_blanks_as_unknown(tmp_path: Path) -> None:
@@ -60,7 +60,7 @@ def test_loading_again_updates_instead_of_duplicating(tmp_path: Path) -> None:
     call_command(
         "load_foods",
         path=seed(tmp_path, "1,Tomate perita,20,,,,,,,"),
-        portions=portions(tmp_path, "1,1 cup,182"),
+        portions=portions(tmp_path, "1,unidad,182"),
     )
 
     food = Food.objects.get()
@@ -70,7 +70,7 @@ def test_loading_again_updates_instead_of_duplicating(tmp_path: Path) -> None:
         20,
     )
     portion = Portion.objects.get()
-    assert (portion.food, portion.description, portion.grams) == (food, "1 cup", 182)
+    assert (portion.food, portion.description, portion.grams) == (food, "unidad", 182)
 
 
 def test_reports_how_many_foods_it_loaded(
