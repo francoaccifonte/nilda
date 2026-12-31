@@ -71,6 +71,8 @@
   leftovers, cooked servings and day macros follow); `plan/LeftoversPicker` ("Cook extra for…" in a recipe meal's
   dialog, not for food, note or leftovers: `CheckboxGroup` of the later shown slots that are empty or its own
   leftovers, a people field per picked slot (empty = API default); a pick saves at once, people on leaving the field;
-  `PlanSlot`); `plan/PlanCell` ("N servings cooked" when ≠ people, "leftovers: <recipe>"; editing a leftover is a
-  plain PUT); `plan/DayMacros` (per-person kcal/protein/carbs/fat under each day, null as unknown, "Incomplete").
+  `PlanSlot`); `plan/PlanCell` ("N servings cooked" when ≠ people, "leftovers: <recipe>"); `plan/LeftoverEditor`
+  (a leftover's dialog: recipe read-only, people saved through the source's `PUT …/leftovers` with the shown targets
+  (others omit `people`, so they keep theirs), Clear, and "Plan something else" to switch to the normal
+  `MealEditor`, empty, whose first save is the plain PUT); `plan/DayMacros` (per-person kcal/protein/carbs/fat under each day, null as unknown, "Incomplete").
   Tests in `pages/PlanPage.leftovers.test.tsx` and mirrored `plan/*.test.tsx`. No new design-system components.
