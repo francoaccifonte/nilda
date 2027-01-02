@@ -40,6 +40,22 @@ test("shows unknown nutrients as a dash, not zero", async () => {
   expect(value("Energy")).not.toHaveClass("text-accent");
 });
 
+test("shows what one of the food's unit weighs", async () => {
+  open([
+    200,
+    { ...TOMATE, portions: [{ id: 9, description: "unidad", grams: 123 }] },
+  ]);
+
+  expect(await screen.findByText("1 unidad weighs 123 g")).toBeInTheDocument();
+});
+
+test("a weighed food shows no unit", async () => {
+  open([200, { ...TOMATE, portions: [] }]);
+
+  await screen.findByRole("heading", { name: "Tomate" });
+  expect(screen.queryByText(/weighs/)).not.toBeInTheDocument();
+});
+
 test("links back to the search", async () => {
   open([200, TOMATE]);
 
