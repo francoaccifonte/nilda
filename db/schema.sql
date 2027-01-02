@@ -721,11 +721,11 @@ ALTER TABLE ONLY public.planning_plannedmeal
 
 
 --
--- Name: catalog_portion portion_food_description; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: catalog_portion portion_one_per_food; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.catalog_portion
-    ADD CONSTRAINT portion_food_description UNIQUE (food_id, description);
+    ADD CONSTRAINT portion_one_per_food UNIQUE (food_id);
 
 
 --
