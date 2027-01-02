@@ -25,3 +25,5 @@ Not started — inputs are checked to be finite; computed values (line macros, d
 - No input accepted by the API makes a response contain `Infinity` or `NaN`.
 - A rejected change answers 422 with an English error and leaves stored data unchanged.
 - Unit tests for each place that computes from user numbers, including a value just over the limit.
+
+## Handoff notes

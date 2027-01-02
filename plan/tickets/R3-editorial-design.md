@@ -81,3 +81,8 @@ This ticket builds the foundation; R4 restyles the pages on top of it. No charts
 - Text contrast is at least 4.5:1 (`muted` on `paper` passes).
 - The tests of the changed components pass, including the mobile menu opening and closing.
 - `make lint test` passes.
+
+## Handoff notes
+- Only six color tokens exist (`--color-*: initial`); fonts are pinned Newsreader and Inter Tight 5.3.1, self-hosted.
+- Nav moved to `web/src/nav/MainNav.tsx` and `HouseholdMenu.tsx`; `PageHeader` added for R4.
+- Deviation: the nav has 4 items, not 6 (Plan and Groceries pages didn't exist yet). No shared List component.

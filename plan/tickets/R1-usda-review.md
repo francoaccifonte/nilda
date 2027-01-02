@@ -17,3 +17,5 @@ Not started
 - "Salsa de tomate" (170054) reads "Tomato products, canned, sauce" in the seed and links to FDC 170054.
 - Unit tests for the script (fills names, fails on a missing id), the API field, and the link (shown for a curated
   food, absent for a custom one).
+
+## Handoff notes

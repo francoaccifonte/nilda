@@ -19,3 +19,8 @@ Done — #72
 - After migrating, a line logged as 2 × "1 large" egg (50 g) reads 100 g.
 - Unit tests: the migration (portion lines to grams, plain lines untouched, portions deleted), one portion per
   food, and `load_foods` renaming a food's portion.
+
+## Handoff notes
+- `portions.csv` went from 1152 USDA portions to 109 curated ones, at most one per food.
+- Migrations: `journal.0004` (log lines to grams) and `catalog.0005` (ingredients to grams, then USDA portions deleted). `catalog.0005` is non-atomic: Postgres refuses the constraint change with pending FK triggers.
+- Follow-ups: portion on `Food` is R6; editing a custom food's unit is R7.

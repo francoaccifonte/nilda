@@ -14,3 +14,5 @@ Not started
 - Creating "Medialuna" with "unidad" = 45 g offers g, kg and "unidad" in the log.
 - Changing it to 50 g updates the food page; clearing it leaves g and kg.
 - Unit tests: create/update with, without and clearing the unit; half-filled unit is a 422.
+
+## Handoff notes
