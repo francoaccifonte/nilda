@@ -17,22 +17,26 @@ def test_clone_copies_the_main_database_when_it_exists(shell: Shell) -> None:
 
     clone()
 
-    assert shell.commands == [
-        "createdb nilda_feat",
-        FIND_MAIN,
-        "pg_dump --no-owner nilda",
-        "psql -q -v ON_ERROR_STOP=1 nilda_feat",
-    ]
+    assert shell.commands == [FIND_MAIN, "createdb -T nilda nilda_feat"]
 
 
-def test_clone_leaves_the_database_empty_without_a_main_one(shell: Shell) -> None:
+def test_clone_creates_an_empty_database_without_a_main_one(shell: Shell) -> None:
     clone()
 
-    assert shell.commands == ["createdb nilda_feat", FIND_MAIN]
+    assert shell.commands == [FIND_MAIN, "createdb nilda_feat"]
 
 
-def test_copy_fails_when_the_dump_fails(shell: Shell) -> None:
-    shell.failing.add("pg_dump")
+def test_copy_asks_to_retry_when_the_source_has_connections(shell: Shell) -> None:
+    shell.errors["createdb"] = (
+        'createdb: error: source database "nilda" is being accessed by other users'
+    )
 
-    with pytest.raises(subprocess.CalledProcessError, match="pg_dump"):
+    with pytest.raises(RuntimeError, match="open connections.*Retry"):
+        copy("nilda", "nilda_feat")
+
+
+def test_copy_fails_on_any_other_error(shell: Shell) -> None:
+    shell.errors["createdb"] = 'createdb: error: database "nilda_feat" exists'
+
+    with pytest.raises(subprocess.CalledProcessError):
         copy("nilda", "nilda_feat")

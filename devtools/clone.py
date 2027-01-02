@@ -12,17 +12,21 @@ def target() -> str:
 
 
 def copy(src: str, dst: str) -> None:
-    dump = subprocess.Popen(["pg_dump", "--no-owner", src], stdout=subprocess.PIPE)
-    subprocess.run(
-        ["psql", "-q", "-v", "ON_ERROR_STOP=1", dst], stdin=dump.stdout, check=True
-    )
-    if dump.wait():
-        raise subprocess.CalledProcessError(dump.returncode, "pg_dump")
+    """Copy src's files byte for byte: a dump and restore rewrites constraints."""
+    done = subprocess.run(["createdb", "-T", src, dst], capture_output=True, text=True)
+    if "is being accessed by other users" in done.stderr:
+        raise RuntimeError(
+            f"Cannot copy {src}: it has open connections"
+            " (a request in flight, a shell or psql). Retry."
+        )
+    if done.returncode:
+        raise subprocess.CalledProcessError(
+            done.returncode, done.args, done.stdout, done.stderr
+        )
 
 
 def clone() -> None:
     db = target()
-    subprocess.run(["createdb", db], check=True)
     sql = f"SELECT 1 FROM pg_database WHERE datname='{MAIN_DB}'"
     found = subprocess.run(
         ["psql", "-d", "postgres", "-tAc", sql],
@@ -32,3 +36,5 @@ def clone() -> None:
     )
     if found.stdout.strip():
         copy(MAIN_DB, db)
+    else:
+        subprocess.run(["createdb", db], check=True)

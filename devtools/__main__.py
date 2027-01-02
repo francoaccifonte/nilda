@@ -25,7 +25,14 @@ os.environ.update(
 )
 parser = argparse.ArgumentParser(prog="devtools")
 parser.add_argument("cmd", choices=COMMANDS)
+parser.add_argument(
+    "--verbose", action="store_true", help="prune: say why each branch stays"
+)
+args = parser.parse_args()
 try:
-    COMMANDS[parser.parse_args().cmd]()
+    if args.cmd == "prune":
+        prune(args.verbose)
+    else:
+        COMMANDS[args.cmd]()
 except RuntimeError as refusal:
     sys.exit(str(refusal))

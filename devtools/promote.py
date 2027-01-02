@@ -5,15 +5,17 @@ import subprocess
 from devtools.clone import MAIN_DB, copy, target
 
 BACKUP_DB = "nilda_backup"
+STAGED_DB = "nilda_promoting"
 
 
 def promote() -> None:
     db = target()
     if db == MAIN_DB:
         raise RuntimeError("db-promote only runs in a linked worktree")
-    subprocess.run(["dropdb", "--if-exists", "--force", BACKUP_DB], check=True)
-    subprocess.run(["createdb", BACKUP_DB], check=True)
+    for old in [STAGED_DB, BACKUP_DB]:
+        subprocess.run(["dropdb", "--if-exists", "--force", old], check=True)
+    copy(db, STAGED_DB)
     copy(MAIN_DB, BACKUP_DB)
     subprocess.run(["dropdb", "--force", MAIN_DB], check=True)
-    subprocess.run(["createdb", MAIN_DB], check=True)
-    copy(db, MAIN_DB)
+    rename = f'ALTER DATABASE "{STAGED_DB}" RENAME TO "{MAIN_DB}"'
+    subprocess.run(["psql", "-d", "postgres", "-c", rename], check=True)
