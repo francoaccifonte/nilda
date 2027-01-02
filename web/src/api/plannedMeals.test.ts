@@ -3,6 +3,7 @@ import {
   clearPlannedMeal,
   getCurrentWindow,
   listPlannedMeals,
+  saveLeftovers,
   savePlannedMeal,
 } from "./plannedMeals";
 
@@ -28,6 +29,23 @@ test("saves a slot with PUT", async () => {
   expect(fetch).toHaveBeenCalledWith(
     "/api/v1/planned-meals/2027-01-01/dinner",
     expect.objectContaining({ method: "PUT", body: JSON.stringify(body) }),
+  );
+});
+
+test("replaces a meal's leftovers with PUT", async () => {
+  const fetch = stubApi();
+  const targets = [
+    { date: "2027-01-02", meal_type: "lunch" as const, people: 2 },
+  ];
+
+  await saveLeftovers("2027-01-01", "dinner", targets);
+
+  expect(fetch).toHaveBeenCalledWith(
+    "/api/v1/planned-meals/2027-01-01/dinner/leftovers",
+    expect.objectContaining({
+      method: "PUT",
+      body: JSON.stringify({ targets }),
+    }),
   );
 });
 
