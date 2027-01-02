@@ -9,7 +9,7 @@
 - `catalog.Portion`: unique per food (was per food and description). `load_foods` upserts a food's portion by food.
 - Migration: recipe ingredients and log lines in a portion move to its grams (`amount × grams`, unit `g`), then
   every USDA portion is deleted, for `load_foods` to load the curated ones.
-- The UI is unchanged: the unit picker lists g, kg and the food's portion.
+- The unit picker lists g, kg and the food's portion. The food page shows it: "1 unidad pesa 201 g".
 
 ## Acceptance criteria
 - "Palta" offers g, kg and "unidad" (201 g); 0.5 unidad is 100.5 g.

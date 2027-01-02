@@ -50,6 +50,14 @@ export default function FoodPage() {
         }
       />
       <Card>
+        {food.portions.map((portion) => (
+          <p key={portion.id} className="mb-4">
+            {t("foods.portion", {
+              description: portion.description,
+              grams: number.format(portion.grams),
+            })}
+          </p>
+        ))}
         <table className="w-full">
           <caption className="mb-2 text-left text-xs font-semibold tracking-[0.12em] text-muted uppercase">
             {t("foods.per100g")}
