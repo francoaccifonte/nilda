@@ -1,5 +1,8 @@
 # R2 — Numeric overflow in computed values
 
+## Status
+Not started — inputs are checked to be finite; computed values (line macros, day totals) aren't
+
 ## Scope
 - Inputs are checked to be finite, but values computed from them aren't. A float holds at most ~1.8e308; past that
   they become `inf`, the API answers `Infinity` in JSON, the browser can't parse it, and every request for that data

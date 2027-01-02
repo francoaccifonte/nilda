@@ -1,5 +1,8 @@
 # R3 — Editorial design: tokens, shell and components
 
+## Status
+Done — #63
+
 The UI moves to the "Editorial" look chosen on the design canvas
 (https://claude.ai/artifact/VADNBeFaJgDqS1cscfNwSF, artboards "F · Editorial" and "G · Editorial — Recipes"). It
 should read like a family cookbook: white paper, black hairlines, serif headings, one red accent, almost no boxes.

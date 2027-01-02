@@ -1,5 +1,8 @@
 # R4 — Editorial design: pages
 
+## Status
+Done — #64
+
 The pages get restyled on the R3 foundation, following the spec in `R3-editorial-design.md`. Reference artboards: "F ·
 Editorial" (Log) and "G · Editorial — Recipes" on https://claude.ai/artifact/VADNBeFaJgDqS1cscfNwSF. No charts.
 

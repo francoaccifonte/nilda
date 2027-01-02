@@ -1,5 +1,8 @@
 # R5 — Curated portions
 
+## Status
+Done — #72
+
 ## Scope
 - A food is either weighed (g, kg) or counted. A counted food has one portion: a Spanish label for one of it
   ("unidad", "diente", "feta", "lata") and what it weighs. A weighed food has none.

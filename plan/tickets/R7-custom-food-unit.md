@@ -1,5 +1,8 @@
 # R7 — Edit a custom food's unit
 
+## Status
+Not started
+
 ## Scope
 - A custom food's form (new and edit) takes an optional unit: a label ("unidad", "feta") and what one weighs in
   grams. Both set or both blank; grams finite and > 0.

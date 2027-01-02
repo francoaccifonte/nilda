@@ -1,5 +1,8 @@
 # R1 — USDA review aids
 
+## Status
+Not started
+
 ## Scope
 - Seed: `apps/catalog/seed/foods.csv` gains `usda_name` (USDA's English description, e.g. "Tomato products,
   canned, sauce") right after `name`. Review data only: `load_foods` ignores it and `Food` doesn't store it.
