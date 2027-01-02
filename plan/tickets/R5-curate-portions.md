@@ -16,6 +16,3 @@
 - After migrating, a line logged as 2 × "1 large" egg (50 g) reads 100 g.
 - Unit tests: the migration (portion lines to grams, plain lines untouched, portions deleted), one portion per
   food, and `load_foods` renaming a food's portion.
-
-## Later
-- Move the portion onto `Food` (`unit_label`, `grams_per_unit`) and drop the table.
