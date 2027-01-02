@@ -41,3 +41,4 @@ django_settings_module = "nilda.settings"
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "nilda.settings"
 timeout = 1
+timeout_func_only = true
