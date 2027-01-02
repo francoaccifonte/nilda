@@ -155,3 +155,27 @@ export const TARTA = {
   total: { kcal: 266.1, protein_g: 5.7, carbs_g: 57.7, fat_g: 0.6 },
   per_serving: { kcal: 133.1, protein_g: 2.9, carbs_g: 28.9, fat_g: 0.3 },
 };
+
+/** 300 g of pizza per person for Ana's birthday dinner, as the API returns it. */
+export const PIZZA_DINNER = {
+  date: "2027-01-01",
+  meal_type: "dinner" as const,
+  people: 4,
+  recipe: null,
+  food: { id: 1, name: "Pizza" },
+  amount: 300,
+  unit: "g" as const,
+  portion: null,
+  grams: 300,
+  note: "Ana's birthday",
+  leftover_of: null,
+  cooked_servings: null,
+};
+
+/** The current window: Sunday to Saturday, lunch and dinner, all 14 slots empty. */
+export const WINDOW = {
+  from: "2026-12-27",
+  to: "2027-01-02",
+  meal_types: ["lunch" as const, "dinner" as const],
+  empty: 14,
+};

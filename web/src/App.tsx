@@ -21,6 +21,7 @@ import LoginPage from "./pages/LoginPage";
 import LogPage from "./pages/LogPage";
 import NewFoodPage from "./pages/NewFoodPage";
 import NewRecipePage from "./pages/NewRecipePage";
+import PlanPage from "./pages/PlanPage";
 import RecipePage from "./pages/RecipePage";
 import RecipesPage from "./pages/RecipesPage";
 import SettingsPage from "./pages/SettingsPage";
@@ -158,6 +159,14 @@ export default function App() {
             element={
               <RequireAuth>
                 <LogPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/plan/"
+            element={
+              <RequireAuth>
+                <PlanPage />
               </RequireAuth>
             }
           />

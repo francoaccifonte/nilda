@@ -1,7 +1,7 @@
 # Nilda — meal planning + nutrition
 
 ## Goal
-Plan a household's meals for a period (default: one week, made on Sunday), generate the plan
+Plan a household's meals ahead (proposed weekly, default on Sunday), generate the plan
 automatically from the recipes the household knows and likes, turn it into a grocery list, log
 what was actually eaten, and report macros against personal targets.
 
@@ -58,7 +58,7 @@ plan/                  this plan
 | `accounts` | User, Household (tenant), Membership, Invite, household settings, user language |
 | `catalog` | Food, Nutrients, Portion, food sources (USDA, Open Food Facts, custom), Recipe, RecipeIngredient, tags, preference (rating, favorite, in rotation) |
 | `journal` | LogItem (what a user ate), NutritionTarget, reports |
-| `planning` | MealPlan, PlanSlot (incl. leftovers), generator, GroceryList, GroceryItem, pantry staples |
+| `planning` | PlannedMeal (incl. leftovers), generator, GenerationRun, GroceryList, GroceryItem, pantry staples |
 
 Calendar is a SPA page composing the `journal` and `planning` APIs (no app).
 
@@ -67,7 +67,7 @@ Allowed dependencies: `catalog → accounts`, `journal → catalog, accounts`, `
 Enforced by `tach.toml`.
 
 ### Glossary (ubiquitous language — use these names in code and UI)
-- **Household**: the tenant. Owns recipes, plans, grocery lists. Has members (Users).
+- **Household**: the tenant. Owns recipes, planned meals, grocery lists. Has members (Users).
 - **Membership**: a user's place in a household, with a role (`owner` | `member`). A user can have several.
 - **Active household**: the membership in use, picked in the session when a user has several.
 - **Invite**: a single-use link, valid 7 days, that makes whoever opens it a member.
@@ -79,11 +79,15 @@ Enforced by `tach.toml`.
 - **Meal type**: `breakfast` | `lunch` | `dinner` | `snack`.
 - **Log line** (`LogItem`): one thing a user ate on a date, with a meal type and optional time (`ate_at`): Food + quantity, or Recipe + servings.
 - **Home made**: a Recipe created from the day log, while logging what was cooked at home.
-- **Meal plan**: plan for a household over a **period** (start date + length in days).
-- **Slot**: (date, meal type) in a plan; holds a Recipe + servings, can be **locked**.
-- **Leftovers**: a slot eating servings cooked in an earlier slot (`leftover_of`); the source slot cooks for both.
-- **Generate / Shuffle / Swap**: create all slots / re-roll unlocked slots / replace one slot.
-- **Grocery list**: aggregated ingredients for a plan, minus **pantry staples**, plus manual items.
+- **Slot**: a (date, meal type) of the household. Empty, or holding one planned meal.
+- **Planned meal** (`PlannedMeal`): what the household will eat in a slot, for `people` people: a Recipe (1 serving
+  each), a Food + amount per person, or only a note. There is no plan entity: planned meals form one timeline.
+- **Planning view**: `/plan/` over any date range. **Current window**: from the most recent plan start weekday, for the
+  default length; the dashboard proposes planning it while it has empty slots.
+- **Leftovers**: a planned meal eating servings cooked in an earlier one (`leftover_of`); the source cooks for both.
+- **Origin**: `manual` (entered by hand) or `generated`.
+- **Generate / Shuffle / Swap**: fill empty slots / re-roll generated meals / replace one meal, over a date range.
+- **Grocery list**: aggregated ingredients for a date range, minus **pantry staples**, plus manual items.
 - **Target**: per-user daily nutrient goal. **Report**: actual vs target over a date range.
 
 ### Data rules
@@ -98,8 +102,8 @@ Enforced by `tach.toml`.
 - i18n: every UI string in `en` and `es-AR` from B0; user content (recipe/meal names), food names (Spanish only) and error messages (English only) are not translated. No language prefix in URLs.
 
 ### Routes (SPA; data from the JSON API under `/api/v1/`)
-`/healthz` · `/accounts/…` · `/foods/` · `/log/<date>/` · `/recipes/` · `/plans/` · `/plans/<id>/` ·
-`/plans/<id>/groceries/` · `/reports/` · `/calendar/<yyyy>/<mm>/` · `/settings/` · `/households/`
+`/healthz` · `/accounts/…` · `/foods/` · `/log/<date>/` · `/recipes/` · `/plan/?from=&to=` ·
+`/groceries/?from=&to=` · `/reports/` · `/calendar/<yyyy>/<mm>/` · `/settings/` · `/households/`
 
 ### External data sources
 - **USDA FoodData Central** (SR Legacy, public domain): a curated seed file of everyday ingredients with Spanish
@@ -124,15 +128,16 @@ Enforced by `tach.toml`.
 | B1B | Auth UI | done |
 | B1C | Invites | done |
 | B1D | User language | done |
-| B1E | Household name and time zone | todo |
-| B1F | Plan defaults | todo |
+| B1E | Household name and time zone | done |
+| B1F | Plan defaults | done |
 | B2A | Food catalog (curated USDA foods) | done |
 | B2B | Custom foods | done |
-| B3A | Daily meal log (grams) | todo |
-| B3B | Portions | todo |
+| B3A | Daily meal log (grams) | done |
+| B3B | Portions | done |
 | B4A | Recipe book | done |
 | B4B | Home made in the log | done |
-| B5 | Meal plan (manual, with leftovers) | todo |
+| B5A | Planned meals and the planning view | todo |
+| B5B | Leftovers and the day summary | todo |
 | B6 | Plan generation, shuffle, swap | todo |
 | B7 | Grocery list | todo |
 | B8 | Barcode lookup (Open Food Facts) | todo |

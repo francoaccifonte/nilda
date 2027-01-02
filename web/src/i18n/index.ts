@@ -3,6 +3,9 @@ import { initReactI18next } from "react-i18next";
 
 import en from "./locales/en.json";
 import esAR from "./locales/es-AR.json";
+// The planning keys live apart, keeping each file short.
+import planEn from "./locales/plan.en.json";
+import planEsAR from "./locales/plan.es-AR.json";
 
 export const LANGUAGES = {
   en: "English",
@@ -22,7 +25,10 @@ i18n.on("languageChanged", (language) => {
 });
 
 void i18n.use(initReactI18next).init({
-  resources: { en: { translation: en }, "es-AR": { translation: esAR } },
+  resources: {
+    en: { translation: { ...en, plan: planEn } },
+    "es-AR": { translation: { ...esAR, plan: planEsAR } },
+  },
   lng: detectLanguage(navigator.languages),
   fallbackLng: "en",
   supportedLngs: Object.keys(LANGUAGES),
