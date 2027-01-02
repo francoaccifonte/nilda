@@ -1,5 +1,8 @@
 # R4 — Editorial design: pages
 
+## Status
+Done — #64
+
 The pages get restyled on the R3 foundation, following the spec in `R3-editorial-design.md`. Reference artboards: "F ·
 Editorial" (Log) and "G · Editorial — Recipes" on https://claude.ai/artifact/VADNBeFaJgDqS1cscfNwSF. No charts.
 
@@ -30,3 +33,8 @@ Editorial" (Log) and "G · Editorial — Recipes" on https://claude.ai/artifact/
 - Each page still works at 390px wide: the meal grid and the recipe index fall back to one column.
 - The tests of the changed pages and components pass.
 - `make lint test` passes.
+
+## Handoff notes
+- Every page uses `PageHeader` and ruled `Card` sections; `Card`'s title is an `h2`. The recipe book is `RecipeIndex`.
+- Decisions: "+ Add to <meal>" reveals the add form (hidden before); meals show only kcal; the foods search button stays for touch users.
+- Below 640px the day's figures drop to 40px in two columns.

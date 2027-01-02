@@ -1,5 +1,8 @@
 # R1 — USDA review aids
 
+## Status
+Not started
+
 ## Scope
 - Seed: `apps/catalog/seed/foods.csv` gains `usda_name` (USDA's English description, e.g. "Tomato products,
   canned, sauce") right after `name`. Review data only: `load_foods` ignores it and `Food` doesn't store it.
@@ -14,3 +17,5 @@
 - "Salsa de tomate" (170054) reads "Tomato products, canned, sauce" in the seed and links to FDC 170054.
 - Unit tests for the script (fills names, fails on a missing id), the API field, and the link (shown for a curated
   food, absent for a custom one).
+
+## Handoff notes

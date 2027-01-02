@@ -1,5 +1,8 @@
 # R7 — Edit a custom food's unit
 
+## Status
+Not started
+
 ## Scope
 - A custom food's form (new and edit) takes an optional unit: a label ("unidad", "feta") and what one weighs in
   grams. Both set or both blank; grams finite and > 0.
@@ -11,3 +14,5 @@
 - Creating "Medialuna" with "unidad" = 45 g offers g, kg and "unidad" in the log.
 - Changing it to 50 g updates the food page; clearing it leaves g and kg.
 - Unit tests: create/update with, without and clearing the unit; half-filled unit is a 422.
+
+## Handoff notes
