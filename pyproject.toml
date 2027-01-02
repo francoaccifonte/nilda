@@ -42,3 +42,4 @@ django_settings_module = "nilda.settings"
 DJANGO_SETTINGS_MODULE = "nilda.settings"
 timeout = 1
 timeout_func_only = true
+session_timeout = 15
