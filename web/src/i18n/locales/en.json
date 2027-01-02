@@ -90,6 +90,7 @@
     "searchButton": "Search",
     "none": "No foods found.",
     "per100g": "Per 100 g",
+    "portion": "1 {{description}} weighs {{grams}} g",
     "unknown": "—",
     "back": "All foods",
     "nutrients": {

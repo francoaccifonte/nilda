@@ -43,7 +43,7 @@ db-promote:
 	mise exec -- uv run python -m devtools promote
 
 prune:
-	mise exec -- uv run python -m devtools prune
+	mise exec -- uv run python -m devtools prune $(if $(V),--verbose)
 
 replay:
 	uv run python -m devtools replay

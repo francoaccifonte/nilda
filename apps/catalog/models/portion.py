@@ -3,7 +3,8 @@ from django.db.models import Q
 
 
 class Portion(models.Model):
-    """A named measure of a food ("1 large", "1 cup") and what it weighs."""
+    """The unit a food is counted in ("unidad", "diente") and what one weighs; a food
+    without one is weighed in grams."""
 
     food = models.ForeignKey(
         "catalog.Food", on_delete=models.CASCADE, related_name="portions"
@@ -12,12 +13,9 @@ class Portion(models.Model):
     grams = models.FloatField()
 
     class Meta:
-        # The seed's order: USDA lists a food's usual measure first.
         ordering = ["id"]
         constraints = [
-            models.UniqueConstraint(
-                fields=["food", "description"], name="portion_food_description"
-            ),
+            models.UniqueConstraint(fields=["food"], name="portion_one_per_food"),
             # Postgres orders NaN above Infinity, so `< inf` rejects both.
             models.CheckConstraint(
                 condition=Q(grams__gt=0, grams__lt=float("inf")),

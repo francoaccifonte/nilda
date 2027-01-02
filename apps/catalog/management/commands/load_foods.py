@@ -43,8 +43,8 @@ class Command(BaseCommand):
         Portion.objects.bulk_create(
             loaded,
             update_conflicts=True,
-            unique_fields=["food", "description"],
-            update_fields=["grams"],
+            unique_fields=["food"],
+            update_fields=["description", "grams"],
         )
         self.stdout.write(f"Loaded {len(foods)} foods, {len(loaded)} portions")
 

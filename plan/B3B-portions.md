@@ -16,14 +16,9 @@
 - Unit tests for every unit and portion conversion, plus the 422 for a portion of another food.
 
 ## Handoff notes
-- Seed: `apps/catalog/seed/portions.csv` (1152 portions for 389 of the 390 foods; "Yogur griego natural entero"
-  has none in USDA), written by `uv run python -m devtools.usda_portions <food_portion.csv>` from the
-  FoodData Central SR Legacy 2018-04 CSV download (`usda_id` = FDC id; the raw file is not committed).
-  A description is USDA's amount and measure as written, in English ("1 large", "0.5 cup, chopped", "4 oz"), and
-  its grams are what that whole amount weighs; a description repeated for a food keeps its first weight.
-- `catalog.Portion` (one model file): food (`related_name="portions"`), description, grams; unique per
-  (food, description), grams finite and > 0, ordered by id (the seed's order). `load_foods --portions` upserts
-  them by (food, description) after the foods and never deletes; it prints "Loaded N foods, M portions".
+- Seed: `apps/catalog/seed/portions.csv`, curated by hand since R5 (at most one Spanish portion per food).
+- `catalog.Portion` (one model file): food (`related_name="portions"`), description, grams; one per food
+  (R5), grams finite and > 0. `load_foods --portions` upserts them by food after the foods and never deletes; it prints "Loaded N foods, M portions".
 - Domain (pure): `catalog/domain/quantity.py`: `Unit` (`g|kg|portion`) and `Quantity(amount, unit,
   portion_grams)` with `.grams`.
 - `catalog.public`: `units.Unit`; `portions.portions_of(food_id) -> list[PortionDTO(id, description, grams)]`;
